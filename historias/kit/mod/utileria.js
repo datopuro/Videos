@@ -782,6 +782,283 @@
     };
   };
 
+  TIPOS.celular = o => {
+    const caja = o.color || '#23252e';
+    return {
+      ancho: 150, anclas: [],
+      atras(g, e) {
+        const n = Math.round(e.n ?? 0), t = e.t || 0;
+        forma(g, rr(-75, -300, 150, 300, 22), caja, { sombra: 6, brillo: 4 });
+        forma(g, rr(-64, -286, 128, 272, 12), '#0f1420', { sombra: 0, brillo: 0.01, lw: 2.5, dentro: gg => {
+          const gr = gg.createLinearGradient(0, -286, 0, -14); gr.addColorStop(0, '#1d2a44'); gr.addColorStop(1, '#0e1322'); gg.fillStyle = gr; gg.fillRect(-64, -286, 128, 272);
+          gg.fillStyle = 'rgba(255,255,255,0.5)'; gg.fillRect(-20, -278, 40, 6);
+          gg.save(); gg.translate(0, -190); gg.strokeStyle = '#e8485a'; gg.lineWidth = 13; gg.lineCap = 'round'; gg.beginPath(); gg.arc(0, 14, 26, Math.PI * 1.18, Math.PI * 1.82); gg.stroke(); gg.fillStyle = '#e8485a'; for (const s2 of [-1, 1]) { gg.beginPath(); gg.ellipse(s2 * 24, 4, 10, 7, s2 * 0.5, 0, TAU); gg.fill(); } gg.restore();
+          gg.fillStyle = '#ffffff'; gg.textAlign = 'center'; gg.textBaseline = 'middle'; gg.font = `800 64px ${C.FUENTE}`; gg.fillText(String(n), 0, -118);
+          gg.font = `600 15px ${C.FUENTE}`; gg.fillStyle = '#e8485a'; gg.fillText('llamadas', 0, -72); gg.fillText('perdidas', 0, -54);
+          if (n > 0) { const p = 0.5 + 0.5 * sen(t * 7); gg.fillStyle = `rgba(232,72,90,${0.18 + 0.18 * p})`; gg.fillRect(-64, -286, 128, 272); }
+        } });
+        forma(g, rr(-18, -12, 36, 4, 2), '#5a5d6a', { sombra: 0, brillo: 0, lw: 0 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.bicicleta = o => {
+    const col = o.color || '#3f6fb0', neg = '#26252c';
+    const rueda = (g, x, t) => { g.save(); g.translate(x, -62); g.beginPath(); g.arc(0, 0, 60, 0, TAU); g.lineWidth = 11 * C.grosor(g); g.strokeStyle = neg; g.stroke(); g.beginPath(); g.arc(0, 0, 52, 0, TAU); g.lineWidth = 3; g.strokeStyle = '#8a8c96'; g.stroke(); g.rotate(t); g.beginPath(); for (let k = 0; k < 8; k++) { const a = k * TAU / 8; g.moveTo(0, 0); g.lineTo(Math.cos(a) * 50, Math.sin(a) * 50); } g.lineWidth = 2; g.strokeStyle = '#b8bac4'; g.stroke(); g.beginPath(); g.arc(0, 0, 8, 0, TAU); g.fillStyle = '#9a9ca6'; g.fill(); g.restore(); };
+    return {
+      ancho: 290, anclas: [],
+      atras(g, e) {
+        const gira = (e.gira || 0);
+        contacto(g, 0, 300, 0.24);
+        rueda(g, -92, gira); rueda(g, 92, gira);
+        const P = [[-92, -62], [-14, -64], [-36, -142], [62, -146], [92, -62]];
+        const tubo = (a, b, w) => raya(g, [a, b], C.LINEA, w + 5 * C.grosor(g)) || raya(g, [a, b], col, w);
+        tubo(P[0], P[1], 9); tubo(P[1], P[2], 10); tubo(P[0], P[2], 8); tubo(P[2], P[3], 10); tubo(P[1], P[3], 11); tubo(P[3], P[4], 9);
+        raya(g, [[-36, -142], [-40, -168]], neg, 8); forma(g, rr(-66, -182, 52, 16, 8), neg, { sombra: 3, brillo: 2, lw: 3 });
+        raya(g, [[62, -146], [56, -186], [34, -192]], neg, 7); raya(g, [[56, -186], [76, -190]], neg, 7);
+        g.beginPath(); g.arc(-14, -64, 15, 0, TAU); g.fillStyle = '#6a6c76'; g.fill(); g.lineWidth = 3; g.strokeStyle = C.LINEA; g.stroke();
+        if (e.candado) { g.save(); g.lineWidth = 6; g.strokeStyle = '#9ea2ac'; g.setLineDash([9, 5]); g.beginPath(); g.ellipse(-92, -84, 24, 46, 0.3, 0, TAU); g.stroke(); g.setLineDash([]); g.restore(); forma(g, rr(-104, -48, 26, 24, 5), '#c9a43a', { sombra: 3, brillo: 2, lw: 3 }); raya(g, [[-100, -48], [-100, -58, -91, -66], [-82, -58], [-82, -48]], '#9ea2ac', 5); }
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.cerca = o => {
+    const L = o.largo || 900, col = o.color || '#8a6a4a';
+    return {
+      ancho: L, anclas: [],
+      atras(g) {
+        contacto(g, 0, L, 0.18);
+        for (let x = -L / 2; x <= L / 2 + 1; x += 150) forma(g, rr(x - 10, -150, 20, 156, 5), tono(col, -0.12), { sombra: 4, brillo: 2, lw: 3.5 });
+        forma(g, rr(-L / 2 - 10, -132, L + 20, 18, 6), col, { sombra: 4, brillo: 3, lw: 3.5 });
+        forma(g, rr(-L / 2 - 10, -76, L + 20, 18, 6), col, { sombra: 4, brillo: 3, lw: 3.5 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.mochila = o => {
+    const col = o.color || '#c05a3a';
+    return {
+      ancho: 90, anclas: [],
+      atras(g) {
+        contacto(g, 0, 100, 0.26);
+        forma(g, rr(-44, -108, 88, 108, 26), col, { sombra: 8, brillo: 5 });
+        forma(g, rr(-34, -54, 68, 46, 12), tono(col, -0.14), { sombra: 4, brillo: 3, lw: 3.5 });
+        raya(g, [[-26, -40], [26, -40]], tono(col, -0.4), 3);
+        raya(g, [[-20, -108], [-14, -126, 14, -126], [20, -108]], tono(col, -0.3), 7);
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.botines = o => {
+    const col = o.color || '#2a2b33', fr = o.franja || '#e6e6ea';
+    const bota = (g, dx) => { g.save(); g.translate(dx, 0); forma(g, poli([[-46, -8], [-42, -40], [-14, -48], [6, -40], [40, -28], [48, -12], [46, -4]]), col, { sombra: 5, brillo: 3, lw: 3.5, dentro: gg => raya(gg, [[-16, -40], [14, -14]], fr, 5) }); for (const x of [-34, -18, 14, 32]) forma(g, rr(x - 4, -6, 8, 8, 2), '#8a8c96', { sombra: 0, brillo: 0, lw: 2 }); g.restore(); };
+    return { ancho: 160, anclas: [], atras(g) { contacto(g, 0, 170, 0.24); bota(g, -42); bota(g, 46); }, frente() {} };
+  };
+
+  TIPOS.tambor = o => {
+    const col = o.color || '#a3482e', cuero = '#e6d2a8';
+    return {
+      ancho: 150, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0, gol = e.toca ? Math.max(0, sen(t * 9)) : 0;
+        contacto(g, 0, 150, 0.26);
+        forma(g, poli([[-50, 0], [-30, -40], [30, -40], [50, 0]]), '#4a3424', { sombra: 4, brillo: 2, lw: 3.5 });
+        forma(g, g => { g.beginPath(); g.moveTo(-62, -168); g.quadraticCurveTo(-80, -104, -60, -40); g.lineTo(60, -40); g.quadraticCurveTo(80, -104, 62, -168); g.closePath(); }, col, { sombra: 9, brillo: 5, dentro: gg => { for (const y of [-150, -60]) raya(gg, [[-80, y], [80, y]], '#e0b040', 6); for (let x = -54; x <= 54; x += 18) raya(gg, [[x, -150], [x * 1.1, -104], [x, -60]], 'rgba(40,20,10,0.35)', 2.5); } });
+        forma(g, elip(0, -168, 62, 15 - gol * 2), cuero, { sombra: 3, brillo: 2, lw: 3.5 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.red = o => {
+    const palo = '#8a6a4a', aro = o.color || '#d8c27a';
+    return {
+      ancho: 220, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0, s = sen(t * 1.6) * 4;
+        raya(g, [[0, 0], [70, -250]], C.LINEA, 14); raya(g, [[0, 0], [70, -250]], palo, 9);
+        g.save(); g.translate(96, -330);
+        g.beginPath(); g.moveTo(-82, 0); g.quadraticCurveTo(-60 + s, 150, 0 + s, 170); g.quadraticCurveTo(60 + s, 150, 82, 0); g.closePath(); g.fillStyle = 'rgba(240,235,215,0.28)'; g.fill();
+        g.save(); g.clip(); g.strokeStyle = 'rgba(245,240,220,0.9)'; g.lineWidth = 3; for (let k = -10; k <= 10; k++) { g.beginPath(); g.moveTo(k * 18, -10); g.lineTo(k * 18 + 90, 200); g.moveTo(k * 18, -10); g.lineTo(k * 18 - 90, 200); g.stroke(); } g.restore();
+        g.beginPath(); g.ellipse(0, 0, 84, 22, 0, 0, TAU); g.lineWidth = 12 * C.grosor(g); g.strokeStyle = C.LINEA; g.stroke(); g.lineWidth = 7; g.strokeStyle = aro; g.stroke();
+        g.restore();
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.linterna = o => {
+    const col = o.color || '#e0a52a';
+    return {
+      ancho: 90, anclas: [],
+      atras(g, e) {
+        forma(g, rr(-44, -14, 64, 28, 10), col, { sombra: 4, brillo: 3, lw: 3.5 });
+        forma(g, poli([[18, -20], [44, -26], [44, 26], [18, 20]]), tono(col, -0.15), { sombra: 3, brillo: 2, lw: 3.5 });
+        forma(g, elip(44, 0, 7, 25), e.apagada ? '#9aa0a8' : '#fffbe0', { sombra: 0, brillo: 0, lw: 3 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.tanque = o => {
+    const col = o.color || '#8f949c', fr = o.franja;
+    return {
+      ancho: 52, anclas: [],
+      atras(g) {
+        forma(g, rr(-26, -176, 52, 176, 24), col, { sombra: 8, brillo: 5, dentro: fr ? gg => { gg.fillStyle = fr; gg.fillRect(-30, -128, 60, 24); } : null });
+        forma(g, rr(-10, -198, 20, 24, 5), '#3a3c44', { sombra: 3, brillo: 2, lw: 3.5 });
+        forma(g, elip(0, -204, 16, 8), '#5a5c66', { sombra: 2, brillo: 2, lw: 3 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.casco = o => {
+    const col = o.color || '#2a2c33', vid = '#1d3a52';
+    return {
+      ancho: 150, anclas: [],
+      atras(g, e) {
+        const gi = e.giro || 0, dx = gi * 26;
+        forma(g, g => { g.beginPath(); g.ellipse(0, -6, 72, 70, 0, Math.PI * 1.02, Math.PI * 1.98); g.lineTo(70, -2); g.lineTo(-70, -2); g.closePath(); }, col, { sombra: 8, brillo: 5 });
+        forma(g, rr(-72, -10, 144, 14, 6), tono(col, -0.2), { sombra: 2, brillo: 2, lw: 3.5 });
+        forma(g, rr(-50 + dx, -2, 100, 54, 22), vid, { sombra: 4, brillo: 0, dentro: gg => { const gr = gg.createLinearGradient(-50, 0, 50, 50); gr.addColorStop(0, 'rgba(140,200,240,0.55)'); gr.addColorStop(0.45, 'rgba(140,200,240,0.08)'); gr.addColorStop(1, 'rgba(140,200,240,0.2)'); gg.fillStyle = gr; gg.fillRect(-60 + dx, -4, 120, 60); raya(gg, [[-34 + dx, 6], [-8 + dx, 6]], 'rgba(255,255,255,0.7)', 5); } });
+        forma(g, rr(-14 + dx * 1.1, 48, 28, 22, 8), '#3a3c44', { sombra: 2, brillo: 2, lw: 3 });
+        raya(g, [[14 + dx, 60], [52, 74, 60, 110]], '#22232a', 8);
+        forma(g, rr(-18 + dx * 0.6, -86, 36, 28, 8), '#3a3c44', { sombra: 3, brillo: 2, lw: 3.5 });
+        forma(g, elip(dx * 0.6, -72, 12, 10), e.apagada ? '#8a8e96' : '#fff6cf', { sombra: 0, brillo: 0, lw: 3 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.cuerda = o => {
+    const L = o.largo || 1000, col = o.color || '#e8c33a';
+    return {
+      ancho: L, anclas: [],
+      atras(g, e) {
+        const c = e.comba ?? 40, t = e.t || 0, v = sen(t * 2) * 6;
+        raya(g, [[0, 0], [L / 2, c * 2 + v, L, 0]], C.LINEA, 11);
+        raya(g, [[0, 0], [L / 2, c * 2 + v, L, 0]], col, 6);
+        g.save(); g.setLineDash([6, 10]); raya(g, [[0, -1], [L / 2, c * 2 + v - 1, L, -1]], tono(col, -0.3), 2); g.restore();
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.bomba = o => {
+    const col = o.color || '#3f7a5a', man = '#2b3a4a';
+    return {
+      ancho: 220, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0;
+        contacto(g, 0, 240, 0.28);
+        forma(g, rr(-100, -110, 150, 110, 14), col, { sombra: 8, brillo: 5, dentro: gg => { for (let y = -96; y < -20; y += 14) raya(gg, [[-86, y], [-30, y]], tono(col, -0.3), 4); } });
+        forma(g, elip(30, -60, 34, 34), tono(col, -0.12), { sombra: 5, brillo: 3, lw: 4 });
+        forma(g, rr(-90, -126, 50, 18, 6), '#3a3c44', { sombra: 3, brillo: 2, lw: 3 });
+        raya(g, [[60, -60], [130, -60, 150, -140], [168, -210]], C.LINEA, 30); raya(g, [[60, -60], [130, -60, 150, -140], [168, -210]], man, 22);
+        g.save(); for (let k = 0; k < 26; k++) { const ph = ((t * 1.3 + k / 26) % 1), x = 172 + ph * 260, y = -214 - ph * 120 + ph * ph * 300; g.globalAlpha = 0.85 * (1 - ph); g.fillStyle = k % 2 ? '#9fc7dc' : '#d8ecf6'; g.beginPath(); g.arc(x + sen(k * 3.1) * 6, y, 8 + ph * 12, 0, TAU); g.fill(); } g.restore();
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.perforadora = o => {
+    const col = o.color || '#d8a133', met = '#6a6e78';
+    return {
+      ancho: 320, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0, gir = t * 6;
+        contacto(g, 0, 360, 0.3);
+        raya(g, [[-130, 0], [0, -430], [130, 0]], C.LINEA, 22); raya(g, [[-130, 0], [0, -430], [130, 0]], met, 15);
+        raya(g, [[-90, -140], [90, -140]], met, 10); raya(g, [[-50, -280], [50, -280]], met, 10);
+        forma(g, rr(-14, -430, 28, 420, 8), '#4a4e58', { sombra: 4, brillo: 2, lw: 4, dentro: gg => { for (let k = 0; k < 14; k++) { const y = -430 + ((k * 34 + gir * 10) % 420); raya(gg, [[-14, y], [14, y + 10]], 'rgba(255,255,255,0.25)', 3); } } });
+        forma(g, rr(60, -96, 120, 96, 12), col, { sombra: 8, brillo: 5, dentro: gg => { for (let x = 74; x < 170; x += 16) raya(gg, [[x, -84], [x, -24]], tono(col, -0.28), 4); } });
+        forma(g, rr(-46, -460, 92, 40, 10), col, { sombra: 4, brillo: 3, lw: 4 });
+        g.save(); for (let k = 0; k < 4; k++) { const ph = ((t * 0.4 + k / 4) % 1); g.globalAlpha = 0.35 * (1 - ph); g.fillStyle = '#d0d0d6'; g.beginPath(); g.arc(160 + ph * 30, -110 - ph * 140, 14 + ph * 30, 0, TAU); g.fill(); } g.restore();
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.camilla = o => {
+    const sab = o.color || '#9cc6d8', met = '#b8bcc6';
+    return {
+      ancho: 300, anclas: [],
+      atras(g, e) {
+        contacto(g, 0, 300, 0.26);
+        for (const x of [-130, 120]) raya(g, [[x, 0], [x, -96]], met, 9);
+        forma(g, rr(-150, -118, 300, 30, 8), met, { sombra: 4, brillo: 3, lw: 3.5 });
+        forma(g, rr(-146, -150, 292, 36, 14), '#f2f2f0', { sombra: 4, brillo: 3, lw: 3.5 });
+        forma(g, rr(-150, -246, 22, 150, 8), met, { sombra: 3, brillo: 2, lw: 3.5 });
+        forma(g, rr(-128, -178, 80, 32, 14), '#ffffff', { sombra: 3, brillo: 2, lw: 3 });
+        if (e.ocupada) forma(g, elip(-92, -196, 32, 30), '#1d1b20', { sombra: 4, brillo: 2, lw: 3 });
+        forma(g, g => { g.beginPath(); g.moveTo(-70, -150); g.bezierCurveTo(-60, e.ocupada ? -206 : -170, 100, e.ocupada ? -190 : -168, 146, -152); g.lineTo(146, -116); g.lineTo(-70, -116); g.closePath(); }, sab, { sombra: 6, brillo: 4 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.pastel = o => {
+    const col = o.color || '#f2d4dc', crema = '#fff6f2';
+    return {
+      ancho: 200, anclas: [],
+      atras(g) {
+        forma(g, elip(0, -6, 110, 18), '#f4f4f6', { sombra: 3, brillo: 2, lw: 3.5 });
+        forma(g, rr(-86, -110, 172, 100, 18), col, { sombra: 8, brillo: 5, dentro: gg => { gg.fillStyle = crema; gg.beginPath(); gg.moveTo(-90, -110); for (let x = -90; x <= 90; x += 20) gg.quadraticCurveTo(x + 10, -78, x + 20, -100); gg.lineTo(90, -120); gg.closePath(); gg.fill(); for (let k = 0; k < 7; k++) { gg.fillStyle = ['#e8485a', '#4a9ad8', '#f6d24a'][k % 3]; gg.beginPath(); gg.arc(-66 + k * 22, -40 + (k % 2) * 16, 5, 0, TAU); gg.fill(); } } });
+        forma(g, elip(0, -110, 86, 16), crema, { sombra: 2, brillo: 2, lw: 3.5 });
+        for (let k = 0; k < 8; k++) { const x = -60 + k * 17, y = -114 + (k % 2) * 6; forma(g, rr(x - 4, y - 38, 8, 38, 3), ['#6ab0e8', '#f2a2b8', '#f6d24a'][k % 3], { sombra: 0, brillo: 1, lw: 2.5 }); raya(g, [[x, y - 38], [x, y - 46]], '#26252c', 2.5); }
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.foto = o => {
+    const marco = o.color || '#6a4a2a';
+    return {
+      ancho: 220, anclas: [],
+      atras(g) {
+        raya(g, [[-60, 0], [0, -150], [60, 0]], '#4a3424', 8);
+        forma(g, rr(-104, -340, 208, 260, 10), marco, { sombra: 6, brillo: 4 });
+        forma(g, rr(-86, -322, 172, 224, 4), '#e8e2d2', { sombra: 0, brillo: 0.01, lw: 3, dentro: gg => { const gr = gg.createLinearGradient(0, -322, 0, -98); gr.addColorStop(0, '#cfd6de'); gr.addColorStop(1, '#a9b3be'); gg.fillStyle = gr; gg.fillRect(-90, -330, 180, 240); gg.fillStyle = '#3a3d48'; gg.beginPath(); gg.arc(0, -236, 40, 0, TAU); gg.fill(); gg.beginPath(); gg.moveTo(-74, -96); gg.quadraticCurveTo(-70, -186, 0, -186); gg.quadraticCurveTo(70, -186, 74, -96); gg.closePath(); gg.fill(); } });
+        for (const s of [-1, 1]) forma(g, poli([[s * 104, -340], [s * 60, -340], [s * 104, -296]]), '#17161c', { sombra: 0, brillo: 0, lw: 2.5 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.habito = o => {
+    const col = o.color || '#e0892a';
+    return {
+      ancho: 200, anclas: [],
+      atras(g) {
+        forma(g, rr(-100, -18, 200, 18, 6), '#b89a5a', { sombra: 3, brillo: 2, lw: 3.5 });
+        for (let k = 0; k < 3; k++) forma(g, rr(-82 + k * 4, -46 - k * 26, 164 - k * 8, 30, 10), tono(col, -0.08 * k), { sombra: 5, brillo: 3, lw: 3.5, dentro: gg => raya(gg, [[-60, -32 - k * 26], [60, -32 - k * 26]], tono(col, -0.25), 2.5) });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.huellas = o => {
+    const col = o.color || '#4a3424';
+    const mano = (g, x, y, r, s) => { g.save(); g.translate(x, y); g.rotate(r); g.scale(s, s); g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, 22, 26, 0, 0, TAU); g.fill(); for (const [dx, dy, a] of [[-20, -30, -0.5], [-7, -40, -0.15], [7, -40, 0.1], [19, -32, 0.4], [30, 2, 1.1]]) { g.save(); g.translate(dx, dy); g.rotate(a); g.beginPath(); g.ellipse(0, -8, 6, 15, 0, 0, TAU); g.fill(); g.restore(); } g.restore(); };
+    const pie = (g, x, y, r) => { g.save(); g.translate(x, y); g.rotate(r); g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, 18, 38, 0, 0, TAU); g.fill(); for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(-12 + k * 6, -44 + Math.abs(k - 1) * 2, 4.5 - k * 0.5, 0, TAU); g.fill(); } g.restore(); };
+    return {
+      ancho: 420, anclas: [],
+      atras(g, e) {
+        const a = e.aparece ?? 1;
+        g.save(); g.globalAlpha = 0.85 * a;
+        mano(g, -150, -320, -0.3, 1); mano(g, -60, -360, 0.2, 0.9); mano(g, 60, -300, -0.1, 1.05); mano(g, 150, -350, 0.35, 0.85);
+        pie(g, -100, -60, -0.2); pie(g, -20, -110, 0.15); pie(g, 70, -50, -0.1); pie(g, 140, -100, 0.2);
+        g.restore();
+      },
+      frente() {}
+    };
+  };
+
   C.TIPOS_UTILERIA = TIPOS;
   const PROHIBIDO = ['color', 'cojin', 'maceta', 'borde', 'plazas', 'largo', 'ancho', 'alto'];
   C.utileria = (tipo, receta = {}) => {
