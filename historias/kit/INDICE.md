@@ -53,6 +53,7 @@ Fondo (`fondos/*.json`): `{id, hora, capas:{cielo|lejos|fondo|medio|frente:[{mod
 | Fondo enorme que gira | `C.cache` + `drawImage` |
 | Susto | `cam.temblor` + `C.relampago` + `plato:1` |
 | Sonido real (papel, puerta, pasos) | `python3 /home/claude/repo/comun/sonidos.py buscar puerta` → `copiar <carpeta> id` → `m.archivo('sonidos/<id>.ogg', amp)` en `mezcla.py`. 890 sonidos sin internet; ver `comun/LEEME.md`. `sfx_buscar.py` (Freesound) solo en la laptop |
+| Humo, fuego, explosión, astillas, chispas, salpicadura o cortina de humo | cargar el módulo `efectos` después de `voz`: `C.humo`, `C.fuego`, `C.explosion` (devuelve brillo 0..1 para un foco en L.luz), `C.astillas`, `C.tablones`, `C.chispas`, `C.salpicadura`, `C.polvo`, `C.humoSuave`, `C.nubeHumo`, `C.cortinaHumo`; sin blur salvo `{blur: px}`; prueba: `escenas/demo_efectos` |
 | Transición tinta o puertas | `dato-puro/kit/mod/transiciones.js` (tipos `tinta`, `puertas`, `papel`…): copiar con `cp`, probar |
 | Íconos (5 963, Tabler) | `<script>__MOD:iconos__</script>` + `K.ico(g, 'nombre', x, y, tam)`; buscar con `comun/iconos.py buscar <palabra>` |
 | Cosas que caen, rebotan o se apilan | `__MOD:fisica__` (matter-js precalculado), ver `comun/LEEME.md` |
