@@ -53,6 +53,7 @@ Fondo (`fondos/*.json`): `{id, hora, capas:{cielo|lejos|fondo|medio|frente:[{mod
 | Fondo enorme que gira | `C.cache` + `drawImage` |
 | Susto | `cam.temblor` + `C.relampago` + `plato:1` |
 | Sonido real (papel, puerta, pasos) | `python3 /home/claude/repo/comun/sonidos.py buscar puerta` → `copiar <carpeta> id` → `m.archivo('sonidos/<id>.ogg', amp)` en `mezcla.py`. 890 sonidos sin internet; ver `comun/LEEME.md`. `sfx_buscar.py` (Freesound) solo en la laptop |
+| Que el personaje actúe lo que dice la voz (no quedarse de pie) | cargar el módulo `actuar` (después de `utileria`): `const est = C.actuar(t, [[0,'parado'], [C.cuando('frase'),'sacarAgua',{en:0.5}]], {per, dir, objeto, gestos:[[t0,'sobresalto']]})` → `per.dibujar(g, {t,x,y,escala,cara,...est})`. Estados: parado cansado triste esperanza susto encogido taparCara pensar brazosArriba senalar agachado enSuelo buscar senas · acciones: sacarAgua remar jalarCuerda cavar escribir cargar caminar · gestos: asentir negar sobresalto golpe encogerse temblar · `C.vivo`, `C.enfasis`. Objetos de mano: cubeta remo pala cuerda. Prueba: `escenas/demo_actuar` y `escenas/demo_actuar_clip` |
 | Transición tinta o puertas | `dato-puro/kit/mod/transiciones.js` (tipos `tinta`, `puertas`, `papel`…): copiar con `cp`, probar |
 | Íconos (5 963, Tabler) | `<script>__MOD:iconos__</script>` + `K.ico(g, 'nombre', x, y, tam)`; buscar con `comun/iconos.py buscar <palabra>` |
 | Cosas que caen, rebotan o se apilan | `__MOD:fisica__` (matter-js precalculado), ver `comun/LEEME.md` |

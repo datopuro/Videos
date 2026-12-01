@@ -14,7 +14,9 @@
    https://github.com/lemomo-ai/lemo-opuscar (TECHNIQUE.md): no delinear el brazo sobre el torso como costura; el hombro
      acompaña al brazo cuando sube.
    Opciones nuevas al dibujar: giro (-1 perfil izquierdo … 0 frente … 1 perfil derecho), sombra (false para quitar la
-   de piso: saltos, caídas, personajes dentro de un vehículo), vivo (false quita los micro movimientos de ojos). */
+   de piso: saltos, caídas, personajes dentro de un vehículo), vivo (false quita los micro movimientos de ojos),
+   objeto (función g => … que dibuja lo que lleva en la mano, en coordenadas del personaje, entre el cuerpo y la mano
+   cercana; ver mod/actuar.js). medidas: { esc, ancho, R0 } para colocar objetos y pies. */
 (function () {
 const C = window.C, R = Math.PI / 180, TAU = Math.PI * 2, hash = C.hash, cl = C.clamp;
 C.LUZ = C.LUZ || [-0.55, -0.83];
@@ -214,6 +216,7 @@ C.personaje3 = rec => {
     else { g.beginPath(); g.moveTo(-15 * wk + ox, -230 - hs); g.quadraticCurveTo(ox, -214 - hs, 15 * wk + ox, -230 - hs); g.stroke(); }
   };
   return {
+    medidas: { esc, ancho, R0 },
     rec, esc, R0, v: 3,
     dibujar(g, e) {
       const t = e.t || 0, p = { tor: 0, cab: 0, bi: [10, 6], bd: [10, 6], pi: [4, 0], pd: [4, 0], ...(e.pose || {}) };
@@ -238,6 +241,7 @@ C.personaje3 = rec => {
       g.save(); g.beginPath(); g.moveTo(base[0], base[1] - 2); g.lineTo(cen[0] * 0.5 + base[0] * 0.5, cen[1] + R0 * 0.5); g.strokeStyle = frio(piel, 0.24); g.lineWidth = 19 * (nino ? 0.85 : 1); g.lineCap = 'butt'; g.stroke(); g.restore();
       if (atras) { if (lejos <= 0) dib.d(); if (lejos >= 0) dib.i(); }
       cabeza(g, cen, ca, c, e, mira, e.pelo || [0, 0], gi);
+      if (e.objeto) { g.save(); e.objeto(g); g.restore(); }
       if (!atras) { if (lejos <= 0) dib.d(); if (lejos >= 0) dib.i(); }
       g.restore();
     }

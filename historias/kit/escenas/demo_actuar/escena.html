@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__CARICATURA__</script>
+<script>__MOD:utileria__</script>
+<script>__MOD:actuar__</script>
+<script>
+const D = __DATA__; C.datos(D); const g = C.lienzo();
+const H = C.historia({
+  personajes: { ana: { piel: '#e2c4a8', pelo: { estilo: 'coleta', color: '#4a3a30' }, ropa: { arriba: { tipo: 'playera', color: '#c9634a' }, abajo: { tipo: 'pantalon', color: '#3e4a66' }, pies: { color: '#f2f2f2' } } } },
+  objetos: { cubeta: { tipo: 'cubeta' }, remo: { tipo: 'remo' }, pala: { tipo: 'pala' }, cuerda: { tipo: 'cuerda' } }
+});
+const ana = H.per('ana'); C.probarActuar(ana);
+const L = [['parado'], ['cansado'], ['susto'], ['encogido'], ['taparCara'], ['pensar'], ['brazosArriba'], ['senalar'], ['buscar'], ['senas'], ['agachado'], ['enSuelo'],
+  ['sacarAgua', 'cubeta'], ['remar', 'remo'], ['jalarCuerda', 'cuerda'], ['cavar', 'pala'], ['escribir'], ['cargar'], ['caminar'], ['triste']];
+const COLS = 4, CW = C.W / COLS, CH = C.H / 5;
+window.renderAt = t => {
+  g.limpiar(); g.fillStyle = '#e9e1d2'; g.fillRect(0, 0, C.W, C.H);
+  L.forEach(([n, ob], i) => {
+    const cx = (i % COLS + 0.5) * CW, y0 = Math.floor(i / COLS) * CH, piso = y0 + CH - 34;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = (i + Math.floor(i / COLS)) % 2 ? '#e4dbc9' : '#efe8da'; g.fillRect(cx - CW / 2, y0, CW, CH);
+    g.save(); g.beginPath(); g.rect(cx - CW / 2, y0, CW, CH); g.clip();
+    g.fillStyle = '#cdbfa6'; g.fillRect(cx - CW / 2, piso, CW, 4);
+    const est = C.actuar(t, [[0, n, { en: 0.001 }]], { per: ana, dir: 1, objeto: ob ? H.obj(ob) : null, ancla: [700, -230] });
+    ana.dibujar(g, { t, x: cx - 30, y: piso, escala: 0.72, cara: n === 'susto' ? 'terror' : n === 'cansado' || n === 'triste' ? 'triste' : 'neutral', ...est });
+    g.restore();
+    g.font = '700 26px Historias, Arial'; g.fillStyle = '#3a3040'; g.fillText(n, cx - CW / 2 + 12, y0 + 34);
+  });
+};
+window.listo = true;
+</script></body></html>
