@@ -94,6 +94,16 @@ Demo: `galeria/paisaje`. `const PA = K.paisaje({paleta: 'ocaso'|'dia'|'noche', p
 - `despeje: (x, z, lado) => 0..1` aplana el terreno y quita pinos donde estorban a la cámara (lección de neutral: los cerros tapaban el coche).
 - `PA.P(z)`, `PA.alto(x, z)` para colocar cosas fuera de la carretera; `colores: {…}` cambia cualquier color de la paleta.
 
+## mod/motor.js: motor de gasolina de un cilindro en corte (3D, 1 dic 2026)
+Demo: `galeria/motor`. Hecho para el video del Pico de Orizaba. Cilindro cortado a la mitad (caras de corte en rojo), pistón con anillos, biela, cigüeñal con contrapeso, válvulas con resortes y árboles de levas reales (levas a media vuelta del cigüeñal), bujía, inyector en el múltiple, múltiples de admisión/escape de vidrio y moléculas (aire azul, gasolina naranja, escape gris) que entran, se comprimen, se queman y salen.
+- `const M = K.motorCorte({ padre, semilla, turbo })` (fuera de renderAt). En renderAt: `const r = M.upd(theta, aire, t, { afRunner, boost, giro, vel })`.
+- `theta` = ángulo del cigüeñal: 0 = inicio de admisión (PMS); 2π = chispa; 4π = ciclo completo. Para sincronizar con la voz, interpolar `theta` entre tiempos de palabras (p. ej. 0 en "entra", 2π en "explota"). `r.car` = tiempo actual (0 admisión … 3 escape), `r.power` 1→0 durante la explosión (para flecha de fuerza), `r.top` = altura de la cabeza del pistón.
+- `aire` 0..1 escala moléculas, gasolina y tamaño del fuego (menos aire → menos gasolina → menos fuerza).
+- `turbo: true` agrega compresor y turbina en el MISMO eje (giran igual), entrada de aire, tubo de aire apretado hasta la admisión y bajante de escape; `giro` = ángulo del eje (≤0.3 rad por cuadro para que no parezca girar al revés), `boost` 0..1 llena el tubo de aire apretado.
+- `M.mundoP('admision'|'escape'|'inyector'|'bujia'|'comp'|'turb'|'turbB'|'tubo'|'cilindro')` → punto 3D para `K.proy` / rótulos.
+- Cámara: `K.orbita([0, 1.7, 0], 0.3, 0.1, 25.5)` (sin turbo) o `K.orbita([1.0, 2.9, 0], 0.2, 0.1, 35.5)` (con turbo); fondo oscuro, luces propias (hemisférica 0.35 + 2 direccionales) y bloom ~0.35.
+- Es inyección en el múltiple (puerto): si el tema es inyección directa, mover el inyector a la cámara.
+
 ## Módulos comunes (repo `comun/mod/`, compartidos con historias)
 `iconos` (Tabler, 5 963), `datos` (D3: sankey, treemap, burbujas, área, red), `fisica` (matter-js precalculado), `circuito` (esquema con simulación real y puntos de corriente). Se cargan igual con `__MOD:nombre__`. Detalle y firmas: `comun/LEEME.md`. Demo: `comun/galeria/demo`.
 
@@ -109,7 +119,7 @@ Demo: `galeria/paisaje`. `const PA = K.paisaje({paleta: 'ocaso'|'dia'|'noche', p
 
 ## Ideas pendientes (no hechas)
 - Estados de México en el mapa.
-- Motor con pistón (está suelto en la escena de "neutral") y más objetos: estufa, lavadora, medidor de luz, tinaco.
+- Más objetos (el motor con pistón ya está en `mod/motor.js`): estufa, lavadora, medidor de luz, tinaco.
 - Persona con cara y expresiones en 3D (para 2D existe `caricatura.js` en el kit del canal de historias).
 
 ## caricatura (mod/caricatura.js, 14 nov 2026)
