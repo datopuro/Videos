@@ -20,7 +20,7 @@ window.renderAt = t => {
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = (i + Math.floor(i / COLS)) % 2 ? '#e4dbc9' : '#efe8da'; g.fillRect(cx - CW / 2, y0, CW, CH);
     g.save(); g.beginPath(); g.rect(cx - CW / 2, y0, CW, CH); g.clip();
     g.fillStyle = '#cdbfa6'; g.fillRect(cx - CW / 2, piso, CW, 4);
-    const est = C.actuar(t, [[0, n, { en: 0.001 }]], { per: ana, dir: 1, objeto: ob ? H.obj(ob) : null, ancla: [700, -230] });
+    const est = C.actuar(t, [[0, n, { en: 0.001 }]], { per: ana, id: n, dir: 1, objeto: ob ? H.obj(ob) : null, ancla: [700, -230] });
     ana.dibujar(g, { t, x: cx - 30, y: piso, escala: 0.72, cara: n === 'susto' ? 'terror' : n === 'cansado' || n === 'triste' ? 'triste' : 'neutral', ...est });
     g.restore();
     g.font = '700 26px Historias, Arial'; g.fillStyle = '#3a3040'; g.fillText(n, cx - CW / 2 + 12, y0 + 34);

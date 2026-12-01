@@ -1,7 +1,8 @@
 # Índice del kit de historias (leer esto, no el código)
 
 Restaurar: `git clone --depth 1 https://github.com/datopuro/Videos /home/claude/repo && ln -sfn /home/claude/repo/historias/kit /home/claude/kit` · dependencias: `sh kit/instalar.sh`
-Render: `python3 kit/render.py muestras|tramo|paralelo|codificar <carpeta> ...` · revisión: `revisa_auto.py <mp4>` (texto) y `revisa.py <mp4> <dir> <seg>` (hoja).
+Render: `python3 kit/render.py muestras|tramo|paralelo|codificar <carpeta> ...`
+Antes del render: `python3 kit/revisa_actuar.py <carpeta>` revisa cada cuadro (mano que no alcanza, objeto en la cara o bajo el piso, pie despegado, saltos). `render.py paralelo` lo corre solo y no arranca si hay avisos; `KIT_FORZAR=1` solo si el aviso es intencional (un corte). En escenas con varios personajes iguales pasar `id` a `C.actuar`. · revisión: `revisa_auto.py <mp4>` (texto) y `revisa.py <mp4> <dir> <seg>` (hoja).
 Carpeta de escena: `escena.html`, `formato.json` ({"ancho","alto","fps"}; vertical 1080×1920), `timeline.json`, `voz.f32` opcional (mueve bocas con `habla:true`).
 Archivos JS: `caricatura.js` (base, fondos, efectos, personaje B) + `rig2.js` (animación v2, `personaje2`) + `rig3.js` (`personaje3`, el vigente). render.py los inyecta juntos en `__CARICATURA__`.
 Ejemplos completos: `escenas/juliane_piloto.html` (v1.2) y `escenas/juliane_caida.html` (v2, la referencia actual).
