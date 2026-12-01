@@ -450,7 +450,7 @@
   TIPOS.remo = o => {
     const col = o.color || '#c9955b', L = 340;
     return {
-      ancho: 70, anclas: [], agarres: [[0, -L + 18], [0, -L + 120]],
+      ancho: 70, anclas: [], agarres: [[0, -L + 18], [0, -L + 90]],
       atras(g, e) {
         if (!e.enMano) contacto(g, 0, 90, 0.2);
         forma(g, rr(-8, -L, 16, L - 70, 7), col, { sombra: 4, brillo: 3, dentro: gg => raya(gg, [[-2, -L + 40], [-2, -110]], tono(col, -0.18), 2) });

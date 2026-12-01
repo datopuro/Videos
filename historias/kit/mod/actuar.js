@@ -94,17 +94,17 @@
   E.cansado = (t, o) => ({ pose: { hombros: -7, cabDy: 10, cab: 6 * o.f, tor: 5 * o.f, bi: [3, 4], bd: [3, 4] }, mira: [0, 0.7] });
   E.triste = () => ({ pose: { hombros: -5, cabDy: 13, bi: [2, 12], bd: [2, 12] }, mira: [0, 1] });
   E.esperanza = (t, o) => ({ pose: { hombros: 3, cabDy: -5, cab: -4 * o.f, tor: -2 * o.f }, mira: [0.35 * o.f, -0.5] });
-  E.susto = (t, o) => ({ pose: { hombros: 11, dx: -10 * o.f, tor: -6 * o.f, cab: -6 * o.f }, manoI: [-34, -248], manoD: [34, -248], pies: { pi: -26, pd: 26 }, vivo: 0.4 });
+  E.susto = (t, o) => ({ pose: { hombros: 11, dx: -10 * o.f, tor: -6 * o.f, cab: -6 * o.f }, manoI: [-34, -248], manoD: [34, -248], pies: { pi: -26, pd: 26 }, vivo: 0.4, manoCara: true });
   E.encogido = () => ({ pose: { hombros: 13, cabDy: 11 }, manoI: [18, -186], manoD: [-16, -180], mira: [0, 0.4] });
-  E.taparCara = () => ({ pose: { hombros: 7, cabDy: 8 }, manoI: [-22, -296], manoD: [22, -296], vivo: 0.5 });
-  E.pensar = (t, o) => ({ pose: { cab: 5 * o.f }, manoD: [12, -246], manoI: [-6, -154], mira: [0.5 * o.f, -0.4] });
+  E.taparCara = () => ({ pose: { hombros: 7, cabDy: 8 }, manoI: [-22, -296], manoD: [22, -296], vivo: 0.5, manoCara: true });
+  E.pensar = (t, o) => ({ pose: { cab: 5 * o.f }, manoD: [12, -246], manoI: [-6, -154], mira: [0.5 * o.f, -0.4], manoCara: true });
   E.brazosArriba = () => ({ pose: { hombros: 7, bi: [168, 8], bd: [168, 8] }, mira: [0, -0.8] });
   E.senalar = (t, o) => ({ pose: { tor: 3 * o.f }, [o.f > 0 ? 'manoD' : 'manoI']: [o.f * 132, -262], mira: [o.f, -0.1] });
   E.enSuelo = () => ({ pose: { suelo: true }, vivo: 0.5 });
 
   E.buscar = (t, o) => {
     const m = medidas(o.per), gi = o.giro ?? 0.3 * o.f, p = { tor: -3 * o.f, cab: 3 * o.f * Math.sin(t * 0.6) - 2 * o.f, hombros: 2 }, c = cabezaEn({ ...BASE, ...p }, gi, m.R0);
-    return { pose: p, giro: gi, [o.f > 0 ? 'manoD' : 'manoI']: [c[0] + m.R0 * 0.95 * o.f, c[1] - m.R0 * 0.32], mira: [o.f * (0.55 + 0.4 * Math.sin(t * 0.47)), -0.25], vivo: 0.6 };
+    return { pose: p, giro: gi, [o.f > 0 ? 'manoD' : 'manoI']: [c[0] + m.R0 * 0.95 * o.f, c[1] - m.R0 * 0.32], mira: [o.f * (0.55 + 0.4 * Math.sin(t * 0.47)), -0.25], vivo: 0.6, manoCara: true };
   };
 
   E.senas = (t, o) => {
@@ -127,12 +127,12 @@
     const f = o.f, P = o.periodo || 2.2, { u, ini } = ciclo(t, o, P), th = u * TAU;
     const mano = [f * (34 + 46 * Math.cos(th)), -172 - 16 * Math.sin(th)], tol = o.tolete || [f * 128, -150];
     const rot = Math.atan2(-(tol[0] - mano[0]), tol[1] - mano[1]) / R;
-    return { pose: { sentado: true, tor: f * (6 + 14 * Math.cos(th)), dx: f * 5 * Math.cos(th), cab: -f * 4 * Math.cos(th), pi: [-32 * f, 0], pd: [32 * f, 0] }, giro: f, [cerca(f)]: mano, [lejos(f)]: sobre(mano, [0, 72], rot), piso: true, prop: { mano: cerca(f), rot }, mira: [f, 0], vivo: 0, eventos: { entra: ini, sale: ini + 0.5 * P } };
+    return { pose: { sentado: true, tor: f * (6 + 14 * Math.cos(th)), dx: f * 5 * Math.cos(th), cab: -f * 4 * Math.cos(th), pi: [-32 * f, 0], pd: [32 * f, 0] }, giro: f, [cerca(f)]: mano, [lejos(f)]: sobre(mano, [0, 72], rot), piso: true, prop: { mano: cerca(f), rot, otra: 1 }, mira: [f, 0], vivo: 0, eventos: { entra: ini, sale: ini + 0.5 * P } };
   };
 
   E.jalarCuerda = (t, o) => {
     const f = o.f, P = o.periodo || 1.5, { u } = ciclo(t, o, P);
-    const mano = v => { v = v - Math.floor(v); return v < 0.38 ? lv([f * 6, -170], [f * 76, -198], C.suave(v / 0.38)) : lv([f * 76, -198], [f * 6, -170], C.suave((v - 0.38) / 0.62)); };
+    const mano = v => { v = v - Math.floor(v); return v < 0.38 ? lv([f * 30, -140], [f * 76, -198], C.suave(v / 0.38)) : lv([f * 76, -198], [f * 30, -140], C.suave((v - 0.38) / 0.62)); };
     const a = mano(u), b = mano(u + 0.5), tira = Math.max(0, Math.sin(u * TAU * 2));
     const ancla = o.ancla || [f * 900, -230];
     return { pose: { dy: 22, tor: -f * (8 + 3 * tira), cab: -f * 3 }, giro: f, [cerca(f)]: a, [lejos(f)]: b, pies: { pi: -f * 26, pd: f * 46 }, piso: true, prop: { mano: cerca(f), rot: 0, cuerda: ancla }, mira: [f, -0.1], vivo: 0 };
@@ -140,11 +140,11 @@
 
   E.cavar = (t, o) => {
     const f = o.f, P = o.periodo || 2.4, { u, ini } = ciclo(t, o, P);
-    const arriba = pista(u, [[0, [f * 20, -205]], [0.25, [f * 30, -185]], [0.45, [f * -5, -160]], [0.65, [f * -10, -145]], [0.78, [f * 10, -140]], [0.9, [f * 15, -190]], [1, [f * 20, -205]]]);
-    const rot = f * pista(u, [[0, -40], [0.25, -40], [0.45, -55], [0.65, -75], [0.78, -100], [0.9, -50], [1, -40]]);
+    const arriba = pista(u, [[0, [f * -30, -120]], [0.25, [f * -15, -105]], [0.45, [f * -35, -95]], [0.65, [f * -30, -115]], [0.78, [f * 30, -125]], [0.9, [f * -25, -112]], [1, [f * -30, -120]]]);
+    const rot = f * pista(u, [[0, -63], [0.25, -63], [0.45, -72], [0.65, -80], [0.78, -100], [0.9, -70], [1, -63]]);
     const tierra = pista(u, [[0, 0], [0.42, 0], [0.5, 1], [0.76, 1], [0.8, 0], [1, 0]]);
     const dy = pista(u, [[0, 28], [0.25, 34], [0.45, 40], [0.65, 32], [0.78, 26], [1, 28]]), tor = f * pista(u, [[0, 20], [0.25, 24], [0.45, 28], [0.65, 14], [0.78, 6], [1, 20]]);
-    return { pose: { dy, tor }, giro: f, [cerca(f)]: arriba, [lejos(f)]: sobre(arriba, [0, 112], rot), pies: { pi: -f * 24, pd: f * 40 }, piso: true, prop: { mano: cerca(f), rot, hunde: 45, extra: { tierra } }, mira: [f * 0.8, 0.6], vivo: 0, eventos: { tierra: ini + 0.79 * P, golpe: ini + 0.25 * P } };
+    return { pose: { dy, tor }, giro: f, [cerca(f)]: arriba, [lejos(f)]: sobre(arriba, [0, 112], rot), pies: { pi: -f * 24, pd: f * 40 }, piso: true, prop: { mano: cerca(f), rot, hunde: 45, otra: 1, extra: { tierra } }, mira: [f * 0.8, 0.6], vivo: 0, eventos: { tierra: ini + 0.79 * P, golpe: ini + 0.25 * P } };
   };
 
   E.escribir = (t, o) => {
@@ -202,7 +202,7 @@
   const preparar = (est, o) => {
     const m = medidas(o.per), giro = est.giro ?? o.giro ?? 0, p = { ...BASE, ...(est.pose || {}) };
     for (const k of ['bi', 'bd']) if (!p[k]) p[k] = BASE[k];
-    const r = { p, giro, mira: est.mira, cara: est.cara, pies: est.pies === undefined ? {} : est.pies, prop: est.prop, vivo: est.vivo ?? 1, eventos: est.eventos };
+    const r = { p, giro, manoCara: !!est.manoCara, mira: est.mira, cara: est.cara, pies: est.pies === undefined ? {} : est.pies, prop: est.prop, vivo: est.vivo ?? 1, eventos: est.eventos };
     for (const n of ['manoI', 'manoD']) r[n] = est[n] ? (est.piso ? [est[n][0] - p.dx, est[n][1] - p.dy] : est[n].slice()) : null;
     r.fk = n => manoFK(n === 'manoI' ? -1 : 1, p, giro, m.ancho);
     return r;
@@ -279,6 +279,13 @@
       const ag = (b && u > 0.5 ? pr.b : pr.a).agarre ?? 0, agA = pr.a.agarre ?? 0, agB = pr.b ? (pr.b.agarre ?? 0) : agA;
       const colocar = () => { if (agA === agB) return C.enMano(ob, agA, mano, rot); const p1 = C.enMano(ob, agA, mano, rot), p2 = C.enMano(ob, agB, mano, rot), w = mueve(u, RETRASO.rot, ez); return { x: lerp(p1.x, p2.x, w), y: lerp(p1.y, p2.y, w), rot }; };
       const dib = g2 => ob.dibujar(g2, { ...(tramo ? { x: 0, y: 0 } : colocar()), enMano: true, t, ...extra });
+      const otraA = pr.a.otra != null ? 1 : 0, otraB = pr.b ? (pr.b.otra != null ? 1 : 0) : otraA, wO = mz(otraA, otraB, RETRASO.mano);
+      if (!tramo && wO > 0.001) {
+        const lejana = lado === 'manoI' ? 'manoD' : 'manoI', idx = (otraB && b ? pr.b.otra : pr.a.otra) ?? 1, pos = colocar(), r2 = rot * R, q = ob.agarres[idx] || ob.agarres[0];
+        const sobreMango = [pos.x + q[0] * Math.cos(r2) - q[1] * Math.sin(r2), pos.y + q[0] * Math.sin(r2) + q[1] * Math.cos(r2)];
+        const actual = out[lejana] || manoFK(lejana === 'manoI' ? -1 : 1, fin, giro, m.ancho);
+        out[lejana] = lv(actual, sobreMango, wO);
+      }
       if (o.fuera) { out.objeto = g2 => { MARCOS[o.fuera] = g2.getTransform(); }; out.dibujarFuera = g2 => C.enMarco(g2, o.fuera, dib); }
       else out.objeto = dib;
       if (AVISAR && !tramo && ob.agarres) {
@@ -290,7 +297,9 @@
       }
     }
     if (AVISAR) {
-      for (const n of ['manoI', 'manoD']) if (out[n]) { const h = hombro(n === 'manoI' ? -1 : 1, fin, giro, m.ancho), d = Math.hypot(out[n][0] - h[0], out[n][1] - h[1]); if (d > 127) AVISAR(`${n === 'manoI' ? 'mano izquierda' : 'mano derecha'} no alcanza su objetivo (le faltan ${Math.round(d - 124)}): ${ob ? 'el objeto queda separado de la mano' : 'el brazo se estira de más'}`); }
+      for (const n of ['manoI', 'manoD']) if (out[n]) { const h = hombro(n === 'manoI' ? -1 : 1, fin, giro, m.ancho), d = Math.hypot(out[n][0] - h[0], out[n][1] - h[1]); const ld = n === 'manoI' ? -1 : 1, [codo] = C.ik2(h, out[n], 66, 58, (q, r2) => (q[1] + q[0] * ld * 0.4 > r2[1] + r2[0] * ld * 0.4 ? q : r2));
+        if (d < 60 && codo[1] < h[1] + 38 && !a.manoCara && !b?.manoCara) AVISAR(`${n === 'manoI' ? 'mano izquierda' : 'mano derecha'} demasiado cerca del hombro (a ${Math.round(d)}) con el codo salido de lado o hacia arriba: se ve como un tubo`);
+        if (d > 127) AVISAR(`${n === 'manoI' ? 'mano izquierda' : 'mano derecha'} no alcanza su objetivo (le faltan ${Math.round(d - 124)}): ${ob ? 'el objeto queda separado de la mano' : 'el brazo se estira de más'}`); }
       const prev = PREVIO.get(o.per || PREVIO), dt = prev ? t - prev.t : 0;
       if (prev && Math.abs(dt - 1 / C.FPS) < 1e-3) {
         let ang = 0, des = 0, man = 0;
