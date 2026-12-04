@@ -77,7 +77,31 @@ def html(base, fmt):
         h = h.replace("__CARICATURA__", pre + fuentes() + open(f"{KIT}/caricatura.js").read() + "".join(open(f"{KIT}/{r}", encoding="utf-8").read() for r in ("rig2.js", "rig3.js") if os.path.exists(f"{KIT}/{r}")))
     for m in set(re.findall(r"__MOD:([a-z0-9_]+)__", h)):
         h = h.replace(f"__MOD:{m}__", pre + open(modulo(m), encoding="utf-8").read())
+    if "__FOTOS__" in h:
+        h = h.replace("__FOTOS__", json.dumps(fotos(base)))
     return h.replace("__DATA__", json.dumps(datos(base, fmt), ensure_ascii=False))
+
+
+LICENCIAS_OK = ("dominio público", "cc0", "sin restricciones conocidas", "pd-usgov", "public domain", "no known restrictions")
+
+
+def fotos(base):
+    import base64
+    d = f"{base}/fotos"
+    if not os.path.isdir(d):
+        return {}
+    reg = json.load(open(f"{d}/fuentes.json", encoding="utf-8")) if os.path.exists(f"{d}/fuentes.json") else {}
+    out = {}
+    for arch in sorted(os.listdir(d)):
+        ext = arch.rsplit(".", 1)[-1].lower()
+        if ext not in ("jpg", "jpeg", "png", "webp"):
+            continue
+        info = reg.get(arch)
+        if not info or not info.get("url") or not any(l in info.get("licencia", "").lower() for l in LICENCIAS_OK):
+            raise SystemExit(f"foto sin fuente o con licencia no permitida: {arch}. Anotarla en fotos/fuentes.json con url y licencia (dominio público, CC0 o sin restricciones conocidas).")
+        mime = "image/jpeg" if ext in ("jpg", "jpeg") else f"image/{ext}"
+        out[arch.rsplit(".", 1)[0]] = f"data:{mime};base64," + base64.b64encode(open(f"{d}/{arch}", "rb").read()).decode()
+    return out
 
 
 def abrir(p, base, fmt):
