@@ -61,8 +61,11 @@
     g.closePath(); g.fillStyle = 'rgba(236,226,188,0.82)'; g.fill(); g.strokeStyle = 'rgba(120,100,60,0.25)'; g.lineWidth = 2; g.stroke(); g.restore();
   };
 
+  C.hayFoto = (F, nombre) => !!(F && F[nombre]);
+
   C.foto = (g, t, t0, img, o = {}) => {
     const u = (t - t0) / 0.5; if (u <= 0) return null;
+    if (!img && o.opcional) return null;
     const w = o.w || 520, h = o.h || Math.round(w * 1.22), m = o.marco ?? 22, pie = o.pie ? 76 : m, k = llegada(t, t0);
     const x = o.x ?? C.W / 2, y = (o.y ?? C.H / 2) - (1 - k) * 260, rot = (o.rot ?? 0) + (1 - k) * 9, esc = 1.08 - 0.08 * k;
     g.save(); g.translate(x, y); g.rotate(rot * R); g.scale(esc, esc); g.globalAlpha *= cl(u * 4);
