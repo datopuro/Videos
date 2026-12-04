@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__CARICATURA__</script>
+<script>__MOD:utileria__</script>
+<script>__MOD:fondos__</script>
+<script>__MOD:evidencia__</script>
+<script>
+const D = __DATA__; C.datos(D); const g = C.lienzo();
+const H = C.historia({ objetos: { electra: { tipo: 'avion', color: '#cfd4db', franja: '#9aa3ae' } } });
+const MAR = C.lugar('mar', { hora: 'dia', playa: false, horizonte: 1060 });
+let F = {};
+const CORTE1 = 6.4, CORTE2 = 10.2;
+window.renderAt = t => {
+  g.limpiar();
+  if (t < CORTE1) {
+    C.tablero(g, t);
+    C.foto(g, t, 0.15, F.retrato, { x: 340, y: 760, w: 500, rot: -4, pie: 'Amelia Earhart · Library of Congress', falta: 'retrato (LOC)' });
+    C.titular(g, t, 0.7, '2 DE JULIO DE 1937', { y: 230 });
+    C.etiqueta(g, t, 1.7, 'PILOTO · 39 AÑOS', { x: 610, y: 640, rot: 4 });
+    C.foto(g, t, 3.0, F.electra, { x: 690, y: 1500, w: 560, h: 420, rot: 5, pie: 'Su avión, un Lockheed Electra · NASA', falta: 'electra (NASA)' });
+    C.hilo(g, t, 3.8, [340, 1105], [690, 1262], { cae: 30 });
+    C.sello(g, t, 4.7, 'ÚLTIMO VUELO', { x: 690, y: 1500, rot: -9 });
+  } else if (t < CORTE2) {
+    const u = t - CORTE1;
+    MAR.dibujar(g, { t, x: -u * 30 });
+    H.obj('electra').dibujar(g, { t, x: 100 + u * 230, y: 620 + Math.sin(u * 1.6) * 12, escala: 0.5 });
+    MAR.frente(g, { t, x: -u * 30 }); MAR.luz(g, { t, x: -u * 30 });
+    C.titular(g, t, CORTE1 + 0.4, 'NADIE SABE DÓNDE ESTÁ', { y: 260, tam: 92 });
+    C.rotuloReconstruccion(g);
+  } else {
+    C.tablero(g, t);
+    C.documento(g, t, CORTE2 + 0.1, { x: 540, y: 860, w: 900, h: 600, titulo: 'ÚLTIMO MENSAJE DE RADIO', texto: '«Estamos en la línea 157\u00a0337...»' });
+    C.sello(g, t, CORTE2 + 2.9, 'DESAPARECIDA', { x: 560, y: 1380, rot: -10, tam: 110 });
+    C.titular(g, t, CORTE2 + 3.6, '¿QUÉ LE PASÓ?', { y: 260 });
+  }
+};
+C.cargarFotos(__FOTOS__).then(f => { F = f; window.listo = true; });
+</script></body></html>
