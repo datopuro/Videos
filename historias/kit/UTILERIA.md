@@ -13,7 +13,8 @@ H.obj('lancha').dibujar(g, { x, y, escala, rot, t, espejo, dentro: [
   (gg, a) => H.per('ana').dibujar(gg, { t, x: a.x, y: a.y, escala: a.escala, pose: { sentado: true, pi: [10, 0], pd: [10, 0] } })
 ] });
 ```
-- Tipos y lugares: ver el catálogo (`escenas/catalogo_utileria`). Hoy: sillon, silla, banca, asiento_avion, escritorio, cama, mesa, lampara, planta, puerta, ventana, tienda, fogata, bote, velero, coche, avion, arbol, roca.
+- Tipos y lugares: ver el catálogo (`escenas/catalogo_utileria`). Hoy: sillon, silla, banca, asiento_avion, escritorio, cama, mesa, lampara, planta, puerta, ventana, tienda, fogata, bote, velero, coche, avion, arbol, roca, y de mano: cubeta, remo, pala, cuerda.
+- Objetos de mano: traen `agarres` (puntos donde va cada mano) y se dibujan con `enMano: true` (sin sombra de piso). No se colocan a ojo: `mod/actuar.js` los pone en la mano (`C.enMano`). Opciones al dibujar: `lleno` (cubeta), `tierra` (pala), `tramo` (cuerda: lista de puntos).
 - `dentro` lleva una función por lugar (o `null`). El objeto dibuja: atrás → ocupantes recortados → frente. No hay que recortar nada a mano.
 - Pasar `color`, `plazas`, `ancho`… al dibujar da error a propósito: se cambian en `C.historia`.
 - Opciones al dibujar que sí cambian con el tiempo: `abierta` (puerta, 0 a 1), `giro` (ruedas del coche), `cinturon` (asiento de avión), `t`.

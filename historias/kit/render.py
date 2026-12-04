@@ -187,6 +187,10 @@ def cuadros(base, desde=0, hasta=10 ** 9, paso=1, fase=0):
 
 
 def paralelo(base, procesos=2):
+    import revisa_actuar
+    if revisa_actuar.main(base) and not os.environ.get("KIT_FORZAR"):
+        print("render detenido: corregir los avisos de actuación (o KIT_FORZAR=1 si el aviso es intencional, p. ej. un corte)")
+        sys.exit(1)
     ps = [subprocess.Popen([sys.executable, __file__, "cuadros", base, str(procesos), str(k)]) for k in range(procesos)]
     for p in ps:
         p.wait()

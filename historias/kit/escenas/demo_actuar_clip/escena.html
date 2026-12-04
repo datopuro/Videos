@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__CARICATURA__</script>
+<script>__MOD:utileria__</script>
+<script>__MOD:fondos__</script>
+<script>__MOD:actuar__</script>
+<script>
+const D = __DATA__; C.datos(D); const g = C.lienzo();
+const H = C.historia({
+  personajes: { ana: { piel: '#e2c4a8', pelo: { estilo: 'coleta', color: '#4a3a30' }, ropa: { arriba: { tipo: 'playera', color: '#c9634a' }, abajo: { tipo: 'pantalon', color: '#3e4a66' }, pies: { color: '#f2f2f2' } } } },
+  objetos: { pala: { tipo: 'pala' } }
+});
+const ana = H.per('ana'), L = C.lugar('campo', { camino: true }), X = 440, ESC = 2.35;
+const CARAS = lt => lt < 1.2 ? 'neutral' : lt < 2.0 ? 'sorpresa' : lt < 3.4 ? 'miedo' : lt < 5.8 ? 'apretada' : 'triste';
+const rotulo = (txt, sub) => { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = 'rgba(12,14,18,0.78)'; g.fillRect(40, 70, 1000, 130); g.font = '800 58px Historias, Arial'; g.fillStyle = '#fff'; g.fillText(txt, 70, 135); g.font = '600 34px Historias, Arial'; g.fillStyle = '#f2b134'; g.fillText(sub, 72, 182); };
+window.renderAt = t => {
+  const despues = t >= 7, lt = despues ? t - 7 : t;
+  g.limpiar(); L.dibujar(g, { t, x: 0 });
+  const piso = 1560;
+  if (!despues) {
+    ana.dibujar(g, { t, x: X, y: piso, escala: ESC, cara: CARAS(lt) });
+  } else {
+    const est = C.actuar(lt, [[0, 'parado'], [2.4, 'buscar', { en: 0.5 }], [3.9, 'cavar', { en: 0.6 }], [6.2, 'cansado', { en: 0.8, curva: 'suave' }]],
+      { per: ana, dir: 1, objeto: H.obj('pala'), gestos: [[1.2, 'sobresalto']] });
+    ana.dibujar(g, { t, x: X, y: piso, escala: ESC, cara: CARAS(lt), ...est });
+  }
+  L.frente(g, { t, x: 0 }); L.luz(g, { t, x: 0 });
+  rotulo(despues ? 'DESPUÉS' : 'ANTES', despues ? 'mod/actuar.js: actúa lo que dice la voz' : 'como hoy: de pie, solo cambia la cara');
+};
+window.listo = true;
+</script></body></html>

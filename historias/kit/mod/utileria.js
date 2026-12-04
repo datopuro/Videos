@@ -428,6 +428,79 @@
     };
   };
 
+
+  TIPOS.cubeta = o => {
+    const col = o.color || '#7d8b96', asa = o.asa || '#4a4652', agua = o.agua || 'rgba(70,130,160,0.9)';
+    return {
+      ancho: 110, anclas: [], agarres: [[0, -128]],
+      atras(g, e) {
+        if (!e.enMano) contacto(g, 0, 120, 0.22);
+        raya(g, [[-44, -78], [0, -152, 44, -78]], asa, 7);
+        raya(g, [[-44, -78], [0, -152, 44, -78]], tono(asa, 0.25), 2.5);
+        forma(g, poli([[-48, -84], [48, -84], [38, 0], [-38, 0]]), col, { sombra: 8, dentro: gg => { for (const y of [-58, -24]) raya(gg, [[-50, y], [50, y]], frio(col, 0.32), 3); } });
+        const ll = e.lleno ?? 0;
+        if (ll > 0.02) forma(g, elip(0, -84, 44, 9), agua, { sombra: 0, brillo: 3, lw: 3 });
+        else forma(g, elip(0, -84, 46, 10), frio(col, 0.45), { sombra: 0, brillo: 0, lw: 3.5 });
+        for (const s of [-1, 1]) forma(g, elip(s * 45, -80, 6, 6), asa, { sombra: 0, brillo: 2, lw: 3 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.remo = o => {
+    const col = o.color || '#c9955b', L = 340;
+    return {
+      ancho: 70, anclas: [], agarres: [[0, -L + 18], [0, -L + 90]],
+      atras(g, e) {
+        if (!e.enMano) contacto(g, 0, 90, 0.2);
+        forma(g, rr(-8, -L, 16, L - 70, 7), col, { sombra: 4, brillo: 3, dentro: gg => raya(gg, [[-2, -L + 40], [-2, -110]], tono(col, -0.18), 2) });
+        forma(g, rr(-11, -L, 22, 46, 9), tono(col, -0.22), { sombra: 4, lw: 4 });
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-8, -96); gg.quadraticCurveTo(-30, -60, -26, -8); gg.quadraticCurveTo(0, 6, 26, -8); gg.quadraticCurveTo(30, -60, 8, -96); gg.closePath(); }, tono(col, 0.06), { sombra: 7, dentro: gg => raya(gg, [[0, -88], [0, -10]], frio(col, 0.3), 3) });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.pala = o => {
+    const mango = o.color || '#a8743e', metal = o.metal || '#8f979e', L = 290;
+    return {
+      ancho: 90, anclas: [], agarres: [[0, -L + 6], [0, -L + 118]],
+      atras(g, e) {
+        if (!e.enMano) contacto(g, 0, 100, 0.2);
+        forma(g, rr(-7, -L + 10, 14, L - 70, 6), mango, { sombra: 4, brillo: 3, dentro: gg => raya(gg, [[-2, -L + 30], [-2, -90]], tono(mango, -0.2), 2) });
+        forma(g, rr(-26, -L - 6, 52, 18, 8), mango, { sombra: 4, lw: 4 });
+        forma(g, rr(-10, -92, 20, 30, 5), frio(metal, 0.15), { sombra: 3, lw: 3.5 });
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-30, -68); gg.lineTo(30, -68); gg.quadraticCurveTo(34, -24, 0, 4); gg.quadraticCurveTo(-34, -24, -30, -68); gg.closePath(); }, metal, { sombra: 7, dentro: gg => raya(gg, [[-18, -58], [-6, -16]], tono(metal, 0.35), 3) });
+        const ti = e.tierra ?? 0;
+        if (ti > 0.02) forma(g, gg => { gg.beginPath(); gg.ellipse(0, -66, 28 * ti + 6, 16 * ti + 3, 0, Math.PI, 0); gg.closePath(); }, o.tierraColor || '#6b4a2f', { sombra: 4, brillo: 0, lw: 3 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.cuerda = o => {
+    const col = o.color || '#c8a96a';
+    const camino = pts => gg => { gg.beginPath(); pts.forEach((p, i) => (i ? gg.lineTo(p[0], p[1]) : gg.moveTo(p[0], p[1]))); };
+    return {
+      ancho: 160, anclas: [],
+      atras(g, e) {
+        const pts = e.tramo;
+        g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
+        if (pts && pts.length > 1) {
+          const lw = C.grosor ? C.grosor(g) : 1;
+          camino(pts)(g); g.strokeStyle = C.LINEA; g.lineWidth = 15 + 4 * lw; g.stroke();
+          camino(pts)(g); g.strokeStyle = col; g.lineWidth = 15; g.stroke();
+          camino(pts)(g); g.strokeStyle = frio(col, 0.3); g.lineWidth = 5; g.setLineDash([9, 12]); g.stroke();
+        } else {
+          contacto(g, 0, 170, 0.22);
+          for (let i = 0; i < 4; i++) forma(g, gg => { gg.beginPath(); gg.ellipse(0, -18 - i * 9, 74 - i * 6, 20, 0, 0, TAU); gg.ellipse(0, -18 - i * 9, 44 - i * 6, 10, 0, 0, TAU, true); }, i % 2 ? col : tono(col, -0.06), { sombra: 4, brillo: 2, lw: 3.5, regla: 'evenodd' });
+        }
+        g.restore();
+      },
+      frente() {}
+    };
+  };
+
   C.TIPOS_UTILERIA = TIPOS;
   const PROHIBIDO = ['color', 'cojin', 'maceta', 'borde', 'plazas', 'largo', 'ancho', 'alto'];
   C.utileria = (tipo, receta = {}) => {
