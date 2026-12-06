@@ -15,6 +15,10 @@
      C.etiqueta(g, t, 1.6, 'PILOTO · 39 AÑOS', { x: 520, y: 1160 });
      C.documento(g, t, 10, { x: 540, y: 900, w: 860, h: 560, titulo: 'ÚLTIMO MENSAJE DE RADIO', texto: '«Estamos en la línea…»' });
    Cada cifra que sale en pantalla se verifica contra la voz y la fuente antes de renderizar.
+     C.fondoFoto(g, t, 8, F.lugar, { credito: 'FOTO REAL · Archivo, año' })  foto a pantalla completa como fondo, con la
+       caricatura encima (devuelve false si la foto no llegó: entonces se dibuja el C.lugar 2D).
+     C.realCaricatura(g, t, 4, F.retrato, (g, x, piso, w, h) => per.dibujar(g, { t, x, y: piso + 300, escala: 2.2 }))
+       dos recuadros: la foto real y la caricatura de la misma persona o lugar.
    Referencias:
    https://developer.mozilla.org/docs/Web/API/CanvasRenderingContext2D/globalCompositeOperation : modos "saturation" y
      "multiply" para quitar color y teñir de sepia sin filtros; "destination-out" para gastar la tinta del sello.
@@ -167,5 +171,63 @@
     g.fillStyle = 'rgba(20,22,26,0.72)'; g.fillRect(o.x ?? 40, o.y ?? 1800, w, 58);
     g.fillStyle = '#ffd23f'; g.textBaseline = 'middle'; g.fillText(txt, (o.x ?? 40) + 20, (o.y ?? 1800) + 30);
     g.restore();
+  };
+
+  const cubrir = (g, img, x, y, w, h, zoom, foco) => {
+    const r = Math.max(w / img.width, h / img.height) * zoom, iw = img.width * r, ih = img.height * r, [cx, cy] = foco || [0.5, 0.5];
+    g.drawImage(img, x + (w - iw) * cx, y + (h - ih) * cy, iw, ih);
+  };
+  const envejecer = (g, x, y, w, h, viejo) => {
+    if (viejo <= 0) return;
+    g.globalCompositeOperation = 'saturation'; g.fillStyle = `rgba(128,128,128,${viejo})`; g.fillRect(x, y, w, h);
+    g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(222,196,160,${viejo})`; g.fillRect(x, y, w, h);
+    g.globalCompositeOperation = 'source-over';
+  };
+
+  C.creditoFoto = (g, texto, o = {}) => {
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.font = `700 ${o.tam || 30}px Historias, Arial`;
+    const w = g.measureText(texto).width + 36, x = o.x ?? 40, y = o.y ?? 60;
+    g.fillStyle = 'rgba(15,16,20,0.66)'; g.fillRect(x, y, w, 50);
+    g.fillStyle = '#ffffff'; g.textBaseline = 'middle'; g.fillText(texto, x + 18, y + 26);
+    g.restore();
+  };
+
+  C.fondoFoto = (g, t, t0, img, o = {}) => {
+    if (!img) return false;
+    const u = cl((t - t0) / (o.dura || 6)), a = cl((t - t0) / 0.35);
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha *= a;
+    cubrir(g, img, 0, 0, C.W, C.H, (o.desde ?? 1.02) + ((o.hasta ?? 1.12) - (o.desde ?? 1.02)) * C.suave(u), o.foco);
+    envejecer(g, 0, 0, C.W, C.H, o.viejo ?? 0.18);
+    g.save(); g.globalAlpha *= o.grano ?? 0.35; for (let yy = 0; yy < C.H; yy += 512) for (let xx = 0; xx < C.W; xx += 512) g.drawImage(granoFoto(), xx, yy); g.restore();
+    const v = g.createRadialGradient(C.W / 2, C.H * 0.45, C.H * 0.25, C.W / 2, C.H * 0.5, C.H * 0.75);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${o.vineta ?? 0.55})`); g.fillStyle = v; g.fillRect(0, 0, C.W, C.H);
+    if (o.piso !== false) { const p = o.piso ?? 0.62, gr = g.createLinearGradient(0, C.H * p, 0, C.H); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, `rgba(0,0,0,${o.oscuroPiso ?? 0.7})`); g.fillStyle = gr; g.fillRect(0, C.H * p, C.W, C.H * (1 - p)); }
+    g.restore();
+    if (o.credito) C.creditoFoto(g, o.credito);
+    return true;
+  };
+
+  const panel = (g, x, y, w, h, rot, k, alfa, dentro, rotulo, colorRot) => {
+    g.save(); g.translate(x, y); g.rotate(rot * R); g.globalAlpha *= alfa;
+    const m = 18, W = w + 2 * m, Hh = h + 2 * m + 64;
+    sombra(g, -W / 2, -Hh / 2, W, Hh);
+    g.fillStyle = '#f3efe4'; g.fillRect(-W / 2, -Hh / 2, W, Hh);
+    g.save(); g.beginPath(); g.rect(-w / 2, -Hh / 2 + m, w, h); g.clip(); dentro(-w / 2, -Hh / 2 + m, w, h); g.restore();
+    g.fillStyle = colorRot; g.font = '800 34px Historias, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(rotulo, 0, Hh / 2 - 40, W - 20);
+    g.restore();
+  };
+
+  C.realCaricatura = (g, t, t0, img, dibuja, o = {}) => {
+    const u1 = (t - t0) / 0.5, u2 = (t - t0 - (o.retraso ?? 0.45)) / 0.5; if (u1 <= 0) return;
+    const w = o.w || 440, h = o.h || 560, y = o.y ?? C.H / 2, sep = o.sep ?? 250, k1 = C.rebote(cl(u1)), k2 = C.rebote(cl(u2));
+    panel(g, C.W / 2 - sep - (1 - k1) * 700, y, w, h, o.rotI ?? -3, k1, cl(u1 * 3), (x, yy, ww, hh) => {
+      if (img) { cubrir(g, img, x, yy, ww, hh, 1 + 0.05 * cl((t - t0) / 6), o.foco || [0.5, 0.3]); envejecer(g, x, yy, ww, hh, o.viejo ?? 0.2); g.drawImage(granoFoto(), x, yy, ww, hh); }
+      else { g.fillStyle = '#6f6c68'; g.fillRect(x, yy, ww, hh); }
+    }, o.rotuloReal || 'LA FOTO REAL', '#2b2724');
+    if (u2 <= 0) return;
+    panel(g, C.W / 2 + sep + (1 - k2) * 700, y + (o.desfase ?? 40), w, h, o.rotD ?? 3, k2, cl(u2 * 3), (x, yy, ww, hh) => {
+      const gr = g.createLinearGradient(0, yy, 0, yy + hh); gr.addColorStop(0, o.cielo || '#f6dfb8'); gr.addColorStop(1, o.suelo || '#e7b98a'); g.fillStyle = gr; g.fillRect(x, yy, ww, hh);
+      dibuja(g, x + ww / 2, yy + hh, ww, hh);
+    }, o.rotuloDibujo || 'ASÍ LA CONTAMOS', '#c8262b');
   };
 })();
