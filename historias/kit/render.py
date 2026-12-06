@@ -82,7 +82,7 @@ def html(base, fmt):
     return h.replace("__DATA__", json.dumps(datos(base, fmt), ensure_ascii=False))
 
 
-LICENCIAS_OK = ("dominio público", "cc0", "sin restricciones conocidas", "pd-usgov", "public domain", "no known restrictions")
+LICENCIAS_OK = ("dominio público", "cc0", "sin restricciones conocidas", "pd-usgov", "public domain", "no known restrictions", "no known copyright restrictions", "public domain mark")
 
 
 def fotos(base):
