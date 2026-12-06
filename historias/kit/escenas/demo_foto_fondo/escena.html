@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__CARICATURA__</script>
+<script>__MOD:utileria__</script>
+<script>__MOD:fondos__</script>
+<script>__MOD:evidencia__</script>
+<script>
+const D = __DATA__; C.datos(D); const g = C.lienzo();
+const H = C.historia({ personajes: { eileen: { piel: '#f1d3bb', pelo: { estilo: 'corto', color: '#b8894f' }, ropa: { arriba: { tipo: 'sudadera', color: '#e2692e' }, abajo: { tipo: 'pantalon', color: '#d65f27' }, pies: { color: '#f2f2f2' } } } } });
+const eileen = H.per('eileen');
+const CAMPO = C.lugar('campo', { hora: 'noche', flores: false });
+let F = {};
+const T1 = 4.4, T2 = 8.6, T3 = 12.2;
+const negro = (t, a, b) => { const d = Math.min(Math.abs(t - a), Math.abs(t - b)); return d < 0.18 ? 1 - d / 0.18 : 0; };
+window.renderAt = t => {
+  g.limpiar();
+  if (t < T1) {
+    C.tablero(g, t);
+    C.titular(g, t, 0.2, 'LA PRIMERA MUJER EN PILOTAR UN TRANSBORDADOR', { y: 230, tam: 86 });
+    C.foto(g, t, 0.6, F.retrato, { x: 330, y: 880, w: 470, h: 540, rot: -5, pie: 'Eileen Collins · NASA', foco: [0.4, 0.2], opcional: true });
+    C.foto(g, t, 1.6, F.plataforma, { x: 700, y: 1470, w: 560, h: 380, rot: 4, pie: 'Cabo Cañaveral (foto de 2015) · SpaceX', foco: [0.62, 0.5], opcional: true });
+    C.hilo(g, t, 2.5, [330, 610], [700, 1290], { cae: 40 });
+    C.etiqueta(g, t, 3.0, 'FEBRERO DE 1995', { x: 560, y: 760, rot: 3 });
+  } else if (t < T2) {
+    C.tablero(g, t);
+    C.titular(g, t, T1 + 0.1, 'ELLA', { y: 300, tam: 120 });
+    C.realCaricatura(g, t, T1 + 0.2, F.retrato, (gg, x, piso) => eileen.dibujar(gg, { t, x, y: piso + 470, escala: 2.5, cara: 'feliz', sombra: false }), { y: 1020, foco: [0.42, 0.12] });
+  } else if (t < T3) {
+    const hay = C.fondoFoto(g, t, T2, F.plataforma, { credito: 'FOTO REAL · SpaceX, 2015', foco: [0.62, 0.45], desde: 1.0, hasta: 1.1, dura: 4 });
+    if (!hay) { CAMPO.dibujar(g, { t, x: 0 }); }
+    const u = t - T2;
+    eileen.dibujar(g, { t, x: 360 + u * 45, y: 1800, escala: 1.7, giro: 0.6, mira: [1, -1], pose: C.caminar(t, { dir: 1 }), cara: 'neutral' });
+    C.titular(g, t, T2 + 0.5, 'EL LUGAR', { y: 260, tam: 110 });
+  } else {
+    const u = t - T3;
+    CAMPO.dibujar(g, { t, x: -u * 20 });
+    eileen.dibujar(g, { t, x: 540, y: 1560, escala: 2.3, giro: 0.3, cara: 'neutral' });
+    CAMPO.frente(g, { t, x: -u * 20 }); CAMPO.luz(g, { t, x: -u * 20 });
+    C.titular(g, t, T3 + 0.3, '¿Y SI ALGO FALLA?', { y: 300, tam: 100 });
+    C.rotuloReconstruccion(g);
+  }
+  const n = negro(t, T1, T2) || negro(t, T3, T3);
+  if (n > 0) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(0,0,0,${n})`; g.fillRect(0, 0, C.W, C.H); g.restore(); }
+};
+C.cargarFotos(__FOTOS__).then(f => { F = f; window.listo = true; });
+</script></body></html>
