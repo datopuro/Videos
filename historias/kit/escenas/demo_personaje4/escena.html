@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__CARICATURA__</script>
+<script>__MOD:utileria__</script>
+<script>
+const D = __DATA__; C.datos(D); const g = C.lienzo();
+const base = (id, pelo, ropa, extra = {}) => ({ id, piel: extra.piel || '#efcfb3', pelo, ropa: ropa || { arriba: { tipo: 'playera', color: '#5a86c9' }, abajo: { tipo: 'pantalon', color: '#3b4256' } }, ...extra });
+const pelos = [['melena', '#b8894f'], ['ondulado', '#4a2c1e'], ['chongo', '#2b201a'], ['trenza', '#7a4a2c'], ['flequillo', '#1e1a1a'], ['raya', '#5a3b26'], ['corto', '#3b2a20'], ['largo', '#7a4a2c']];
+const P = pelos.map(([e, c], i) => C.personaje3(base('p' + i, { estilo: e, color: c })));
+const ropas = [
+  ['astronauta', { arriba: { tipo: 'astronauta', color: '#e2692e' }, guantes: '#ecebe6' }, { estilo: 'melena', color: '#b8894f' }],
+  ['overol', { arriba: { tipo: 'overol', color: '#5d7c99' } }, { estilo: 'raya', color: '#3b2a20' }],
+  ['uniforme', { arriba: { tipo: 'uniforme', color: '#4d5a3a' }, abajo: { tipo: 'pantalon', color: '#3f4a30' }, pies: { color: '#2a221c' } }, { estilo: 'corto', color: '#2b201a' }],
+  ['abrigo', { arriba: { tipo: 'abrigo', color: '#7a5a46' }, abajo: { tipo: 'pantalon', color: '#2f2f38' }, pies: { color: '#2a221c' } }, { estilo: 'chongo', color: '#9a9a9a' }],
+  ['vestidoLargo', { arriba: { tipo: 'vestidoLargo', color: '#5b6d8f' }, pies: { color: '#2a221c' } }, { estilo: 'trenza', color: '#7a4a2c' }],
+  ['delantal', { arriba: { tipo: 'camisa', color: '#d9cbb0' }, abajo: { tipo: 'falda', color: '#6b4a3a' }, delantal: '#f4f0e6' }, { estilo: 'flequillo', color: '#2b201a' }]
+];
+const RP = ropas.map(([n, r, pe], i) => C.personaje3(base('r' + i, pe, r)));
+const caras = ['llanto', 'esfuerzo', 'angustia', 'decidida', 'agotada', 'alivio', 'asombro', 'enojo'];
+const cara = C.personaje3(base('c', { estilo: 'melena', color: '#b8894f' }));
+const casco = C.utileria ? null : null;
+const rot = (t, x, y) => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.font = '700 30px Historias, Arial'; g.textAlign = 'center'; g.fillStyle = '#222'; g.fillText(t, x, y); g.restore(); };
+window.renderAt = t => {
+  g.limpiar(); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#f3eadb'; g.fillRect(0, 0, 1080, 1920); g.restore();
+  if (t < 1) P.forEach((p, i) => { const x = 160 + (i % 3) * 380, y = 560 + Math.floor(i / 3) * 620; p.dibujar(g, { t, x, y, escala: 1.25, cara: 'neutral', giro: i === 7 ? 0.5 : 0 }); rot(pelos[i][0], x, y + 60); });
+  else if (t < 2) RP.forEach((p, i) => { const x = 180 + (i % 3) * 360, y = 820 + Math.floor(i / 3) * 860; p.dibujar(g, { t, x, y, escala: 1.6, cara: 'neutral' }); rot(ropas[i][0], x, y + 60); });
+  else if (t < 3) caras.forEach((c, i) => { const x = 270 + (i % 2) * 540, y = 470 + Math.floor(i / 2) * 440; g.save(); g.beginPath(); g.rect(x - 260, y - 400, 520, 420); g.clip(); cara.dibujar(g, { t: t * 3, x, y: y + 340, escala: 2.4, cara: c, sombra: false }); g.restore(); rot(c, x, y + 50); });
+  else if (t < 4) { [RP[0], RP[3], RP[4], P[0]].forEach((p, i) => { const x = 200 + i * 230; p.dibujar(g, { t, x, y: 800, escala: 1.15, giro: [0.6, -0.6, 1, -1][i], pose: C.caminar(t, { dir: i % 2 ? -1 : 1 }), cara: 'decidida' }); }); rot('giro y caminar', 540, 880);
+    [RP[3], RP[4], RP[5]].forEach((p, i) => { const x = 220 + i * 330; p.dibujar(g, { t, x, y: 1600, escala: 1.3, pose: { sentado: true, pi: [80, 0], pd: [80, 0] }, cara: 'agotada' }); }); rot('sentadas', 540, 1700); }
+  else { const H = C.historia({ objetos: { casco: { tipo: 'cascoEspacial' } } }); RP[0].dibujar(g, { t, x: 420, y: 1500, escala: 2.2, cara: 'feliz' }); H.obj('casco').dibujar(g, { t, x: 760, y: 1500, escala: 1.6 }); rot('traje + casco (utilería)', 540, 1600); }
+};
+window.listo = true;
+</script></body></html>

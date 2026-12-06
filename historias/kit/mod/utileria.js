@@ -501,6 +501,19 @@
     };
   };
 
+  TIPOS.cascoEspacial = o => {
+    const col = o.color || '#f2f1ec', visor = o.visor || '#1d2230', aro = o.aro || '#a6adb6';
+    return {
+      ancho: 170, anclas: [], agarres: [[-70, -78]],
+      atras(g, e) {
+        if (!e.enMano) contacto(g, 0, 150, 0.22);
+        forma(g, elip(0, -84, 84, 84), col, { sombra: 10, dentro: gg => { raya(gg, [[-70, -40], [0, -14, 70, -40]], frio(col, 0.25), 3); raya(gg, [[-20, -162], [-40, -150, -56, -130]], tono(col, 0.2), 4); } });
+        forma(g, rr(-58, -20, 116, 22, 8), aro, { sombra: 4, dentro: gg => raya(gg, [[-50, -10], [50, -10]], frio(aro, 0.3), 2.5) });
+        forma(g, gg => { gg.beginPath(); gg.ellipse(12, -92, 56, 46, -0.1, 0, Math.PI * 2); }, visor, { sombra: 0, brillo: 0, lw: 4.5, dentro: gg => { raya(gg, [[-24, -116], [-4, -132, 22, -128]], 'rgba(255,255,255,0.55)', 6); raya(gg, [[34, -76], [44, -86]], 'rgba(255,255,255,0.35)', 4); } });
+      },
+      frente() {}
+    };
+  };
   C.TIPOS_UTILERIA = TIPOS;
   const PROHIBIDO = ['color', 'cojin', 'maceta', 'borde', 'plazas', 'largo', 'ancho', 'alto'];
   C.utileria = (tipo, receta = {}) => {

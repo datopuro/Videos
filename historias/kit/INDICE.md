@@ -83,6 +83,7 @@ Misma receta y mismas opciones que `C.personaje2` (que se conserva para los vide
 - `vivo: false` quita los micro movimientos de ojos; `sinParpadeo: true` el parpadeo.
 - Extras de receta: `bigote: '#color'`, `gorra: '#color'`, `gorraVisera`, pelo `rizado` y `afro`, `cuerpo.edad: 'nino'`.
 - Ver todo: `python3 kit/render.py muestras kit/escenas/demo_personaje3 0.5 2.5 4.5 6.5`.
+- **Nuevo (6 dic 2026)**. Peinados: `melena`, `ondulado`, `chongo`, `trenza` (con `lazo: '#color'` en la receta), `flequillo`, `raya`. Ropa (`ropa.arriba.tipo`): `astronauta` (overol con anillo de cuello, parche y gafete; pantalón y botas salen solos), `overol`, `uniforme` (`botones`, `cinto`), `abrigo` (hasta la rodilla), `vestidoLargo` (hasta el tobillo; sentada se acorta), y `ropa.delantal: '#color'`, `ropa.guantes: '#color'`. Caras nuevas: `llanto` (lágrimas que corren), `esfuerzo` (sudor), `angustia`, `decidida`, `agotada`, `alivio`, `asombro`, `enojo`; cualquier cara acepta `lagrimas`, `sudor` y `parpado` (0 a 1). Las cejas ahora son curvas y más gruesas en todas las caras. Catálogo: `python3 kit/render.py muestras kit/escenas/demo_personaje4 0.5 1.5 2.5 3.5 4.5`. Limitación: con `giro` de perfil completo la trenza y el chongo no cambian de lado bien; usar tres cuartos.
 - Planos: el personaje se luce en plano medio y primer plano (escala 1.5 a 2.2). Evitar personajes de menos de 25 % del alto del cuadro salvo en tomas de lugar.
 
 ## Utilería: objetos terminados, ocupantes que no se salen y colores fijos (`<script>__MOD:utileria__</script>` después de `__CARICATURA__`)
