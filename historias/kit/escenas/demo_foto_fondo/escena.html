@@ -6,7 +6,7 @@
 <script>__MOD:evidencia__</script>
 <script>
 const D = __DATA__; C.datos(D); const g = C.lienzo();
-const H = C.historia({ personajes: { eileen: { piel: '#f1d3bb', pelo: { estilo: 'corto', color: '#b8894f' }, ropa: { arriba: { tipo: 'sudadera', color: '#e2692e' }, abajo: { tipo: 'pantalon', color: '#d65f27' }, pies: { color: '#f2f2f2' } } } } });
+const H = C.historia({ personajes: { eileen: { piel: '#f1d3bb', pelo: { estilo: 'melena', color: '#b8894f' }, ropa: { arriba: { tipo: 'astronauta', color: '#e2692e' }, guantes: '#ecebe6' } } }, objetos: { casco: { tipo: 'cascoEspacial' } } });
 const eileen = H.per('eileen');
 const CAMPO = C.lugar('campo', { hora: 'noche', flores: false });
 let F = {};
@@ -29,12 +29,13 @@ window.renderAt = t => {
     const hay = C.fondoFoto(g, t, T2, F.plataforma, { credito: 'FOTO REAL · SpaceX, 2015', foco: [0.62, 0.45], desde: 1.0, hasta: 1.1, dura: 4 });
     if (!hay) { CAMPO.dibujar(g, { t, x: 0 }); }
     const u = t - T2;
-    eileen.dibujar(g, { t, x: 360 + u * 45, y: 1800, escala: 1.7, giro: 0.6, mira: [1, -1], pose: C.caminar(t, { dir: 1 }), cara: 'neutral' });
+    eileen.dibujar(g, { t, x: 360 + u * 45, y: 1800, escala: 1.7, giro: 0.6, mira: [1, -1], pose: C.caminar(t, { dir: 1 }), cara: 'decidida' });
     C.titular(g, t, T2 + 0.5, 'EL LUGAR', { y: 260, tam: 110 });
   } else {
     const u = t - T3;
     CAMPO.dibujar(g, { t, x: -u * 20 });
-    eileen.dibujar(g, { t, x: 540, y: 1560, escala: 2.3, giro: 0.3, cara: 'neutral' });
+    eileen.dibujar(g, { t, x: 470, y: 1560, escala: 2.3, giro: 0.3, cara: 'angustia', mira: [0.4, -1] });
+    H.obj('casco').dibujar(g, { t, x: 760, y: 1560, escala: 1.3 });
     CAMPO.frente(g, { t, x: -u * 20 }); CAMPO.luz(g, { t, x: -u * 20 });
     C.titular(g, t, T3 + 0.3, '¿Y SI ALGO FALLA?', { y: 300, tam: 100 });
     C.rotuloReconstruccion(g);
