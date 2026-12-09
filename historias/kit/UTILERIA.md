@@ -13,7 +13,7 @@ H.obj('lancha').dibujar(g, { x, y, escala, rot, t, espejo, dentro: [
   (gg, a) => H.per('ana').dibujar(gg, { t, x: a.x, y: a.y, escala: a.escala, pose: { sentado: true, pi: [10, 0], pd: [10, 0] } })
 ] });
 ```
-- Tipos y lugares: ver el catálogo (`escenas/catalogo_utileria`). Hoy: sillon, silla, banca, asiento_avion, escritorio, cama, mesa, lampara, planta, puerta, ventana, tienda, fogata, bote, velero, coche, avion, arbol, roca, y de mano: cubeta, remo, pala, cuerda, cascoEspacial.
+- Tipos y lugares: ver el catálogo (`escenas/catalogo_utileria`). Hoy: sillon, silla, banca, asiento_avion, escritorio, cama, mesa, lampara, planta, puerta, ventana, tienda, fogata, bote, velero, coche, avion, arbol, roca, avioneta (ala alta; receta `matricula`, `esquis`; al dibujar `vuela`), avion_estrellado (2 ocupantes por la ventana; al dibujar `cubierto` 0–1), refugio_ramas (2 ocupantes), cabana, trineo (`tramo` de la cuerda, `carga`), sos_nieve (`progreso`, `flecha`), y de mano: cubeta, remo, pala, cuerda, cascoEspacial, lata (`lleno`, `vapor`), libro, tubo, raquetas (`enPie`, `sep`).
 - Objetos de mano: traen `agarres` (puntos donde va cada mano) y se dibujan con `enMano: true` (sin sombra de piso). No se colocan a ojo: `mod/actuar.js` los pone en la mano (`C.enMano`). Opciones al dibujar: `lleno` (cubeta), `tierra` (pala), `tramo` (cuerda: lista de puntos).
 - `dentro` lleva una función por lugar (o `null`). El objeto dibuja: atrás → ocupantes recortados → frente. No hay que recortar nada a mano.
 - Pasar `color`, `plazas`, `ancho`… al dibujar da error a propósito: se cambian en `C.historia`.
