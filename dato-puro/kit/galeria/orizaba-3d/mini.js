@@ -1,0 +1,20 @@
+const R0 = window.renderAt;
+window.renderAt = t => {
+  const tt = C4 - 0.15;
+  MUNDO.visible = true; TALLER.visible = false; scene.background = CIELO; scene.fog = NIEBLA;
+  hemi.intensity = 1.1; sol.intensity = 2.4; luzT1.intensity = 0; luzT2.intensity = 0; bloom.strength = 0.1;
+  cam.fov = 38; cam.updateProjectionMatrix();
+  coche.g.visible = true; cocheE.g.visible = false; caminoImag.visible = false; UML.visible = false; MOLW.visible = true;
+  carPose(coche, 137.6); const y = hx(137.6);
+  cam.position.set(134.6, 55.2, 4.4); cam.lookAt(137.5, y + 0.05, 0.2);
+  mol(137.6, tt, Math.round(200 * pres(5600)), true);
+  OV.limpiar(); composer.render();
+  const g = OV, gr = g.createLinearGradient(0, 0, 0, 760); gr.addColorStop(0, 'rgba(6,14,30,0.85)'); gr.addColorStop(1, 'rgba(6,14,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, K.W, 760);
+  K.txt(g, '¿Cuánta fuerza', 540, 190, 104, '#ffffff', 1, 900);
+  K.txt(g, 'pierde tu motor', 540, 310, 104, '#ffffff', 1, 900);
+  K.txt(g, 'a 5,600 m?', 540, 450, 150, '#ffd23f', 1, 900);
+  tarjeta(140, 1500, 800, 190, 1);
+  K.txt(g, 'FUERZA DEL MOTOR', 540, 1558, 34, '#8fb8e0', 1, 700, 'center', K.MONO, 0);
+  barra(190, 1590, 700, 64, 0.49, 1, '#ffd23f', 10);
+  K.etiqueta(g, 'Pico de Orizaba · recreación', 540, 1790, 1, { fs: 30 });
+};

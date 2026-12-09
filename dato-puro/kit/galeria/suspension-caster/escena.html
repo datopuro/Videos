@@ -1,0 +1,302 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__THREE__</script>
+<script>__KIT__</script>
+<script>__MOD:objetos__</script>
+<script>__MOD:transiciones__</script>
+<script>
+const T = window.THREE;
+const D = __DATA__; K.datos(D);
+const S = K.S, W = K.wt, PI = Math.PI, TAU = PI * 2, L = K.lerp, cl = K.clamp;
+const fin = b => { const s = D.bloques[b].segmentos; return s[s.length - 1].fin; };
+const mid = (a, b) => (fin(a) + S(b)) / 2;
+const CA = mid('02', '03'), CB = mid('03', '04'), CC = mid('04', '05'), CD = mid('05', '06'), CE = mid('06', '07');
+const { scene, cam, composer, bloom } = K.tres({ bloom: false, fov: 30, exposicion: 1.0, cerca: 0.02, lejos: 400, fondo: 0xe9e4db });
+const OV = K.capa2D();
+const SUB = K.subtitulos('marcador', '#ffd23f');
+const TR = K.transiciones([
+  { t: CA, tipo: 'barrido', d: 0.5, color: '#23262c', dir: 'izq' },
+  { t: CB, tipo: 'persiana', d: 0.55, color: '#23262c' },
+  { t: CC, tipo: 'puertas', d: 0.6, color: '#23262c' },
+  { t: CD, tipo: 'tinta', d: 0.6, color: '#23262c', centro: [540, 760] },
+  { t: CE, tipo: 'flash', d: 0.4, color: '#ffffff' },
+]);
+const ss = (a, b, x) => { const u = cl((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const ap = (t, t0, d = 0.3) => K.ap(t, t0, d);
+const V = (x, y, z) => new T.Vector3(x, y, z);
+const NA = '#ff6a2b', TE = '#00a3a3', TI = '#1d2129', AM = '#e0a800';
+const tx = (s, x, y, fs, col, a, al = 'center', peso = 800, f) => K.txt(OV, s, x, y, fs, col, a, peso, al, f, 0);
+const lab = (s, v, x, y, a, col = TI) => { if (a <= 0.01) return; const [ax, ay, ok] = K.proy(v); if (ok) K.rotulo(OV, s, x, y, ax, ay, a, { color: col }); };
+const punto = (v, r, col, a) => { if (a <= 0.01) return; const [x, y, ok] = K.proy(v); if (!ok) return; OV.save(); OV.globalAlpha = a; OV.fillStyle = col; OV.strokeStyle = '#ffffff'; OV.lineWidth = 5; OV.beginPath(); OV.arc(x, y, r, 0, TAU); OV.fill(); OV.stroke(); OV.restore(); };
+const flecha2 = (x1, y1, x2, y2, col, a, lw = 12) => { if (a <= 0.01) return; const an = Math.atan2(y2 - y1, x2 - x1), h = lw * 2.4; OV.save(); OV.globalAlpha = a; OV.strokeStyle = col; OV.fillStyle = col; OV.lineWidth = lw; OV.lineCap = 'round'; OV.beginPath(); OV.moveTo(x1, y1); OV.lineTo(x2 - Math.cos(an) * h * 0.8, y2 - Math.sin(an) * h * 0.8); OV.stroke(); OV.beginPath(); OV.moveTo(x2, y2); OV.lineTo(x2 - Math.cos(an - 0.45) * h * 1.3, y2 - Math.sin(an - 0.45) * h * 1.3); OV.lineTo(x2 - Math.cos(an + 0.45) * h * 1.3, y2 - Math.sin(an + 0.45) * h * 1.3); OV.closePath(); OV.fill(); OV.restore(); };
+const arco2 = (cx, cy, r, a0, a1, col, a, lw = 11) => { if (a <= 0.01 || Math.abs(a1 - a0) < 0.02) return; OV.save(); OV.globalAlpha = a; OV.strokeStyle = col; OV.fillStyle = col; OV.lineWidth = lw; OV.lineCap = 'round'; OV.beginPath(); OV.arc(cx, cy, r, a0, a1, a1 < a0); OV.stroke(); const d = a1 > a0 ? 1 : -1, x = cx + Math.cos(a1) * r, y = cy + Math.sin(a1) * r, tx_ = -Math.sin(a1) * d, ty = Math.cos(a1) * d, nx = Math.cos(a1), ny = Math.sin(a1), h = lw * 2.4; OV.beginPath(); OV.moveTo(x + tx_ * h, y + ty * h); OV.lineTo(x - tx_ * h * 0.4 + nx * h * 0.9, y - ty * h * 0.4 + ny * h * 0.9); OV.lineTo(x - tx_ * h * 0.4 - nx * h * 0.9, y - ty * h * 0.4 - ny * h * 0.9); OV.closePath(); OV.fill(); OV.restore(); };
+const tarjeta = (x, y, w, h, a, fondo = 'rgba(255,255,255,0.9)') => { if (a <= 0.01) return; OV.save(); OV.globalAlpha = a; OV.fillStyle = fondo; OV.shadowColor = 'rgba(0,0,0,0.18)'; OV.shadowBlur = 24; OV.beginPath(); OV.roundRect(x, y, w, h, 28); OV.fill(); OV.restore(); };
+const etq = (s, x, y, a, o = {}) => K.etiqueta(OV, s, x, y, a, o);
+
+scene.add(new T.HemisphereLight(0xffffff, 0x8a7f70, 1.2));
+const sol = new T.DirectionalLight(0xfff3e0, 2.4); sol.position.set(5, 9, 6); scene.add(sol);
+const rel = new T.DirectionalLight(0xcfe0ff, 0.9); rel.position.set(-6, 3, -4); scene.add(rel);
+
+const texGrid = (base, linea, n = 8) => { const c = K.lienzo(512, 512), q = c.getContext('2d'); q.fillStyle = base; q.fillRect(0, 0, 512, 512); q.strokeStyle = linea; q.lineWidth = 3; for (let i = 0; i <= n; i++) { const p = i * 512 / n; q.beginPath(); q.moveTo(p, 0); q.lineTo(p, 512); q.stroke(); q.beginPath(); q.moveTo(0, p); q.lineTo(512, p); q.stroke(); } const tx_ = K.texDe(c); tx_.wrapS = tx_.wrapT = T.RepeatWrapping; return tx_; };
+const M = {
+  goma: new T.MeshStandardMaterial({ color: 0x1b1c20, roughness: 0.85 }),
+  rin: new T.MeshStandardMaterial({ color: 0xe3e8ee, metalness: 0.55, roughness: 0.32 }),
+  acero: new T.MeshStandardMaterial({ color: 0x8b939d, metalness: 0.85, roughness: 0.35 }),
+  oscuro: new T.MeshStandardMaterial({ color: 0x3c424b, metalness: 0.6, roughness: 0.45 }),
+  disco: new T.MeshStandardMaterial({ color: 0x9aa1a9, metalness: 0.8, roughness: 0.45 }),
+  rojo: new T.MeshStandardMaterial({ color: 0xd8432b, roughness: 0.5 }),
+  resorte: new T.MeshStandardMaterial({ color: 0xff6a2b, metalness: 0.3, roughness: 0.45 }),
+};
+
+// -------- rueda --------
+function rueda(padre, R = 0.33) {
+  const g = new T.Group(); padre.add(g); const rod = new T.Group(); g.add(rod);
+  const k = R / 0.33;
+  const perfil = [[0.215, -0.1], [0.25, -0.112], [0.3, -0.112], [0.322, -0.098], [0.33, -0.065], [0.33, 0.065], [0.322, 0.098], [0.3, 0.112], [0.25, 0.112], [0.215, 0.1]].map(([r, y]) => new T.Vector2(r * k, y * k));
+  const llanta = new T.Mesh(new T.LatheGeometry(perfil, 72).rotateZ(PI / 2), M.goma); rod.add(llanta);
+  const tapa = new T.Mesh(new T.RingGeometry(0.215 * k, 0.322 * k, 72).rotateY(PI / 2), M.goma); tapa.position.x = 0.1125 * k; rod.add(tapa);
+  const tapa2 = tapa.clone(); tapa2.position.x = -0.1125 * k; tapa2.rotation.y = PI; rod.add(tapa2);
+  for (let i = 0; i < 48; i++) { const b = new T.Mesh(new T.BoxGeometry(0.17 * k, 0.007 * k, 0.022 * k), M.oscuro); const a = i * TAU / 48; b.position.set(0, Math.cos(a) * 0.331 * k, Math.sin(a) * 0.331 * k); b.rotation.x = a; rod.add(b); }
+  const barril = new T.Mesh(new T.CylinderGeometry(0.215 * k, 0.215 * k, 0.2 * k, 48, 1, true).rotateZ(PI / 2), new T.MeshStandardMaterial({ color: 0x5b636d, metalness: 0.8, roughness: 0.4, side: T.DoubleSide })); rod.add(barril);
+  const labio = new T.Mesh(new T.TorusGeometry(0.212 * k, 0.012 * k, 8, 64).rotateY(PI / 2), M.rin); labio.position.x = 0.095 * k; rod.add(labio);
+  for (let i = 0; i < 5; i++) { const a = i * TAU / 5, b = new T.Mesh(new T.BoxGeometry(0.03 * k, 0.17 * k, 0.05 * k), M.rin); b.position.set(0.075 * k, Math.cos(a) * 0.12 * k, Math.sin(a) * 0.12 * k); b.rotation.x = a; rod.add(b); }
+  const maza = new T.Mesh(new T.CylinderGeometry(0.05 * k, 0.055 * k, 0.05 * k, 24).rotateZ(PI / 2), M.rin); maza.position.x = 0.08 * k; rod.add(maza);
+  const disco = new T.Mesh(new T.CylinderGeometry(0.165 * k, 0.165 * k, 0.025 * k, 48).rotateZ(PI / 2), M.disco); disco.position.x = -0.02 * k; rod.add(disco);
+  const cal = new T.Mesh(new T.BoxGeometry(0.06 * k, 0.11 * k, 0.07 * k), M.rojo); cal.position.set(-0.01 * k, 0.12 * k, -0.1 * k); g.add(cal);
+  return { g, rod };
+}
+
+// -------- A: carretera --------
+const A = new T.Group(); scene.add(A);
+const RCU = 12;
+const camino = s => s < 0 ? (() => { const f = s / RCU; return { p: V(-RCU + RCU * Math.cos(f), 0, RCU * Math.sin(f)), h: Math.atan2(-Math.sin(f), Math.cos(f)) }; })() : { p: V(0, 0, s), h: 0 };
+{
+  const piso = new T.Mesh(new T.PlaneGeometry(200, 200).rotateX(-PI / 2), new T.MeshStandardMaterial({ color: 0xcfc6b6, roughness: 1 })); piso.position.y = -0.02; A.add(piso);
+  const pos = [], idx = [], lin = [];
+  for (let s = -30, k = 0; s <= 60; s += 0.5, k++) { const { p, h } = camino(s), nx = Math.cos(h), nz = -Math.sin(h); pos.push(p.x - nx * 3.6, 0, p.z - nz * 3.6, p.x + nx * 3.6, 0, p.z + nz * 3.6); if (k) { const q = (k - 1) * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); } }
+  const gc = new T.BufferGeometry(); gc.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); gc.setIndex(idx); gc.computeVertexNormals();
+  A.add(new T.Mesh(gc, new T.MeshStandardMaterial({ color: 0x41454d, roughness: 0.9, side: T.DoubleSide })));
+  for (let s = -30; s < 60; s += 3) { const a = camino(s), b = camino(s + 1.5); const d = new T.Mesh(new T.BoxGeometry(0.15, 0.01, 1.5), new T.MeshStandardMaterial({ color: 0xffd23f })); d.position.set((a.p.x + b.p.x) / 2, 0.01, (a.p.z + b.p.z) / 2); d.rotation.y = (a.h + b.h) / 2; A.add(d); }
+  for (const lado of [-1, 1]) for (let s = -30; s < 60; s += 0.6) { const a = camino(s), nx = Math.cos(a.h), nz = -Math.sin(a.h); const d = new T.Mesh(new T.BoxGeometry(0.12, 0.012, 0.6), new T.MeshStandardMaterial({ color: 0xf2f2f2 })); d.position.set(a.p.x + lado * nx * 3.4, 0.01, a.p.z + lado * nz * 3.4); d.rotation.y = a.h; A.add(d); }
+}
+const OB = K.objetos();
+const coche = OB.coche({ padre: A, color: 0x2f6fd6 });
+for (const w of coche.ruedas.slice(0, 2)) w.rotation.order = 'YXZ';
+
+// -------- B: suspensión --------
+const B = new T.Group(); scene.add(B);
+const CAS = 18 * PI / 180, R0 = 0.33, Hc = V(0, R0, 0), U = V(0, Math.cos(CAS), -Math.sin(CAS)), G0 = V(0, 0, R0 * Math.tan(CAS));
+const texPiso = texGrid('#efeae2', '#d6cfc3', 8); texPiso.repeat.set(12, 12);
+const pisoB = new T.Mesh(new T.PlaneGeometry(12, 12).rotateX(-PI / 2), new T.MeshStandardMaterial({ map: texPiso, roughness: 1 })); B.add(pisoB);
+const dir = new T.Group(); B.add(dir); dir.position.copy(G0);
+const ens = new T.Group(); dir.add(ens); ens.position.copy(G0).negate();
+const RU = rueda(ens); RU.g.position.copy(Hc);
+const SUSP = new T.Group(); ens.add(SUSP);
+{
+  const q = new T.Quaternion().setFromUnitVectors(V(0, 1, 0), U);
+  const add = (geo, mat, c) => { const m = new T.Mesh(geo, mat); m.position.copy(c); m.quaternion.copy(q); SUSP.add(m); return m; };
+  const X = -0.16;
+  add(new T.BoxGeometry(0.06, 0.26, 0.12), M.acero, Hc.clone().add(V(X + 0.04, 0, 0)));
+  add(new T.CylinderGeometry(0.038, 0.038, 0.5, 20), M.acero, Hc.clone().addScaledVector(U, 0.38).add(V(X, 0, 0)));
+  add(new T.CylinderGeometry(0.022, 0.022, 0.42, 16), M.rin, Hc.clone().addScaledVector(U, 0.78).add(V(X, 0, 0)));
+  class Hel extends T.Curve { getPoint(t, o = new T.Vector3()) { const a = t * TAU * 6; return o.set(0.075 * Math.cos(a), t * 0.32 - 0.16, 0.075 * Math.sin(a)); } }
+  add(new T.TubeGeometry(new Hel(), 200, 0.011, 8), M.resorte, Hc.clone().addScaledVector(U, 0.77).add(V(X, 0, 0)));
+  add(new T.CylinderGeometry(0.1, 0.1, 0.02, 32), M.oscuro, Hc.clone().addScaledVector(U, 0.6).add(V(X, 0, 0)));
+  add(new T.CylinderGeometry(0.1, 0.1, 0.02, 32), M.oscuro, Hc.clone().addScaledVector(U, 0.94).add(V(X, 0, 0)));
+  add(new T.CylinderGeometry(0.075, 0.09, 0.05, 32), M.oscuro, Hc.clone().addScaledVector(U, 1.0).add(V(X, 0, 0)));
+  const ba = new T.Mesh(new T.BoxGeometry(0.45, 0.04, 0.1), M.oscuro); ba.position.copy(Hc.clone().addScaledVector(U, -0.2).add(V(X - 0.2, 0, 0))); SUSP.add(ba);
+}
+const guiones = (p0, p1, col, r = 0.008, dash = 0.05, gap = 0.03) => { const g = new T.Group(), d = p1.clone().sub(p0), Lt = d.length(); d.normalize(); const q = new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d), m = new T.MeshBasicMaterial({ color: col }); for (let s0 = 0; s0 < Lt; s0 += dash + gap) { const l = Math.min(dash, Lt - s0), c = new T.Mesh(new T.CylinderGeometry(r, r, l, 8), m); c.position.copy(p0).addScaledVector(d, s0 + l / 2); c.quaternion.copy(q); g.add(c); } return g; };
+const ejeLinea = guiones(G0.clone().addScaledVector(U, -0.03).add(V(0.17, 0, 0)), G0.clone().addScaledVector(U, 1.45).add(V(0.17, 0, 0)), 0xff6a2b, 0.009); B.add(ejeLinea);
+const vert = guiones(G0.clone().add(V(0.17, 0, 0)), G0.clone().add(V(0.17, 1.1, 0)), 0x8a8f99, 0.005); B.add(vert);
+const carrito = new T.Group(); B.add(carrito);
+{
+  const k = 1.0;
+  const m = (geo, mat, p) => { const x = new T.Mesh(geo, mat); x.position.set(...p); carrito.add(x); return x; };
+  m(new T.CylinderGeometry(0.07, 0.07, 0.025, 24), M.acero, [0, 0.31, 0]);
+  m(new T.CylinderGeometry(0.012, 0.012, 0.08, 12), M.acero, [0, 0.36, 0]);
+  for (const x of [-0.035, 0.035]) { const pl = m(new T.BoxGeometry(0.008, 0.24, 0.05), M.acero, [x, 0.2, -0.055]); pl.rotation.x = 0.42; }
+  const wr = rueda(carrito, 0.085); wr.g.position.set(0, 0.085, -0.1); wr.g.scale.setScalar(1);
+  carrito.position.set(0, 0, -1.6); carrito.scale.setScalar(1.6);
+}
+const ejeCarr = guiones(V(0.12, 0, -1.6), V(0.12, 0.85, -1.6), 0xff6a2b, 0.007); B.add(ejeCarr);
+
+// -------- E: columna con motor --------
+const E = new T.Group(); scene.add(E); E.rotation.x = 0.8;
+const volG = new T.Group(); E.add(volG);
+{
+  const dirC = V(0, -0.55, 1).normalize(), q = new T.Quaternion().setFromUnitVectors(V(0, 1, 0), dirC);
+  const vol = new T.Group(); volG.add(vol); vol.quaternion.copy(q);
+  vol.add(new T.Mesh(new T.TorusGeometry(0.19, 0.024, 16, 64).rotateX(PI / 2), M.goma));
+  for (const a of [0, 2.4, -2.4]) { const s = new T.Mesh(new T.BoxGeometry(0.17, 0.02, 0.04), M.oscuro); s.position.set(Math.sin(a) * 0.09, 0, Math.cos(a) * 0.09); s.rotation.y = a + PI / 2; vol.add(s); }
+  vol.add(new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.05, 24), M.oscuro));
+  const marca = new T.Mesh(new T.BoxGeometry(0.03, 0.03, 0.05), new T.MeshStandardMaterial({ color: 0xff6a2b })); marca.position.set(0, 0.01, -0.19); vol.add(marca);
+  volG.userData.vol = vol;
+  const col = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 0.9, 16), M.acero); col.quaternion.copy(q); col.position.copy(dirC.clone().multiplyScalar(0.45)); E.add(col);
+  const caja = new T.Mesh(new T.BoxGeometry(0.12, 0.12, 0.14), M.oscuro); caja.quaternion.copy(q); caja.position.copy(dirC.clone().multiplyScalar(0.5)); E.add(caja);
+  const mot = new T.Group(); E.add(mot); mot.position.copy(dirC.clone().multiplyScalar(0.5)).add(V(0.16, -0.02, 0));
+  mot.add(new T.Mesh(new T.CylinderGeometry(0.065, 0.065, 0.2, 32).rotateZ(PI / 2), new T.MeshStandardMaterial({ color: 0x2c3a4d, metalness: 0.5, roughness: 0.4 })));
+  for (let i = 0; i < 6; i++) { const f = new T.Mesh(new T.TorusGeometry(0.066, 0.006, 6, 32).rotateY(PI / 2), M.acero); f.position.x = -0.08 + i * 0.032; mot.add(f); }
+  E.userData.mot = mot;
+  const rack = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 0.75, 20).rotateZ(PI / 2), M.acero); rack.position.copy(dirC.clone().multiplyScalar(0.95)); E.add(rack);
+  E.userData.rack = rack.position.clone();
+}
+
+// -------- F: coche final --------
+const F = new T.Group(); scene.add(F);
+const coche2 = OB.coche({ padre: F, color: 0x2f6fd6 });
+const pisoF = new T.Mesh(new T.PlaneGeometry(40, 40).rotateX(-PI / 2), new T.MeshStandardMaterial({ map: texGrid('#efeae2', '#d6cfc3', 4), roughness: 1 })); F.add(pisoF);
+
+// -------- tiempos --------
+const sCar = t => -16 + 3.4 * t;
+const delta = s => -0.32 * (1 - ss(-3, 3, s));
+const dC = t => 0.42 * (1 - ss(W('04', 'empuja') - 0.3, W('04', 'marcha') + 0.3, t));
+const dD = t => 0.3 * (1 - ss(W('05', 'gira') - 0.2, W('05', 'avanzas') + 0.3, t));
+
+const volanteInset = (x, y, r, ang, a) => {
+  if (a <= 0.01) return; OV.save(); OV.globalAlpha = a; OV.fillStyle = 'rgba(255,255,255,0.92)'; OV.shadowColor = 'rgba(0,0,0,0.2)'; OV.shadowBlur = 24; OV.beginPath(); OV.arc(x, y, r + 34, 0, TAU); OV.fill(); OV.shadowBlur = 0;
+  OV.translate(x, y); OV.rotate(ang); OV.strokeStyle = '#1d2129'; OV.lineWidth = 26; OV.beginPath(); OV.arc(0, 0, r, 0, TAU); OV.stroke();
+  OV.lineWidth = 18; for (const b of [PI / 2, PI + 0.35, -0.35]) { OV.beginPath(); OV.moveTo(0, 0); OV.lineTo(Math.cos(b) * r, Math.sin(b) * r); OV.stroke(); }
+  OV.fillStyle = '#1d2129'; OV.beginPath(); OV.arc(0, 0, 34, 0, TAU); OV.fill(); OV.fillStyle = NA; OV.beginPath(); OV.roundRect(-10, -r - 16, 20, 32, 6); OV.fill(); OV.restore();
+};
+
+function escA(t) {
+  const s = sCar(t), { p, h } = camino(s), dl = delta(s);
+  coche.g.position.copy(p); coche.g.rotation.y = h; coche.rodar(s);
+  for (const w of coche.ruedas.slice(0, 2)) w.rotation.y = dl;
+  const fw = V(Math.sin(h), 0, Math.cos(h));
+  cam.position.copy(p).addScaledVector(fw, -9).add(V(0, 21, 0)); cam.lookAt(p.clone().addScaledVector(fw, 3.0));
+  return dl;
+}
+function escA2D(t, dl) {
+  volanteInset(820, 1110, 105, -dl * 8, ap(t, 0.0, 0.2));
+  tx('volante', 820, 1290, 34, '#4a4f58', ap(t, 0.0, 0.2), 'center', 700);
+  const [wx, wy, ok] = K.proy(coche.ruedas[1].getWorldPosition(V(0, 0, 0)));
+  if (ok) { const a = ap(t, W('02', 'curva') - 0.1, 0.3) * (1 - ap(t, W('02', 'no') - 0.2, 0.3)); lab('las llantas se enderezan solas', coche.ruedas[0].getWorldPosition(V(0, 0, 0)), 330, 380, a, NA); }
+  const aN = ap(t, W('02', 'no') - 0.1, 0.25);
+  tarjeta(90, 330, 900, 230, aN);
+  tx('No es magia:', 540, 420, 72, TI, aN); tx('es geometría', 540, 515, 84, NA, ap(t, W('02', 'geometría') - 0.15, 0.25));
+}
+function escB(t) {
+  RU.rod.rotation.x = 0; dir.quaternion.identity(); SUSP.visible = true;
+  const u = ss(CA, CA + 1.5, t), uc = ss(W('03', 'como') - 0.45, W('03', 'como') + 0.4, t);
+  carrito.visible = ejeCarr.visible = true; carrito.scale.setScalar(1.6);
+  const zc = L(0, -1.6, uc);
+  cam.position.set(L(3.6, 4.5, u), L(0.75, 0.6, u), zc + L(1.2, 0.35, u)); cam.lookAt(0, 0.47, zc);
+}
+function escB2D(t) {
+  const aE = ap(t, W('03', 'eje') - 0.2, 0.3);
+  lab('eje de giro', G0.clone().addScaledVector(U, 1.2).add(V(0.17, 0, 0)), 250, 470, aE * (1 - ap(t, W('03', 'como') - 0.5, 0.25)), NA);
+  const aI = ap(t, W('03', 'inclinado') - 0.2, 0.3) * (1 - ap(t, W('03', 'como') - 0.5, 0.25));
+  tx('inclinado hacia atrás', 540, 300, 52, TI, aI);
+  etq('ángulo exagerado para que se vea', 540, 355, aI, { fs: 24 });
+  const [gx, gy] = K.proy(G0), [vx, vy] = K.proy(G0.clone().add(V(0.17, 1.0, 0))), [ux, uy] = K.proy(G0.clone().addScaledVector(U, 1.0).add(V(0.17, 0, 0)));
+  if (aI > 0.01) { const a0 = Math.atan2(vy - gy, vx - gx), a1 = Math.atan2(uy - gy, ux - gx); arco2(gx, gy, Math.hypot(vx - gx, vy - gy) * 0.55, a0, a1, NA, aI, 8); }
+  const aP = ap(t, W('03', 'punto') - 0.2, 0.3), aC = ap(t, W('03', 'toca') - 0.2, 0.3);
+  punto(G0, 16, AM, aP * (1 - ap(t, W('03', 'como') - 0.5, 0.25))); punto(V(0, 0, 0), 16, NA, aC * (1 - ap(t, W('03', 'como') - 0.5, 0.25)));
+  const aPP = aP * (1 - ap(t, W('03', 'como') - 0.5, 0.25)), aCC = aC * (1 - ap(t, W('03', 'como') - 0.5, 0.25));
+  lab('aquí el eje toca el piso', G0, 290, 1185, aPP, '#9a7400');
+  lab('aquí toca la llanta', V(0, 0, 0), 790, 1110, aCC, NA);
+  const aD = ap(t, W('03', 'detrás') - 0.2, 0.3);
+  const aDD = aD * (1 - ap(t, W('03', 'como') - 0.5, 0.25)); if (aDD > 0.01) { const [ax, ay] = K.proy(V(0, 0.0, 0)); flecha2(gx, gy + 45, ax, ay + 45, NA, aDD, 9); tx('detrás', (gx + ax) / 2, gy + 100, 46, NA, aDD); }
+  const aK = ap(t, W('03', 'como') + 0.4, 0.3);
+  etq('analogía: rueda de carrito de súper', 540, 420, aK, { fs: 28 });
+  const PG = V(0.12, 0, -1.6), PC = V(0, 0, -1.6 - 0.1 * 1.6);
+  punto(PG, 14, AM, aK); punto(PC, 14, NA, aK);
+  lab('giro', V(0.12, 0.6, -1.6), 760, 620, aK, NA); lab('toca el piso detrás', PC, 700, 1190, aK, NA);
+}
+function escC(t) {
+  const d = dC(t), q = new T.Quaternion().setFromAxisAngle(U, d); dir.quaternion.copy(q);
+  carrito.visible = ejeCarr.visible = false; SUSP.visible = false;
+  texPiso.offset.y = -(t - CB) * 0.9;
+  RU.rod.rotation.x = (t - CB) * 4;
+  cam.position.set(0.0, 3.6, 0.05); cam.up.set(0, 0, 1); cam.lookAt(0, 0, 0.05);
+  return d;
+}
+function escC2D(t, d) {
+  const C0 = V(0, 0, 0).sub(G0).applyAxisAngle(U, d).add(G0); C0.y = 0;
+  const hd = V(Math.sin(d), 0, Math.cos(d));
+  punto(G0, 15, AM, 1); punto(C0, 15, NA, 1);
+  const [gx, gy] = K.proy(G0), [cx, cy] = K.proy(C0);
+  lab('eje', G0, 760, 420, ap(t, CB + 0.2, 0.3), '#9a7400');
+  lab('llanta', C0, 320, 1150, ap(t, CB + 0.2, 0.3), NA);
+  const aM = ap(t, CB + 0.3, 0.3);
+  flecha2(150, 1250, 150, 1050, TE, aM, 12); tx('avanza', 150, 1310, 38, TE, aM, 'center', 800);
+  const aF = ap(t, W('04', 'arrastrando') - 0.2, 0.3) * ss(0.02, 0.1, d);
+  if (aF > 0.01) { const lat = V(Math.cos(d), 0, -Math.sin(d)).multiplyScalar(Math.sign(d) * 0.18 * Math.min(1, d / 0.2)); const [fx, fy] = K.proy(C0.clone().add(lat)); flecha2(cx, cy, fx, fy, NA, aF, 11); }
+  const aR = ap(t, W('04', 'empuja') - 0.2, 0.3) * ss(0.01, 0.06, d);
+  if (aR > 0.01) { const r = Math.hypot(cx - gx, cy - gy) + 70, a0 = Math.atan2(cy - gy, cx - gx); arco2(gx, gy, r, a0 - 0.45, a0 + 0.55, NA, aR, 10); }
+  tx('vista desde arriba', 540, 300, 40, '#4a4f58', ap(t, CB + 0.2, 0.3), 'center', 700);
+  tx('se alinea con la marcha ✓', 540, 380, 50, TE, ap(t, W('04', 'alinearse') - 0.3, 0.3));
+}
+function escD(t) {
+  const d = dD(t), q = new T.Quaternion().setFromAxisAngle(U, d); dir.quaternion.copy(q); SUSP.visible = false; carrito.visible = ejeCarr.visible = false;
+  texPiso.offset.y = -(t - CC) * 0.9; RU.rod.rotation.x = (t - CC) * 4;
+  cam.position.set(0.05, 2.9, 0.05); cam.up.set(0, 0, 1); cam.lookAt(0, 0, 0);
+  return d;
+}
+function huella(t, d) {
+  const a = ap(t, CC + 0.2, 0.3); if (a <= 0.01) return;
+  const x0 = 140, y0 = 520, w = 800, h = 560;
+  tarjeta(x0 - 30, y0 - 120, w + 60, h + 250, a, 'rgba(255,255,255,0.94)');
+  tx('la huella de la llanta (vista desde arriba)', 540, y0 - 60, 34, '#4a4f58', a, 'center', 700);
+  const def = ss(W('05', 'deforma') - 0.3, W('05', 'girar') + 0.3, t) * (d / 0.3);
+  const cx = 540, top = y0 + 20, bot = y0 + h - 40, len = bot - top;
+  OV.save(); OV.globalAlpha = a;
+  OV.strokeStyle = '#9aa1ab'; OV.setLineDash([12, 10]); OV.lineWidth = 3; OV.beginPath(); OV.moveTo(cx, top - 20); OV.lineTo(cx, bot + 20); OV.stroke(); OV.setLineDash([]);
+  for (let i = 0; i < 9; i++) for (let j = 0; j < 4; j++) {
+    const v = i / 8, dx = def * 150 * Math.min(v / 0.8, 1) * (v < 0.8 ? 1 : 1 - (v - 0.8) * 2.5);
+    OV.fillStyle = '#2a2d33'; OV.beginPath(); OV.roundRect(cx - 170 + j * 88 + dx, top + i * (len / 9), 72, len / 9 - 10, 8); OV.fill();
+  }
+  OV.restore();
+  tx('adelante', cx, top - 34, 30, TE, a, 'center', 700); tx('atrás', cx, bot + 58, 30, '#4a4f58', a, 'center', 700);
+  const aF = ap(t, W('05', 'fuerza') - 0.2, 0.3) * ss(0.05, 0.3, def);
+  for (let i = 0; i < 8; i++) { const v = (i + 0.5) / 8, f = v < 0.8 ? v / 0.8 : 1 - (v - 0.8) / 0.2, y = top + v * len; flecha2(cx + 230, y, cx + 230 - 160 * f * def / 1, y, NA, aF, 7); }
+  const aC = ap(t, W('05', 'centro') - 0.3, 0.3);
+  if (aC > 0.01) { OV.save(); OV.globalAlpha = aC; OV.strokeStyle = TI; OV.lineWidth = 5; OV.beginPath(); OV.moveTo(cx - 260, top + len / 2); OV.lineTo(cx + 330, top + len / 2); OV.stroke(); OV.restore(); tx('centro', cx - 300, top + len / 2 + 12, 32, TI, aC, 'right', 800); }
+  const yR = top + len * 0.6, aR = ap(t, W('05', 'atrás') - 0.25, 0.3) * ss(0.05, 0.3, def);
+  flecha2(cx + 330, yR, cx + 330 - 200 * def, yR, NA, aR, 14);
+  tx('aquí actúa', cx + 330, yR + 60, 34, NA, aR, 'center', 800); tx('(un poco atrás)', cx + 330, yR + 98, 28, NA, aR, 'center', 700);
+}
+function escE(t) {
+  const ang = 1.6 * (1 - ss(W('06', 'ayudar') - 0.3, W('06', 'centro') + 0.3, t));
+  volG.userData.vol.rotation.y = ang;
+  E.userData.mot.rotation.x = -ang * 3;
+  const u = (t - CD) / (CE - CD);
+  cam.up.set(0, 1, 0); cam.position.set(L(1.25, 1.05, u), L(0.0, -0.05, u), L(2.5, 2.35, u)); cam.lookAt(0.04, -0.42, 0.1);
+  return ang;
+}
+function escE2D(t, ang) {
+  lab('motor eléctrico', E.userData.mot.getWorldPosition(V(0, 0, 0)), 780, 1120, ap(t, W('06', 'motor') - 0.2, 0.3), NA);
+  lab('volante', volG.getWorldPosition(V(0, 0, 0)), 260, 520, ap(t, CD + 0.3, 0.3), TI);
+  const aR = ap(t, W('06', 'ayudar') - 0.2, 0.3) * ss(0.05, 0.3, ang);
+  const [vx, vy] = K.proy(volG.getWorldPosition(V(0, 0, 0)));
+  arco2(vx, vy, 190, -PI / 2 + 0.9, -PI / 2 - 0.2, NA, aR, 12);
+  etq('dirección eléctrica · lo que hace depende del sistema', 540, 1340, ap(t, CD + 0.3, 0.3), { fs: 24 });
+}
+function escF(t) {
+  const u = (t - CE) / (K.total - CE);
+  coche2.g.position.set(0, 0, 0); coche2.g.rotation.y = 0;
+  cam.up.set(0, 1, 0); cam.position.set(L(11.2, 10.4, u), L(5.7, 5.3, u), L(16.4, 15.3, u)); cam.lookAt(0.3, -1.1, -0.1);
+}
+function escF2D(t) {
+  const a1 = ap(t, CE + 0.1, 0.3);
+  tarjeta(90, 1000, 900, 330, a1);
+  tx('¿no regresa solo?', 540, 1080, 56, TI, a1); tx('¿se jala hacia un lado?', 540, 1155, 56, TI, ap(t, W('07', 'jala') - 0.2, 0.3));
+  tx('→ revisa la alineación', 540, 1260, 64, NA, ap(t, W('07', 'revisa') - 0.15, 0.3));
+  etq('fuente: Cars.com · Wikipedia (ángulo de avance, rastro neumático)', 540, 1365, ap(t, CE + 0.5, 0.3), { fs: 22 });
+}
+
+window.renderAt = t => {
+  const sec = t < CA ? 0 : t < CB ? 1 : t < CC ? 2 : t < CD ? 3 : t < CE ? 4 : 5;
+  A.visible = sec === 0; B.visible = sec >= 1 && sec <= 3; E.visible = sec === 4; F.visible = sec === 5;
+  cam.up.set(0, 1, 0);
+  let r = 0;
+  if (sec === 0) r = escA(t); else if (sec === 1) escB(t); else if (sec === 2) r = escC(t); else if (sec === 3) r = escD(t); else if (sec === 4) r = escE(t); else escF(t);
+  ejeLinea.visible = vert.visible = sec === 1;
+  OV.limpiar(); composer.render();
+  if (sec === 0) escA2D(t, r); else if (sec === 1) escB2D(t); else if (sec === 2) escC2D(t, r); else if (sec === 3) huella(t, r); else if (sec === 4) escE2D(t, r); else escF2D(t);
+  SUB(t); TR(OV, t);
+};
+window.listo = true;
+</script></body></html>

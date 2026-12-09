@@ -134,3 +134,21 @@ Estilo 2D "cuaderno a mano" (sin WebGL): hoja cuadriculada con margen, trazos de
 - Texto: `cu.mano(s, x, y, fs, col, a, {res: colorResaltador, resp: progreso, rot, k, al})`, `cu.nota(s, x, y, a, fs)`.
 - Piezas: `cu.flecha(x1,y1,x2,y2,col,a,prog,lw,id)`, `cu.espiral(x,y,r,col,a,rot)`, `cu.cara(x,y,r,{verde, id, pelo})` (verde = mareado), `cu.cuerpo(x,y,r,col,id)`, `cu.palomita(x,y,a,prog)`.
 - Colores en `cu.C` (tinta, verde, amarillo, rosa, azul, naranja, rojo, piel…).
+
+## Galerías de escenas completas (1–8 dic 2026)
+Escenas reales ya renderizadas y revisadas, para copiar y adaptar. Cada carpeta trae `escena.html`, `timeline.json`, `mini.js` (miniatura), `mezcla.py` (efectos sintetizados + música) y `miniatura.jpg`. Para probar: `render.py muestras galeria/<carpeta> 5 20`. Son escenas, no módulos: se copian a la carpeta del video y se editan.
+- `galeria/orizaba-3d/` (altura y motor): mundo low-poly con volcán, moléculas de aire con InstancedMesh, HUD de altitud/presión; usa el motor en corte.
+- `galeria/circuito-cuaderno/` (arranque y luces): 2D cuaderno con simulación de circuito (batería con resistencia interna, caída de voltaje) y engranes 12/72 que engranan.
+- `galeria/aliasing-2d/` (llantas que giran al revés en video): 2D plano azul marino; muestreo por cuadro real (64°/cuadro parece ir hacia atrás, 72° parece quieto).
+- `galeria/suspension-caster/` (volante que se endereza): 3D estudio claro; McPherson con caster exagerado y rotulado, líneas punteadas con cilindros, vista superior girando sobre el eje inclinado, columna EPS.
+- `galeria/rally-tierra/` (contravolante): 3D pista de tierra al atardecer con sombras, coche de rally propio con dirección real, polvo (Points con shader), marcas de llanta, clips de derrape por nudos, cámaras chase/arriba.
+- `galeria/drift-noche/` (física del drift): 3D pista cerrada nocturna con neón; drift en círculo R=10 (ángulo, contravolante, acelerador), humo, coche fantasma para "qué pasaría", carrocería en rayos X, pedalera con tenis, flechas de transferencia de peso, cámara de vista superior anclada al centro de la curva.
+- `galeria/infografia-medica/` (desmayo al tatuarse): 2D sin WebGL; figura humana genérica con cerebro, corazón que late con ECG sincronizado, arterias/venas con glóbulos, nervio vago; acumulación de sangre en piernas, viñeta de desmayo/visión de túnel, iconos dibujados (aguja, dolor, calor, gota, sudor, náusea…).
+- `galeria/taller-baterias/` (batería de taladro y coche): 3D estudio claro con mesa de taller; batería de coche y de taladro genéricas, cables con pinzas y partículas de corriente, analogía de tanques de agua (altura = voltaje, flujo = corriente), motor de arranque con piñón, computadora del coche con chispas y humo, multímetro.
+
+Lecciones de estas escenas:
+- Vertical: a 8 m con fov 34 solo caben ~2.8 m de ancho; alejar la cámara o acercar los objetos.
+- Clearcoat alto + luz direccional = brillo quemado en vistas desde arriba; bajar clearcoat y emisivos.
+- Alfa de partículas con `(1 - u) ** k`: si u > 1 da NaN y el bloom pinta bloques negros; usar `Math.max(0, 1 - u)`.
+- Un material compartido entre carrocería y llantas se vuelve transparente junto (rayos X): usar materiales separados.
+- `render.py`: el archivo temporal ahora lleva el PID (`tmp{fase}_{pid}.jpg`), así dos `tramo` en paralelo ya no se pisan (antes salían cuadros cambiados).
