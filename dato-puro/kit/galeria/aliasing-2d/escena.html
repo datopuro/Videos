@@ -1,0 +1,219 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__KIT__</script>
+<script>__MOD:transiciones__</script>
+<script>
+const D = __DATA__; K.datos(D);
+const S = K.S, W = K.wt, PI = Math.PI, TAU = PI * 2, L = K.lerp, cl = K.clamp, DEG = PI / 180;
+const fin = b => { const s = D.bloques[b].segmentos; return s[s.length - 1].fin; };
+const mid = (a, b) => (fin(a) + S(b)) / 2;
+const C1 = mid('01', '02'), C2 = mid('02', '03'), C3 = mid('03', '04'), C4 = mid('04', '05'), C5 = mid('05', '06'), C6 = mid('06', '07'), C7 = mid('07', '08');
+const g = K.capa2D();
+const SUB = K.subtitulos('caja', '#4fd1ff');
+const TR = K.transiciones([
+  { t: C1, tipo: 'diagonal', d: 0.5, color: '#060a12' },
+  { t: C2, tipo: 'iris', d: 0.55, color: '#060a12', centro: [540, 760] },
+  { t: C3, tipo: 'cortina', d: 0.5, color: '#060a12' },
+  { t: C4, tipo: 'bloques', d: 0.55, color: '#060a12' },
+  { t: C5, tipo: 'diagonal', d: 0.5, color: '#060a12' },
+  { t: C6, tipo: 'iris', d: 0.55, color: '#060a12', centro: [540, 700] },
+  { t: C7, tipo: 'fundido', d: 0.45, color: '#060a12' },
+]);
+const ss = (a, b, x) => { const u = cl((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const ap = (t, t0, d = 0.3) => K.ap(t, t0, d);
+const CY = '#4fd1ff', AM = '#ffd23f', RJ = '#ff5a4a', VE = '#4ade80', GR = '#8b95a7';
+const fr = t => Math.round(t * K.FPS);
+const tx = (s, x, y, fs, col, a, al = 'center', peso = 800, fuente) => K.txt(g, s, x, y, fs, col, a, peso, al, fuente, 0);
+const fuenteT = (s, a, y = 1372) => { if (a <= 0.01) return; g.save(); g.globalAlpha = a * 0.85; g.font = '600 24px Inter'; g.fillStyle = '#8b95a7'; g.textAlign = 'center'; g.fillText(s, 540, y); g.restore(); };
+const pastilla = (s, x, y, a, fondo, col = '#0b1220', fs = 36) => { if (a <= 0.01) return; g.save(); g.font = `800 ${fs}px Inter`; const w = g.measureText(s).width + 48; g.globalAlpha = a; g.fillStyle = fondo; g.beginPath(); g.roundRect(x - w / 2, y - fs * 0.95, w, fs * 1.5, fs * 0.75); g.fill(); g.fillStyle = col; g.textAlign = 'center'; g.fillText(s, x, y); g.restore(); };
+
+const fondo = () => { const gr = g.createLinearGradient(0, 0, 0, K.H); gr.addColorStop(0, '#0b1424'); gr.addColorStop(1, '#141d30'); g.fillStyle = gr; g.fillRect(0, 0, K.W, K.H); g.save(); g.globalAlpha = 0.06; g.strokeStyle = '#9fb4d6'; g.lineWidth = 2; for (let x = 0; x <= K.W; x += 90) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, K.H); g.stroke(); } for (let y = 0; y <= K.H; y += 90) { g.beginPath(); g.moveTo(0, y); g.lineTo(K.W, y); g.stroke(); } g.restore(); };
+
+const rayos = (cx, cy, R, ang, o = {}) => {
+  const n = 5;
+  for (let k = 0; k < n; k++) {
+    const a = ang + k * TAU / n, c = Math.cos(a), s = Math.sin(a), px = -s, py = c;
+    const r0 = R * 0.17, r1 = R * 0.69, w0 = R * 0.075, w1 = R * 0.13;
+    g.beginPath();
+    g.moveTo(cx + c * r0 + px * w0, cy + s * r0 + py * w0); g.lineTo(cx + c * r1 + px * w1, cy + s * r1 + py * w1);
+    g.lineTo(cx + c * r1 - px * w1, cy + s * r1 - py * w1); g.lineTo(cx + c * r0 - px * w0, cy + s * r0 - py * w0); g.closePath();
+    if (o.ghost) { g.fillStyle = 'rgba(120,150,190,0.18)'; g.fill(); g.setLineDash([14, 10]); g.strokeStyle = o.ghost; g.lineWidth = Math.max(3, R * 0.014); g.stroke(); g.setLineDash([]); }
+    else { const gr = g.createLinearGradient(cx + c * r0, cy + s * r0, cx + c * r1 + px * w1, cy + s * r1 + py * w1); gr.addColorStop(0, '#f2f5f8'); gr.addColorStop(1, '#a9b3be'); g.fillStyle = gr; g.fill(); g.strokeStyle = '#6b7684'; g.lineWidth = Math.max(1.5, R * 0.008); g.stroke(); }
+    if (o.marca && k === 0) { g.fillStyle = CY; g.beginPath(); g.arc(cx + c * R * 0.5, cy + s * R * 0.5, R * 0.065, 0, TAU); g.fill(); }
+  }
+};
+const rin = (cx, cy, R, ang, o = {}) => {
+  g.save(); g.globalAlpha = o.a ?? 1;
+  g.fillStyle = '#16181d'; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill();
+  g.strokeStyle = '#2a2e36'; g.lineWidth = R * 0.03; g.beginPath(); g.arc(cx, cy, R * 0.9, 0, TAU); g.stroke();
+  const gl = g.createRadialGradient(cx - R * 0.2, cy - R * 0.25, R * 0.1, cx, cy, R * 0.76); gl.addColorStop(0, '#e9eef3'); gl.addColorStop(1, '#8f99a5');
+  g.fillStyle = gl; g.beginPath(); g.arc(cx, cy, R * 0.76, 0, TAU); g.fill();
+  g.fillStyle = '#20252d'; g.beginPath(); g.arc(cx, cy, R * 0.7, 0, TAU); g.fill();
+  const gd = g.createRadialGradient(cx, cy, R * 0.15, cx, cy, R * 0.6); gd.addColorStop(0, '#59606b'); gd.addColorStop(1, '#7c848f');
+  g.fillStyle = gd; g.beginPath(); g.arc(cx, cy, R * 0.6, 0, TAU); g.fill();
+  g.fillStyle = '#d33b3b'; g.beginPath(); g.arc(cx, cy, R * 0.66, -2.75, -1.95); g.arc(cx, cy, R * 0.43, -1.95, -2.75, true); g.closePath(); g.fill();
+  if (o.blur) { for (let i = 0; i < 18; i++) { g.globalAlpha = (o.a ?? 1) * 0.12; rayos(cx, cy, R, ang + i * TAU / 5 / 18); } g.globalAlpha = o.a ?? 1; }
+  else rayos(cx, cy, R, ang, o);
+  const gc = g.createRadialGradient(cx - R * 0.05, cy - R * 0.05, 2, cx, cy, R * 0.18); gc.addColorStop(0, '#f4f6f8'); gc.addColorStop(1, '#9aa3ae');
+  g.fillStyle = gc; g.beginPath(); g.arc(cx, cy, R * 0.18, 0, TAU); g.fill();
+  if (!o.blur) { g.fillStyle = '#5b6573'; for (let k = 0; k < 5; k++) { const a = ang + PI / 5 + k * TAU / 5; g.beginPath(); g.arc(cx + Math.cos(a) * R * 0.115, cy + Math.sin(a) * R * 0.115, R * 0.022, 0, TAU); g.fill(); } }
+  g.restore();
+};
+const arco = (cx, cy, r, a0, a1, col, a, lw = 10, punta = true) => {
+  if (a <= 0.01) return; g.save(); g.globalAlpha = a; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw; g.lineCap = 'round';
+  g.beginPath(); g.arc(cx, cy, r, a0, a1, a1 < a0); g.stroke();
+  if (punta) { const d = a1 > a0 ? 1 : -1, x = cx + Math.cos(a1) * r, y = cy + Math.sin(a1) * r, tx_ = -Math.sin(a1) * d, ty = Math.cos(a1) * d, nx = Math.cos(a1), ny = Math.sin(a1), h = lw * 2.6;
+    g.beginPath(); g.moveTo(x + tx_ * h, y + ty * h); g.lineTo(x - tx_ * h * 0.4 + nx * h * 0.9, y - ty * h * 0.4 + ny * h * 0.9); g.lineTo(x - tx_ * h * 0.4 - nx * h * 0.9, y - ty * h * 0.4 - ny * h * 0.9); g.closePath(); g.fill(); }
+  g.restore();
+};
+const flecha = (x1, y1, x2, y2, col, a, lw = 10) => { if (a <= 0.01) return; const an = Math.atan2(y2 - y1, x2 - x1), h = lw * 2.6; g.save(); g.globalAlpha = a; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - Math.cos(an) * h * 0.8, y2 - Math.sin(an) * h * 0.8); g.stroke(); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - Math.cos(an - 0.45) * h * 1.3, y2 - Math.sin(an - 0.45) * h * 1.3); g.lineTo(x2 - Math.cos(an + 0.45) * h * 1.3, y2 - Math.sin(an + 0.45) * h * 1.3); g.closePath(); g.fill(); g.restore(); };
+const camino = (y, t, a = 1) => {
+  g.save(); g.globalAlpha = a; g.fillStyle = '#262b35'; g.fillRect(0, y, K.W, 150); g.fillStyle = '#3a404c'; g.fillRect(0, y, K.W, 6);
+  const f = fr(t); let s = (f * 2654435761) >>> 0; const rnd = () => { s = (s * 1103515245 + 12345) >>> 0; return s / 4294967296; };
+  g.strokeStyle = 'rgba(200,210,225,0.35)'; g.lineCap = 'round';
+  for (let i = 0; i < 16; i++) { const yy = y + 20 + rnd() * 115, x = rnd() * K.W, w = 120 + rnd() * 260; g.lineWidth = 2 + rnd() * 3; g.beginPath(); g.moveTo(x, yy); g.lineTo(x - w, yy); g.stroke(); }
+  g.restore();
+};
+const salpicadera = (cx, cy, R, a = 1) => { g.save(); g.globalAlpha = a; g.fillStyle = '#2f6fd6'; g.beginPath(); g.moveTo(-40, cy - R * 0.55); g.lineTo(cx - R * 1.25, cy - R * 0.55); g.arc(cx, cy, R * 1.16, PI + 0.35, -0.35); g.lineTo(K.W + 40, cy - R * 0.55); g.lineTo(K.W + 40, cy - R * 1.6); g.lineTo(-40, cy - R * 1.6); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(-40, cy - R * 1.32, K.W + 80, 10); g.restore(); };
+const ojo = (x, y, a, k = 1) => { if (a <= 0.01) return; g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(k, k); g.fillStyle = '#f2f5f8'; g.beginPath(); g.moveTo(-70, 0); g.quadraticCurveTo(0, -55, 70, 0); g.quadraticCurveTo(0, 55, -70, 0); g.fill(); g.fillStyle = '#2f6fd6'; g.beginPath(); g.arc(0, 0, 26, 0, TAU); g.fill(); g.fillStyle = '#0b1220'; g.beginPath(); g.arc(0, 0, 12, 0, TAU); g.fill(); g.restore(); };
+const camara = (x, y, a, t) => { if (a <= 0.01) return; g.save(); g.globalAlpha = a; g.translate(x, y); g.fillStyle = '#2b3240'; g.beginPath(); g.roundRect(-150, -90, 300, 180, 26); g.fill(); g.fillStyle = '#3a4352'; g.beginPath(); g.roundRect(-70, -122, 140, 40, 12); g.fill(); g.fillStyle = '#11151c'; g.beginPath(); g.arc(20, 0, 66, 0, TAU); g.fill(); g.strokeStyle = '#7c8696'; g.lineWidth = 8; g.beginPath(); g.arc(20, 0, 52, 0, TAU); g.stroke(); g.fillStyle = 'rgba(79,209,255,0.35)'; g.beginPath(); g.arc(4, -16, 16, 0, TAU); g.fill(); g.fillStyle = Math.sin(t * 7) > 0 ? '#ff3b3b' : '#5a1f1f'; g.beginPath(); g.arc(-112, -58, 12, 0, TAU); g.fill(); g.restore(); };
+const tira = (x0, y, wq, n, angF, a, o = {}) => {
+  if (a <= 0.01) return; const h = wq + 70, W_ = n * (wq + 24) + 24;
+  g.save(); g.globalAlpha = a; g.fillStyle = '#05070b'; g.fillRect(x0, y - h / 2, W_, h);
+  g.fillStyle = '#2b3240'; for (let x = x0 + 14; x < x0 + W_; x += 34) { g.fillRect(x, y - h / 2 + 8, 18, 14); g.fillRect(x, y + h / 2 - 22, 18, 14); }
+  for (let i = 0; i < n; i++) { const fx = x0 + 24 + i * (wq + 24); g.fillStyle = '#1a2233'; g.fillRect(fx, y - wq / 2, wq, wq); rin(fx + wq / 2, y, wq * 0.42, angF(i), { a }); g.globalAlpha = a; if (o.rotulo) tx(o.rotulo(i), fx + wq / 2, y + wq / 2 + 28, 22, '#cfd8e6', a, 'center', 700); }
+  g.restore();
+};
+
+// ---------- escenas ----------
+function e1(t) {
+  const cx = 540, cy = 830, R = 330, ang = fr(t) * 64 * DEG;
+  salpicadera(cx, cy, R);
+  camino(cy + R - 2, t);
+  rin(cx, cy, R, ang);
+  arco(cx, cy, R + 50, -0.2, -1.3, RJ, ap(t, W('01', 'retroceden') - 0.3, 0.3), 14);
+  tx('¿al revés?', 540, 330, 96, '#ffffff', ap(t, 0.0, 0.2));
+  flecha(380, 1290, 720, 1290, CY, ap(t, 0.3, 0.3), 12);
+  tx('el coche va hacia adelante', 540, 1355, 40, CY, ap(t, 0.3, 0.3), 'center', 700);
+}
+function e2(t) {
+  const aC = ap(t, C1 + 0.15, 0.3);
+  camara(540, 430, aC, t);
+  const fl = ap(t, W('02', 'toma') - 0.05, 0.1) * (1 - ap(t, W('02', 'toma') + 0.12, 0.15));
+  if (fl > 0.01) { g.save(); g.globalAlpha = fl * 0.6; g.fillStyle = '#ffffff'; g.fillRect(0, 0, K.W, K.H); g.restore(); }
+  tx('no graba movimiento:', 540, 610, 46, '#cfd8e6', ap(t, W('02', 'no') - 0.1, 0.3), 'center', 700);
+  tx('toma fotos', 540, 680, 64, AM, ap(t, W('02', 'toma') - 0.1, 0.3));
+  const aT = ap(t, C1 + 0.3, 0.4), wq = 230, paso = wq + 24, des = ((t - C1) * 120) % paso;
+  const k0 = Math.floor((t - C1) * 120 / paso);
+  tira(-des - 10, 930, wq, 6, i => (i + k0) * 20 * DEG, aT, { rotulo: i => `foto ${i + k0 + 1}` });
+  pastilla('≈30 fotos por segundo', 540, 1135, ap(t, W('02', '30') - 0.15, 0.3), AM, '#0b1220', 44);
+  tx('una cada 1/30 de segundo', 540, 1205, 36, '#cfd8e6', ap(t, W('02', 'segundo') - 0.1, 0.3), 'center', 600);
+  const aV = ap(t, W('02', 'serie') - 0.2, 0.3);
+  tx('video = fotos en fila, una tras otra', 540, 1290, 44, CY, aV, 'center', 800);
+}
+function e3(t) {
+  const cx = 540, cy = 740, R = 300, dur = 0.6, k = Math.floor((t - C2) / dur), ang = k * 12 * DEG, angP = (k - 1) * 12 * DEG;
+  tx('foto a foto · en cámara lenta', 540, 300, 40, '#cfd8e6', ap(t, C2 + 0.2, 0.3), 'center', 700);
+  rin(cx, cy, R, ang, { marca: true });
+  rayos(cx, cy, R, angP, { ghost: '#9fd8ff' });
+  const aA = ap(t, W('03', 'avanza') - 0.2, 0.3);
+  arco(cx, cy, R * 0.86, angP - 0.02, ang, CY, aA, 10);
+  tx('avanza +12° por foto', 540, 1135, 46, CY, aA, 'center', 800);
+  ojo(300, 1255, ap(t, W('03', 'cerebro') - 0.2, 0.3), 0.8);
+  flecha(390, 1255, 560, 1255, VE, ap(t, W('03', 've') - 0.2, 0.3), 12);
+  tx('lo ves avanzar ✓', 600, 1268, 40, VE, ap(t, W('03', 've') - 0.1, 0.3), 'left', 800);
+}
+function e4(t) {
+  const cx = 540, cy = 720, R = 300, live = t > W('04', 'llanta') - 0.1;
+  const k = Math.floor((t - C3) / 2.4), ang = k * 64 * DEG + 0.3, angP = (k - 1) * 64 * DEG + 0.3;
+  if (live) {
+    const a = fr(t) * 64 * DEG;
+    camino(cy + R - 2, t); rin(cx, cy, R, a);
+    pastilla('así se ve en video', 540, 300, 1, RJ, '#ffffff', 44);
+    arco(cx, cy, R + 50, -0.2, -1.3, RJ, 1, 14);
+    return;
+  }
+  tx('más rápido · foto a foto', 540, 290, 40, '#cfd8e6', ap(t, C3 + 0.2, 0.3), 'center', 700);
+  const aI = ap(t, W('04', 'todos') - 0.2, 0.3), aE = ap(t, W('04', 'empareja') + 0.25, 0.3), aF = ap(t, W('04', 'faltó') - 0.2, 0.3);
+  rin(cx, cy, R, ang, { marca: aI < 0.5 });
+  rayos(cx, cy, R, angP, { ghost: '#9fd8ff' });
+  const aR = ap(t, W('04', 'recorre') - 0.2, 0.3) * (1 - aI);
+  arco(cx, cy, R * 0.86, angP, ang, CY, aR, 10);
+  tx('avanzó 64°', 540, 1110, 50, CY, aR, 'center', 800);
+  tx('de un rayo al siguiente: 72°', 540, 1170, 40, '#cfd8e6', ap(t, W('04', 'distancia') - 0.2, 0.3) * (1 - aI), 'center', 700);
+  if (aE > 0.01) for (let j = 0; j < 5; j++) { const a0 = angP + j * TAU / 5; arco(cx, cy, R * 0.9, a0, a0 - 8 * DEG, RJ, aE, 13); }
+  tx('todos iguales', 540, 1110, 50, AM, aI * (1 - aE), 'center', 800);
+  tx('los empareja con el más cercano', 540, 1110, 46, RJ, aE * (1 - aF), 'center', 800);
+  tx('le faltaron 8°: parece que va atrás', 540, 1110, 46, RJ, aF, 'center', 800);
+  tx('punteado: foto anterior · sólido: foto nueva', 540, 1240, 34, '#9fd8ff', ap(t, C3 + 0.6, 0.3), 'center', 600);
+}
+function e5(t) {
+  const ang = 0.3;
+  tira(48, 450, 210, 4, () => ang, ap(t, C4 + 0.1, 0.3), { rotulo: i => `foto ${i + 1}` });
+  tx('=', 290, 465, 60, AM, ap(t, W('05', 'idénticas') - 0.2, 0.3)); tx('=', 524, 465, 60, AM, ap(t, W('05', 'idénticas') - 0.1, 0.3)); tx('=', 758, 465, 60, AM, ap(t, W('05', 'idénticas'), 0.3));
+  tx('avanza justo un rayo (72°) por foto', 540, 660, 44, CY, ap(t, W('05', 'justo') - 0.2, 0.3), 'center', 800);
+  const cx = 540, cy = 960, R = 250;
+  camino(cy + R - 2, t, ap(t, C4 + 0.1, 0.3));
+  rin(cx, cy, R, ang + fr(t) * 72 * DEG);
+  pastilla('parece quieta', 540, 1340, ap(t, W('05', 'la') - 0.1, 0.3), AM, '#0b1220', 48);
+}
+const velocimetro = (x, y, r, v, a) => {
+  if (a <= 0.01) return; g.save(); g.globalAlpha = a; g.strokeStyle = '#3a4456'; g.lineWidth = 18; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, r, PI * 0.8, PI * 2.2); g.stroke();
+  const f = cl(v / 120), a1 = PI * 0.8 + f * PI * 1.4; g.strokeStyle = AM; g.beginPath(); g.arc(x, y, r, PI * 0.8, a1); g.stroke();
+  g.strokeStyle = '#ffffff'; g.lineWidth = 7; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a1) * r * 0.78, y + Math.sin(a1) * r * 0.78); g.stroke();
+  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, y, 12, 0, TAU); g.fill(); g.restore();
+  tx(`${Math.round(v)}`, x, y + r * 0.62, 64, '#ffffff', a); tx('km/h', x, y + r * 0.62 + 44, 28, '#cfd8e6', a, 'center', 700);
+};
+function e6(t) {
+  const cx = 290, cy = 500, R = 190, ang = -PI / 2;
+  rin(cx, cy, R, ang, { a: ap(t, C5 + 0.1, 0.3) });
+  const aN = ap(t, W('06', 'número') - 0.2, 0.3);
+  for (let k = 0; k < 5; k++) { const a = ang + k * TAU / 5; pastilla(String(k + 1), cx + Math.cos(a) * R * 0.45, cy + Math.sin(a) * R * 0.45 + 12, aN, AM, '#0b1220', 30); }
+  const aD = ap(t, W('06', 'tamaño') - 0.2, 0.3);
+  flecha(cx, cy + R + 40, cx - R, cy + R + 40, CY, aD, 6); flecha(cx, cy + R + 40, cx + R, cy + R + 40, CY, aD, 6);
+  tx('60 cm', cx, cy + R + 95, 44, CY, aD);
+  const v = 40.7 * ss(W('06', 'parece') - 0.3, W('06', '41') + 0.2, t);
+  velocimetro(800, 500, 170, v, ap(t, W('06', 'parece') - 0.3, 0.3));
+  tx('¿a qué velocidad parece quieta?', 540, 262, 46, AM, ap(t, C5 + 0.3, 0.3), 'center', 800);
+  const lin = [
+    ['5 rayos → cada foto, 1/5 de vuelta', W('06', 'rayos', 1) - 0.1, '#ffffff'],
+    ['30 fotos/s × 1/5 = 6 vueltas por segundo', W('06', 'segundo') - 0.3, '#ffffff'],
+    ['1 vuelta = π × 0.60 m ≈ 1.88 m', W('06', 'parece') - 0.2, '#ffffff'],
+    ['6 × 1.88 m ≈ 11.3 m/s ≈ 41 km/h', W('06', '41') - 0.3, AM],
+  ];
+  lin.forEach(([s, t0, c], i) => tx(s, 540, 870 + i * 82, 44, c, ap(t, t0, 0.3), 'center', 800));
+  tx('también parece quieta al doble, triple… (≈81, ≈122 km/h)', 540, 1215, 30, '#cfd8e6', ap(t, W('06', 'parece') - 0.1, 0.3), 'center', 600);
+  fuenteT('Efecto de la rueda de carreta (aliasing temporal) · Wikipedia · cálculo propio', ap(t, C5 + 0.6, 0.3), 1290);
+}
+function e7(t) {
+  const y = 700, R = 200;
+  tx('en la realidad', 280, 400, 44, '#cfd8e6', ap(t, C6 + 0.1, 0.3), 'center', 800);
+  rin(280, y, R, t * 12, { blur: true, a: ap(t, C6 + 0.1, 0.3) });
+  tx('en el video', 800, 400, 44, '#cfd8e6', ap(t, C6 + 0.2, 0.3), 'center', 800);
+  rin(800, y, R, 0.3 + fr(t) * 72 * DEG, { a: ap(t, C6 + 0.2, 0.3) });
+  pastilla('la llanta: normal ✓', 280, 1010, ap(t, W('07', 'normal') - 0.2, 0.3), VE, '#0b1220', 38);
+  pastilla('la cámara: fotos sueltas', 800, 1010, ap(t, W('07', 'lo') - 0.1, 0.3), AM, '#0b1220', 38);
+  tx('lo raro está en la grabación, no en la llanta', 540, 1170, 42, '#ffffff', ap(t, C6 + 0.7, 0.3), 'center', 800);
+}
+function e8(t) {
+  const x = 540, y = 760, a = ap(t, C7 + 0.05, 0.3);
+  g.save(); g.globalAlpha = a; g.fillStyle = '#0a0d14'; g.strokeStyle = '#59647a'; g.lineWidth = 10; g.beginPath(); g.roundRect(x - 210, y - 380, 420, 760, 56); g.fill(); g.stroke(); g.restore();
+  g.save(); g.beginPath(); g.roundRect(x - 190, y - 360, 380, 720, 44); g.clip(); g.globalAlpha = a; camino(y + 160, t); rin(x, y, 170, fr(t) * 64 * DEG); g.restore();
+  arco(x, y, 225, -0.2, -1.3, RJ, a, 12);
+  const ap_ = ap(t, W('08', 'mándaselo') - 0.1, 0.3);
+  g.save(); g.globalAlpha = ap_; g.translate(x + 250, y - 330 + 20 * Math.sin(t * 3)); g.rotate(-0.4); g.fillStyle = CY; g.beginPath(); g.moveTo(-60, 0); g.lineTo(70, -40); g.lineTo(10, 50); g.lineTo(0, 15); g.closePath(); g.fill(); g.restore();
+  tx('Mándaselo a quien', 540, 1260, 58, '#ffffff', ap_); tx('dice que su video está mal', 540, 1330, 58, AM, ap_);
+}
+
+window.renderAt = t => {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, K.W, K.H); fondo();
+  const s0 = t < C1 ? 0 : t < C2 ? 1 : t < C3 ? 2 : t < C4 ? 3 : t < C5 ? 4 : t < C6 ? 5 : t < C7 ? 6 : 7;
+  const t0 = [0, C1, C2, C3, C4, C5, C6, C7][s0], t1 = [C1, C2, C3, C4, C5, C6, C7, K.total][s0];
+  const z = 1 + 0.035 * cl((t - t0) / (t1 - t0));
+  g.setTransform(z, 0, 0, z, 540 * (1 - z), 800 * (1 - z));
+  [e1, e2, e3, e4, e5, e6, e7, e8][s0](t);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  SUB(t); TR(g, t);
+};
+window.listo = true;
+</script></body></html>

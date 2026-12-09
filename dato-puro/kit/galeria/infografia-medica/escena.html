@@ -1,0 +1,291 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__THREE__</script>
+<script>__KIT__</script>
+<script>__MOD:transiciones__</script>
+<script>
+const D = __DATA__; K.datos(D);
+const S = K.S, W = K.wt, PI = Math.PI, TAU = PI * 2, L = K.lerp, cl = K.clamp;
+const fin = b => { const s = D.bloques[b].segmentos; return s[s.length - 1].fin; };
+const SG = (b, i) => D.bloques[b].segmentos[i].ini;
+const mid = (a, b) => (fin(a) + S(b)) / 2;
+const C = ['02', '03', '04', '05', '06', '07', '08', '09'].map((b, i) => mid(['01', '02', '03', '04', '05', '06', '07', '08'][i], b));
+const OV = K.capa2D();
+const g = OV;
+const SUB = K.subtitulos('marcador', '#ffd23f');
+const TR = K.transiciones([
+  { t: C[0], tipo: 'papel', d: 0.55, color: '#f3ede2' },
+  { t: C[1], tipo: 'barrido', d: 0.5, color: '#1d2a44' },
+  { t: C[2], tipo: 'fundido', d: 0.4, color: '#f3ede2' },
+  { t: C[3], tipo: 'diagonal', d: 0.5, color: '#1d2a44' },
+  { t: C[4], tipo: 'papel', d: 0.55, color: '#f3ede2' },
+  { t: C[5], tipo: 'cortina', d: 0.5, color: '#1d2a44' },
+  { t: C[6], tipo: 'barrido', d: 0.5, color: '#1d2a44' },
+  { t: C[7], tipo: 'iris', d: 0.5, color: '#1d2a44' },
+]);
+const ss = (a, b, x) => { const u = cl((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const ap = (t, t0, d = 0.3) => K.ap(t, t0, d);
+const pw = (Kn, t) => { if (t <= Kn[0][0]) return Kn[0][1]; for (let i = 1; i < Kn.length; i++) if (t <= Kn[i][0]) { const [a, va] = Kn[i - 1], [b, vb] = Kn[i]; return L(va, vb, ss(a, b, t)); } return Kn[Kn.length - 1][1]; };
+const TINTA = '#1d2a44', PAPEL = '#f3ede2', ROJO = '#d6334a', AZUL = '#5b6fd6', AMA = '#f2b705', VERDE = '#1aa37a', ROSA = '#f28fa8', GRIS = '#9aa0aa', PIEL = '#d9e1ee';
+const tx = (s, x, y, fs, col, a = 1, al = 'center', peso = 800) => K.txt(g, s, x, y, fs, col, a, peso, al, undefined, 0);
+const etq = (s, x, y, a, o = {}) => K.etiqueta(g, s, x, y, a, o);
+const pild = (s, x, y, a, fondo, col = '#fff', fs = 40) => { if (a <= 0.01) return; g.save(); g.font = `800 ${fs}px Inter`; const w = g.measureText(s).width + 52; x = cl(x, w / 2 + 30, K.W - w / 2 - 30); g.globalAlpha = a; g.fillStyle = fondo; g.shadowColor = 'rgba(29,42,68,0.25)'; g.shadowBlur = 14; g.shadowOffsetY = 5; g.beginPath(); g.roundRect(x - w / 2, y - fs * 0.98, w, fs * 1.5, fs * 0.4); g.fill(); g.shadowColor = 'transparent'; g.fillStyle = col; g.textAlign = 'center'; g.fillText(s, x, y); g.restore(); };
+const tarjeta = (x, y, w, h, a, col = '#ffffff') => { if (a <= 0.01) return; g.save(); g.globalAlpha = a; g.fillStyle = col; g.shadowColor = 'rgba(29,42,68,0.18)'; g.shadowBlur = 24; g.shadowOffsetY = 8; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, 28); g.fill(); g.restore(); };
+const pop = (t, t0, d = 0.35) => { const u = cl((t - t0) / d); if (u <= 0) return 0; const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };
+const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let q = Math.imul(s ^ s >>> 15, 1 | s); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; };
+
+function fondo(t) {
+  g.save(); g.fillStyle = PAPEL; g.fillRect(0, 0, K.W, K.H);
+  g.strokeStyle = 'rgba(29,42,68,0.06)'; g.lineWidth = 2;
+  for (let x = 0; x <= K.W; x += 60) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, K.H); g.stroke(); }
+  for (let y = 0; y <= K.H; y += 60) { g.beginPath(); g.moveTo(0, y); g.lineTo(K.W, y); g.stroke(); }
+  g.restore();
+}
+
+// ---------- latido ----------
+let FASE = 0, ULT = -1;
+const ritmo = t => pw([[0, 1.25], [W('04', 'late') - 0.2, 1.25], [W('04', 'lento') + 0.4, 0.62], [C[3], 0.62], [C[3] + 0.01, 1.2], [W('05', 'cae') - 0.2, 1.1], [W('05', 'desmayas'), 0.55], [C[4], 1.2]], t);
+const faseAt = t => { const dt = 1 / 60; let f = 0; for (let x = 0; x < t; x += dt) f += ritmo(x) * dt; return f; };
+const FCACHE = []; for (let i = 0; i <= 70 * 20; i++) FCACHE.push(0);
+{ let f = 0; for (let i = 1; i <= 70 * 20; i++) { f += ritmo((i - 0.5) / 20) / 20; FCACHE[i] = f; } }
+const faseDe = t => { const i = Math.floor(t * 20), u = t * 20 - i; return L(FCACHE[Math.max(0, i)], FCACHE[Math.min(FCACHE.length - 1, i + 1)], u); };
+const beat = ph => { const p = ph % 1; return Math.exp(-((p - 0.08) ** 2) / 0.0025) + 0.45 * Math.exp(-((p - 0.32) ** 2) / 0.004); };
+const ecg = p => { p = ((p % 1) + 1) % 1; return 0.12 * Math.exp(-((p - 0.12) ** 2) / 0.0012) - 0.15 * Math.exp(-((p - 0.2) ** 2) / 0.00008) + 1.0 * Math.exp(-((p - 0.23) ** 2) / 0.00009) - 0.25 * Math.exp(-((p - 0.26) ** 2) / 0.0001) + 0.25 * Math.exp(-((p - 0.45) ** 2) / 0.003); };
+
+// ---------- figura ----------
+const ARR = [[28, -372], [14, -450], [4, -520], [0, -575], [-2, -612]];
+const PIERNA = s => [[22, -340], [6, -260], [0, -120], [s * 30, -10], [s * 60, 60], [s * 66, 270], [s * 62, 500]];
+const largo = P => { let d = 0; for (let i = 1; i < P.length; i++) d += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return d; };
+const enCamino = (P, u) => { const tot = largo(P); let d = u * tot; for (let i = 1; i < P.length; i++) { const l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (d <= l) { const k = d / l; return [L(P[i - 1][0], P[i][0], k), L(P[i - 1][1], P[i][1], k)]; } d -= l; } return P[P.length - 1]; };
+const desplaza = (P, o) => P.map(([x, y], i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)]; const dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1; return [x - dy / n * o, y + dx / n * o]; });
+const linea = (P, w, col, a = 1) => { g.save(); g.globalAlpha *= a; g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.restore(); };
+function capsula(x1, y1, x2, y2, w1, w2) { const an = Math.atan2(y2 - y1, x2 - x1), nx = -Math.sin(an), ny = Math.cos(an); g.beginPath(); g.moveTo(x1 + nx * w1 / 2, y1 + ny * w1 / 2); g.lineTo(x2 + nx * w2 / 2, y2 + ny * w2 / 2); g.arc(x2, y2, w2 / 2, an + PI / 2, an - PI / 2, true); g.lineTo(x1 - nx * w1 / 2, y1 - ny * w1 / 2); g.arc(x1, y1, w1 / 2, an - PI / 2, an + PI / 2, true); g.closePath(); }
+function corazon(x, y, s, col) { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = col; g.beginPath(); g.moveTo(0, 18); g.bezierCurveTo(-34, -6, -26, -36, -2, -24); g.bezierCurveTo(0, -23, 0, -22, 0, -20); g.bezierCurveTo(4, -36, 34, -30, 26, -4); g.bezierCurveTo(22, 6, 10, 12, 0, 18); g.fill(); g.restore(); }
+function cerebro(x, y, k, s = 1) { const col = k > 0.5 ? ROSA : GRIS; g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = `rgb(${L(154, 242, k)},${L(160, 143, k)},${L(170, 168, k)})`; g.beginPath(); g.ellipse(0, 0, 70, 52, 0, 0, TAU); g.fill(); g.strokeStyle = 'rgba(29,42,68,0.35)'; g.lineWidth = 4; g.lineCap = 'round'; for (const [a, b, c, d] of [[-50, -10, -20, -30], [-40, 20, -5, 5], [10, -35, 30, -5], [20, 15, 50, 25], [-10, -45, 0, -15], [-55, 5, -35, 30]]) { g.beginPath(); g.moveTo(a, b); g.quadraticCurveTo((a + c) / 2 + 10, (b + d) / 2 - 12, c, d); g.stroke(); } g.beginPath(); g.moveTo(0, -50); g.lineTo(0, 48); g.stroke(); g.restore(); }
+// o: {x,y,s,rot,piernas,cer,venas,vago,sangreArr,poolK,a,interior,t}
+function figura(o) {
+  const t = o.t, a = o.a ?? 1; if (a <= 0.01) return;
+  g.save(); g.globalAlpha = a; g.translate(o.x, o.y); g.rotate(o.rot || 0); g.scale(o.s, o.s);
+  const pl = o.piernas || 0;
+  g.fillStyle = PIEL; g.strokeStyle = TINTA; g.lineWidth = 6;
+  const piernas = () => { g.save(); g.rotate(-pl); for (const sx of [-1, 1]) { capsula(sx * 60, 20, sx * 66, 270, 104, 86); g.fill(); g.stroke(); capsula(sx * 66, 270, sx * 62, 515, 86, 64); g.fill(); g.stroke(); g.beginPath(); g.ellipse(sx * 72 + sx * 8, 540, 46, 22, 0, 0, TAU); g.fill(); g.stroke(); } g.restore(); };
+  piernas();
+  for (const sx of [-1, 1]) { capsula(sx * 150, -460, sx * 176, -250, 62, 54); g.fill(); g.stroke(); capsula(sx * 176, -250, sx * 186, -70, 54, 46); g.fill(); g.stroke(); }
+  g.beginPath(); g.moveTo(-150, -490); g.quadraticCurveTo(0, -520, 150, -490); g.quadraticCurveTo(170, -470, 150, -380); g.quadraticCurveTo(112, -200, 118, -60); g.quadraticCurveTo(128, 20, 70, 40); g.lineTo(-70, 40); g.quadraticCurveTo(-128, 20, -118, -60); g.quadraticCurveTo(-112, -200, -150, -380); g.quadraticCurveTo(-170, -470, -150, -490); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.roundRect(-30, -540, 60, 60, 12); g.fill(); g.stroke();
+  g.beginPath(); g.arc(0, -620, 94, 0, TAU); g.fill(); g.stroke();
+  if (o.interior !== false) {
+    const vw = 12 + 16 * (o.venas || 0);
+    const P_up = ARR, P_l = [-1, 1].map(s => PIERNA(s));
+    g.save(); g.rotate(0);
+    linea(desplaza(P_up, -8), 10, '#7d8de0', 0.85); linea(P_up, 12, ROJO, 0.9);
+    const cp = Math.cos(-pl), sp = Math.sin(-pl), rP = ([x, y]) => y > 0 ? [x * cp - y * sp, x * sp + y * cp] : [x, y];
+    for (const P of P_l) { const tr = P.slice(3); linea(desplaza(tr, 14 + 4 * (o.venas || 0)).map(rP), vw, '#7d8de0', 0.85); linea(desplaza(tr, -6).map(rP), Math.max(10, vw - 4), ROJO, 0.9); }
+    linea([[22, -340], [6, -260], [0, -120], [0, -10]], 16, ROJO, 0.9); linea(desplaza([[22, -340], [6, -260], [0, -120], [0, -10]], 16), 14, '#7d8de0', 0.85);
+    const pool = o.poolK || 0, flujo = o.sangreArr ?? 1, ph = faseDe(t);
+    for (let i = 0; i < 26; i++) { const u = ((i / 26 + ph * 0.18) % 1); const [x, y] = enCamino(P_up, u); g.fillStyle = '#9a1023'; g.globalAlpha = a * (u < 0.45 ? 1 : flujo) * (0.25 + 0.75 * flujo); g.beginPath(); g.arc(x, y, 7, 0, TAU); g.fill(); }
+    g.globalAlpha = a;
+    for (const P of P_l) for (let i = 0; i < 34; i++) { let u = (i / 34 + ph * 0.12) % 1; const gam = 1 + 2.5 * pool; u = 1 - Math.pow(1 - u, gam); const [x, y] = rP(enCamino(P, u)); g.fillStyle = '#9a1023'; g.beginPath(); g.arc(x, y, 7, 0, TAU); g.fill(); }
+    const b = beat(ph); corazon(26, -372, 1.5 * (1 + 0.16 * b), ROJO);
+    cerebro(0, -630, o.cer ?? 1, 0.95);
+    const va = o.vago || 0;
+    const NV = [[-10, -575], [-16, -520], [-12, -460], [4, -400], [20, -372], [8, -300], [-14, -220], [-6, -140]];
+    if (va > 0.01) { g.save(); g.shadowColor = AMA; g.shadowBlur = 24 * va; linea(NV, 6 + 6 * va, AMA, 0.5 + 0.5 * va); g.restore(); g.setLineDash([16, 22]); g.lineDashOffset = -t * 220 * (0.5 + va); linea(NV, 6 + 6 * va, '#fff7c2', va); g.setLineDash([]); }
+    else linea(NV, 5, AMA, 0.55);
+    g.restore();
+  }
+  g.restore();
+}
+
+// ---------- paneles ----------
+function panelECG(x, y, w, h, t, a, titulo = 'pulso') {
+  if (a <= 0.01) return; tarjeta(x, y, w, h, a);
+  g.save(); g.globalAlpha = a; g.beginPath(); g.rect(x - w / 2 + 20, y - h / 2 + 50, w - 40, h - 70); g.clip();
+  g.strokeStyle = ROJO; g.lineWidth = 6; g.lineJoin = 'round'; g.beginPath();
+  const x0 = x - w / 2 + 20, ancho = w - 40, ph = faseDe(t), sec = 2.4;
+  for (let i = 0; i <= 160; i++) { const tt = t - sec + i / 160 * sec; const p = faseDe(Math.max(0, tt)); const yy = y + 20 - ecg(p) * (h * 0.38); const xx = x0 + i / 160 * ancho; i ? g.lineTo(xx, yy) : g.moveTo(xx, yy); }
+  g.stroke(); g.restore();
+  tx(titulo, x - w / 2 + 30, y - h / 2 + 46, 32, TINTA, a, 'left', 800);
+  corazon(x + w / 2 - 46, y - h / 2 + 34, 0.9 * (1 + 0.2 * beat(faseDe(t))), ROJO);
+}
+function panelPresion(x, y, w, h, v, a) {
+  if (a <= 0.01) return; tarjeta(x, y, w, h, a);
+  g.save(); g.globalAlpha = a; const r = Math.min(w * 0.36, h * 0.55), cy = y + h * 0.28;
+  g.lineWidth = 26; g.lineCap = 'butt';
+  [[PI, PI * 1.33, ROJO], [PI * 1.33, PI * 1.67, AMA], [PI * 1.67, TAU, VERDE]].forEach(([a0, a1, c]) => { g.strokeStyle = c; g.globalAlpha = a * 0.85; g.beginPath(); g.arc(x, cy, r, a0, a1); g.stroke(); });
+  g.globalAlpha = a; const an = PI + v * PI; g.strokeStyle = TINTA; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, cy); g.lineTo(x + Math.cos(an) * r * 0.86, cy + Math.sin(an) * r * 0.86); g.stroke(); g.fillStyle = TINTA; g.beginPath(); g.arc(x, cy, 14, 0, TAU); g.fill(); g.restore();
+  tx('presión', x - w / 2 + 30, y - h / 2 + 46, 32, TINTA, a, 'left', 800);
+  tx('baja', x - r, cy + 44, 24, ROJO, a, 'center', 700); tx('normal', x + r, cy + 44, 24, VERDE, a, 'center', 700);
+}
+function panelCerebro(x, y, w, h, v, a) {
+  if (a <= 0.01) return; tarjeta(x, y, w, h, a);
+  cerebro(x - w / 2 + 90, y + 12, v, 0.8);
+  g.save(); g.globalAlpha = a; const bx = x - w / 2 + 170, bw = w - 200; g.fillStyle = 'rgba(29,42,68,0.1)'; g.beginPath(); g.roundRect(bx, y + 4, bw, 30, 15); g.fill(); g.fillStyle = v > 0.5 ? ROJO : GRIS; g.beginPath(); g.roundRect(bx, y + 4, Math.max(30, bw * v), 30, 15); g.fill(); g.restore();
+  tx('sangre al cerebro', x - w / 2 + 30, y - h / 2 + 46, 30, TINTA, a, 'left', 800);
+}
+const flecha = (x1, y1, x2, y2, col, a, lw = 10) => { if (a <= 0.01) return; const an = Math.atan2(y2 - y1, x2 - x1), h = lw * 2.4; g.save(); g.globalAlpha = a; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - Math.cos(an) * h * 0.8, y2 - Math.sin(an) * h * 0.8); g.stroke(); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - Math.cos(an - 0.45) * h * 1.3, y2 - Math.sin(an - 0.45) * h * 1.3); g.lineTo(x2 - Math.cos(an + 0.45) * h * 1.3, y2 - Math.sin(an + 0.45) * h * 1.3); g.closePath(); g.fill(); g.restore(); };
+
+// ---------- iconos ----------
+function icono(tipo, x, y, s, a, t) {
+  if (a <= 0.01) return; g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(s, s); g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = TINTA; g.lineWidth = 7;
+  if (tipo === 'aguja') { g.rotate(-0.7); g.fillStyle = '#c8d3e6'; g.beginPath(); g.roundRect(-18, -70, 36, 90, 8); g.fill(); g.stroke(); g.fillStyle = ROJO; g.globalAlpha *= 0.6; g.fillRect(-14, -20, 28, 36); g.globalAlpha = a; g.beginPath(); g.moveTo(-28, -76); g.lineTo(28, -76); g.stroke(); g.beginPath(); g.moveTo(0, -76); g.lineTo(0, -100); g.stroke(); g.beginPath(); g.moveTo(0, 20); g.lineTo(0, 64); g.lineWidth = 4; g.stroke(); }
+  else if (tipo === 'dolor') { g.fillStyle = AMA; g.beginPath(); for (let i = 0; i < 16; i++) { const r = i % 2 ? 30 : 62, an = i / 16 * TAU; g.lineTo(Math.cos(an) * r, Math.sin(an) * r); } g.closePath(); g.fill(); g.stroke(); g.lineWidth = 8; g.beginPath(); g.moveTo(-14, -14); g.lineTo(14, 14); g.moveTo(14, -14); g.lineTo(-14, 14); g.stroke(); }
+  else if (tipo === 'estres') { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(0, 0, 58, 0, TAU); g.fill(); g.stroke(); g.lineWidth = 6; g.beginPath(); g.moveTo(-34, -10 + 4 * Math.sin(t * 20)); for (let i = 0; i < 6; i++) g.lineTo(-34 + (i + 1) * 12, (i % 2 ? -10 : 12) + 4 * Math.sin(t * 20 + i)); g.stroke(); g.fillStyle = TINTA; g.beginPath(); g.arc(-20, -28, 6, 0, TAU); g.arc(20, -28, 6, 0, TAU); g.fill(); }
+  else if (tipo === 'calor') { g.fillStyle = '#ff8a3c'; g.beginPath(); g.moveTo(0, -70); g.bezierCurveTo(40, -30, 50, 10, 30, 40); g.bezierCurveTo(15, 62, -15, 62, -30, 40); g.bezierCurveTo(-46, 10, -20, -10, -10, -30); g.bezierCurveTo(-4, -20, 0, -10, 6, -6); g.bezierCurveTo(10, -30, 4, -50, 0, -70); g.fill(); g.stroke(); }
+  else if (tipo === 'fatiga') { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(-60, -30, 108, 60, 12); g.fill(); g.stroke(); g.fillStyle = TINTA; g.fillRect(50, -12, 12, 24); g.fillStyle = ROJO; g.fillRect(-52, -22, 24, 44); }
+  else if (tipo === 'gota') { g.fillStyle = '#7cc6ff'; g.beginPath(); g.moveTo(0, -66); g.bezierCurveTo(30, -26, 48, 4, 48, 22); g.arc(0, 22, 48, 0, PI); g.bezierCurveTo(-48, 4, -30, -26, 0, -66); g.fill(); g.stroke(); g.strokeStyle = ROJO; g.lineWidth = 9; g.beginPath(); g.moveTo(-60, 60); g.lineTo(60, -60); g.stroke(); }
+  else if (tipo === 'termo') { g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(-14, -70, 28, 100, 14); g.fill(); g.stroke(); g.fillStyle = ROJO; g.beginPath(); g.arc(0, 40, 24, 0, TAU); g.fill(); g.stroke(); g.fillRect(-6, -30, 12, 60); }
+  else if (tipo === 'sudor') { g.fillStyle = '#7cc6ff'; for (const [dx, dy, k] of [[-26, -10, 1], [24, 14, 0.8], [-4, 34, 0.7]]) { g.save(); g.translate(dx, dy + ((t * 40 * k) % 20)); g.scale(0.5 * k, 0.5 * k); g.beginPath(); g.moveTo(0, -66); g.bezierCurveTo(30, -26, 48, 4, 48, 22); g.arc(0, 22, 48, 0, PI); g.bezierCurveTo(-48, 4, -30, -26, 0, -66); g.fill(); g.lineWidth = 12; g.stroke(); g.restore(); } }
+  else if (tipo === 'nausea') { g.fillStyle = '#b7e07a'; g.beginPath(); g.arc(0, 0, 58, 0, TAU); g.fill(); g.stroke(); g.lineWidth = 6; g.beginPath(); g.moveTo(-26, 26); for (let i = 0; i < 5; i++) g.lineTo(-26 + (i + 1) * 13, i % 2 ? 26 : 16); g.stroke(); g.beginPath(); g.moveTo(-30, -24); g.lineTo(-12, -16); g.moveTo(30, -24); g.lineTo(12, -16); g.stroke(); }
+  else if (tipo === 'tunel') { const gr = g.createRadialGradient(0, 0, 10, 0, 0, 62); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#dfe6f2'); gr.addColorStop(1, TINTA); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 60, 0, TAU); g.fill(); g.stroke(); g.fillStyle = TINTA; g.beginPath(); g.arc(0, 0, 8, 0, TAU); g.fill(); }
+  else if (tipo === 'miedo') { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(0, 0, 58, 0, TAU); g.fill(); g.stroke(); g.fillStyle = TINTA; g.beginPath(); g.arc(-20, -14, 9, 0, TAU); g.arc(20, -14, 9, 0, TAU); g.fill(); g.beginPath(); g.ellipse(0, 26, 14, 18, 0, 0, TAU); g.fill(); g.lineWidth = 5; g.beginPath(); g.moveTo(-34, -36); g.lineTo(-10, -30); g.moveTo(34, -36); g.lineTo(10, -30); g.stroke(); }
+  else if (tipo === 'calma') { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(0, 0, 58, 0, TAU); g.fill(); g.stroke(); g.lineWidth = 6; g.beginPath(); g.arc(-20, -12, 9, PI * 1.1, PI * 1.9); g.stroke(); g.beginPath(); g.arc(20, -12, 9, PI * 1.1, PI * 1.9); g.stroke(); g.beginPath(); g.arc(0, 10, 22, 0.2, PI - 0.2); g.stroke(); }
+  g.restore();
+}
+function maquina(x, y, s, a, t, on) {
+  if (a <= 0.01) return; g.save(); g.globalAlpha = a; g.translate(x, y + (on ? 2 * Math.sin(t * 90) : 0)); g.rotate(-0.55); g.scale(s, s); g.strokeStyle = TINTA; g.lineWidth = 7; g.lineJoin = 'round';
+  g.fillStyle = '#2c3a5e'; g.beginPath(); g.roundRect(-34, -180, 68, 150, 18); g.fill(); g.stroke();
+  g.fillStyle = '#c8d3e6'; g.beginPath(); g.roundRect(-22, -36, 44, 70, 10); g.fill(); g.stroke();
+  g.fillStyle = AMA; g.beginPath(); g.arc(0, -120, 18, 0, TAU); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(0, 34); g.lineTo(0, 80); g.lineWidth = 4; g.stroke();
+  g.strokeStyle = TINTA; g.lineWidth = 5; g.beginPath(); g.moveTo(0, -180); g.bezierCurveTo(30, -230, 160, -200, 240, -150); g.stroke();
+  g.restore();
+}
+
+// ---------- render ----------
+window.renderAt = t => {
+  OV.limpiar(); fondo(t);
+  const sec = t < C[0] ? 0 : t < C[1] ? 1 : t < C[2] ? 2 : t < C[3] ? 3 : t < C[4] ? 4 : t < C[5] ? 5 : t < C[6] ? 6 : t < C[7] ? 7 : 8;
+  ESC[sec](t);
+  vineta(t);
+  SUB(t); TR(OV, t);
+};
+function vineta(t) {
+  const k = Math.max(
+    sec0vin(t),
+    ss(W('05', 'cae') - 0.2, W('05', 'desmayas') + 0.3, t) * (t < C[4] ? 1 : 0),
+    t >= W('08', 'visión') - 0.1 && t < SG('08', 2) - 0.1 ? 0.8 * ss(W('08', 'visión') - 0.1, W('08', 'túnel') + 0.3, t) : 0);
+  if (k <= 0.01) return;
+  g.save(); const gr = g.createRadialGradient(540, 760, L(900, 160, k), 540, 760, L(1300, 620, k)); gr.addColorStop(0, 'rgba(15,20,35,0)'); gr.addColorStop(1, `rgba(15,20,35,${0.96 * k})`); g.fillStyle = gr; g.fillRect(0, 0, K.W, K.H); g.restore();
+}
+const sec0vin = t => t < C[0] ? 0.75 * ss(1.0, 2.0, t) * (1 - ss(C[0] - 0.3, C[0], t)) : 0;
+
+const ESC = [];
+// 01 gancho
+ESC[0] = t => {
+  g.save(); g.translate(540, 920); g.rotate(-0.12);
+  g.fillStyle = PIEL; g.strokeStyle = TINTA; g.lineWidth = 8; capsula(-520, 60, 380, -20, 230, 200); g.fill(); g.stroke();
+  g.beginPath(); g.ellipse(430, -26, 120, 96, -0.1, 0, TAU); g.fill(); g.stroke();
+  const u = ss(0.1, 1.9, t); g.strokeStyle = TINTA; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); const N = 80; let px = 0, py = 0;
+  for (let i = 0; i <= N * u; i++) { const k = i / N, an = k * TAU * 1.25; const x = -200 + k * 320 + Math.cos(an) * 60 * (1 - k * 0.3), y = Math.sin(an) * 46; i ? g.lineTo(x, y) : g.moveTo(x, y); px = x; py = y; }
+  g.stroke(); g.restore();
+  const an = -0.12, gx = 540 + Math.cos(an) * px - Math.sin(an) * py, gy = 920 + Math.sin(an) * px + Math.cos(an) * py;
+  maquina(gx + 30, gy - 60, 1.1, 1, t, true);
+  for (let i = 0; i < 5; i++) { const r = rng(i * 13 + Math.floor(t * 30)); g.save(); g.globalAlpha = 0.6; g.strokeStyle = TINTA; g.lineWidth = 4; g.beginPath(); const a0 = r() * TAU; g.moveTo(gx + Math.cos(a0) * 30, gy + Math.sin(a0) * 30); g.lineTo(gx + Math.cos(a0) * 52, gy + Math.sin(a0) * 52); g.stroke(); g.restore(); }
+  const a = ap(t, 0.0, 0.2); tx('¿Por qué algunos', 540, 330, 76, TINTA, a); tx('se DESMAYAN', 540, 430, 96, ROJO, ap(t, W('01', 'desmayan') - 0.1, 0.2), 'center', 900); tx('al tatuarse?', 540, 525, 76, TINTA, ap(t, W('01', 'tatuarse') - 0.1, 0.2));
+  etq('recreación', 540, 1250, 1, { fs: 24 });
+};
+// 02 no hace falta miedo / reflejo
+ESC[1] = t => {
+  const a1 = pop(t, C[0] + 0.05), aOut = 1 - ap(t, SG('02', 1) - 0.2, 0.25);
+  if (aOut > 0.01) { g.save(); g.globalAlpha = aOut; g.translate(540, 760); g.scale(a1, a1); g.translate(-540, -760); icono('miedo', 540, 720, 2.4, 1, t); g.strokeStyle = ROJO; g.lineWidth = 22; g.lineCap = 'round'; const u = ss(W('02', 'miedo') - 0.1, W('02', 'miedo') + 0.3, t); g.beginPath(); g.arc(540, 720, 190, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(540 - 134, 720 + 134); g.lineTo(540 - 134 + 268 * u, 720 + 134 - 268 * u); g.stroke(); g.restore(); pild('no hace falta tener miedo', 540, 1060, aOut * ap(t, C[0] + 0.1), TINTA, '#fff', 44); }
+  const a2 = ap(t, SG('02', 1) - 0.1, 0.3);
+  figura({ x: 340, y: 860, s: 0.8, t, a: a2, cer: 1, vago: 0, interior: true });
+  const k = ap(t, W('02', 'reflejo') - 0.1, 0.3);
+  tarjeta(790, 640, 440, 260, a2 * k);
+  if (a2 * k > 0.01) { g.save(); g.globalAlpha = a2 * k; g.translate(790, 650); g.fillStyle = TINTA; g.beginPath(); g.roundRect(-150, -40, 300, 80, 40); g.fill(); const on = ss(W('02', 'reflejo'), W('02', 'reflejo') + 0.4, t); g.fillStyle = AMA; g.beginPath(); g.arc(L(-110, 110, on), 0, 32, 0, TAU); g.fill(); g.restore(); tx('REFLEJO', 790, 580, 50, TINTA, a2 * k, 'center', 900); tx('automático', 790, 750, 36, TINTA, a2 * k, 'center', 700); }
+  pild('tú no lo controlas', 790, 900, ap(t, W('02', 'uno') - 0.1, 0.3), ROJO, '#fff', 38);
+};
+// 03 sistema nervioso / nervio vago
+ESC[2] = t => {
+  const va = pw([[C[1], 0.15], [W('03', 'agujas') - 0.2, 0.15], [W('03', 'vago') - 0.1, 0.4], [W('03', 'más', 0) + 0.2, 1]], t);
+  figura({ x: 330, y: 880, s: 0.82, t, a: 1, vago: va });
+  panelECG(800, 420, 450, 230, t, ap(t, W('03', 'pulso') - 0.2, 0.3));
+  panelPresion(800, 700, 450, 250, 0.82 + 0.02 * Math.sin(t * 2), ap(t, W('03', 'presión') - 0.2, 0.3));
+  pild('en automático', 330, 230, ap(t, W('03', 'sin') - 0.1, 0.3) * (1 - ap(t, W('03', 'agujas') - 0.3, 0.2)), TINTA, '#fff', 38);
+  const tr = [['aguja', W('03', 'agujas')], ['dolor', W('03', 'dolor')], ['estres', W('03', 'estrés')]];
+  tr.forEach(([k, t0], i) => { const s = pop(t, t0 - 0.1) * 0.75; const x = 690 + i * 112; if (s > 0.01) { tarjeta(x, 1000, 104, 104, 1); icono(k, x, 1000, s * 0.62, 1, t); } });
+  const aV = ap(t, W('03', 'nervio', 0) - 0.1, 0.3);
+  pild('nervio vago', 800, 1170, aV, AMA, TINTA, 44); tx('controla pulso y presión', 800, 1240, 30, TINTA, aV, 'center', 700);
+  pild('se activa DE MÁS', 330, 230, ap(t, W('03', 'activa') - 0.1, 0.3), ROJO, '#fff', 40);
+  if (aV > 0.01) { const [x, y] = [330 + (-12) * 0.82, 880 + (-430) * 0.82]; flecha(690, 1140, x + 30, y + 40, AMA, aV, 9); }
+};
+// 04 dos cosas: corazón lento + vasos ensanchan
+ESC[3] = t => {
+  const ven = ss(W('04', 'ensanchan') - 0.5, W('04', 'ensanchan') + 0.6, t), pool = ss(W('04', 'sangre') - 0.4, W('04', 'abajo') + 0.4, t);
+  figura({ x: 330, y: 880, s: 0.82, t, a: 1, vago: 0.8, venas: ven, poolK: pool, cer: 1 - 0.25 * pool });
+  tx('pasan 2 cosas', 790, 300, 52, TINTA, ap(t, W('04', 'pasan') - 0.1, 0.3), 'center', 900);
+  const a1 = ap(t, W('04', 'corazón') - 0.15, 0.3); panelECG(790, 500, 460, 230, t, a1, '1 · corazón más lento');
+  const a2 = ap(t, W('04', 'vasos') - 0.15, 0.3); tarjeta(790, 820, 460, 300, a2);
+  if (a2 > 0.01) { tx('2 · vasos de las piernas', 790 - 200, 715, 30, TINTA, a2, 'left', 800); const w = L(34, 92, ven); g.save(); g.globalAlpha = a2; g.fillStyle = '#ffd7dc'; g.strokeStyle = ROJO; g.lineWidth = 8; g.beginPath(); g.roundRect(600, 830 - w / 2, 380, w, w / 2); g.fill(); g.stroke(); for (let i = 0; i < 8; i++) { const x = 620 + ((i * 47 + t * 90) % 340); g.fillStyle = '#9a1023'; g.beginPath(); g.arc(x, 830 + Math.sin(i * 2.1) * w * 0.25, 9, 0, TAU); g.fill(); } g.restore(); flecha(790, 830 - w / 2 - 50, 790, 830 - w / 2 - 6, TINTA, a2 * ven, 6); flecha(790, 830 + w / 2 + 50, 790, 830 + w / 2 + 6, TINTA, a2 * ven, 6); tx('se ensanchan', 790, 950, 32, ROJO, a2 * ven, 'center', 800); }
+  const a3 = ap(t, W('04', 'sangre') - 0.15, 0.3); pild('la sangre se queda abajo', 790, 1150, a3, ROJO, '#fff', 38);
+  flecha(330 + 160, 880 + 200, 330 + 160, 880 + 380, ROJO, a3, 12);
+};
+// 05 cerebro / presión cae / desmayo
+ESC[4] = t => {
+  const tc = W('05', 'cae') - 0.2, caida = ss(tc, W('05', 'menos') + 0.2, t), des = ss(W('05', 'te') - 0.1, W('05', 'desmayas') + 0.5, t);
+  const rot = -PI / 2 * ss(W('05', 'te') - 0.05, W('05', 'desmayas') + 0.35, t) ** 2;
+  const fk = rot / (-PI / 2); figura({ x: L(330, 600, fk), y: L(880, 1250, fk), s: L(0.82, 0.7, fk), rot, t, a: 1, vago: 0.6, venas: 1, poolK: 1, cer: 1 - 0.8 * caida, sangreArr: 1 - 0.85 * caida });
+  panelPresion(790, 420, 440, 250, L(0.8, 0.12, caida), ap(t, C[3] + 0.1, 0.3));
+  panelCerebro(790, 670, 440, 170, 1 - 0.85 * caida, ap(t, W('05', 'cerebro') - 0.15, 0.3));
+  const aP = ap(t, W('05', 'empuje') - 0.15, 0.3) * (1 - caida);
+  flecha(240, 870, 240, 380, ROJO, aP, 14); tx('presión', 200, 640, 30, ROJO, aP, 'right', 800);
+  const aA = ap(t, W('05', 'arriba') - 0.2, 0.3) * (1 - ap(t, tc - 0.2, 0.2)); pild('hasta arriba', 790, 900, aA, TINTA, '#fff', 38);
+  pild('presión ↓ → llega menos', 790, 900, ap(t, tc, 0.25), ROJO, '#fff', 38);
+  pild('te desmayas', 790, 1000, ap(t, W('05', 'desmayas') - 0.15, 0.25), TINTA, '#fff', 42);
+};
+// 06 detonantes
+ESC[5] = t => {
+  tx('Lo disparan:', 540, 300, 64, TINTA, ap(t, C[4] + 0.1, 0.3), 'center', 900);
+  const L5 = [['aguja', 'agujas', W('06', 'agujas')], ['dolor', 'dolor', W('06', 'dolor')], ['calor', 'calor', W('06', 'calor')], ['fatiga', 'fatiga', W('06', 'fatiga')], ['gota', 'deshidratación', W('06', 'deshidratación')]];
+  const junta = ss(W('06', 'juntar') - 0.4, W('06', 'varias') + 0.3, t);
+  const pos = [[290, 520], [790, 520], [290, 790], [790, 790], [540, 1060]];
+  const cen = [[420, 950], [660, 950], [420, 1050], [660, 1050], [540, 1140]];
+  const aS = ap(t, W('06', 'sesión') - 0.2, 0.3);
+  if (aS > 0.01) { tarjeta(540, 980, 560, 480, aS, '#1d2a44'); maquina(870, 1190, 0.6, aS, t, true); }
+  L5.forEach(([ic, nom, t0], i) => { const s = pop(t, t0 - 0.12); if (s <= 0.01) return; const [x0, y0] = pos[i], [x1, y1] = cen[i]; const x = L(x0, x1, junta), y = L(y0, y1, junta), k = L(1, 0.55, junta); tarjeta(x, y, 380 * k, 230 * k, 1); icono(ic, x, y - 22 * k, 0.9 * k * s, 1, t); tx(nom, x, y + 78 * k, 34 * k + 2, TINTA, 1, 'center', 800); });
+  if (aS > 0.01) tx('en una sesión de tatuaje', 540, 710, 44, TINTA, aS, 'center', 900);
+  pild('pueden juntarse varias', 540, 1330, ap(t, W('06', 'juntar') - 0.1, 0.3), ROJO, '#fff', 40);
+};
+// 07 miedo
+ESC[6] = t => {
+  const a1 = ap(t, C[5] + 0.1, 0.3), a2 = ap(t, SG('07', 1) - 0.15, 0.3);
+  tarjeta(540, 560, 860, 420, a1);
+  icono('miedo', 290, 560, 1.4, a1, t); tx('con miedo a las agujas', 640, 460, 34, TINTA, a1, 'center', 800);
+  const r1 = ss(W('07', 'aumenta') - 0.1, W('07', 'riesgo') + 0.3, t);
+  if (a1 > 0.01) { g.save(); g.globalAlpha = a1; g.fillStyle = 'rgba(29,42,68,0.1)'; g.beginPath(); g.roundRect(440, 540, 400, 50, 25); g.fill(); g.fillStyle = ROJO; g.beginPath(); g.roundRect(440, 540, Math.max(50, 400 * L(0.35, 0.85, r1)), 50, 25); g.fill(); g.restore(); tx('más riesgo', 640, 650, 34, ROJO, a1 * r1, 'center', 800); }
+  tarjeta(540, 1030, 860, 380, a2);
+  icono('calma', 290, 1030, 1.4, a2, t); tx('sin miedo a las agujas', 640, 950, 34, TINTA, a2, 'center', 800);
+  if (a2 > 0.01) { g.save(); g.globalAlpha = a2; g.fillStyle = 'rgba(29,42,68,0.1)'; g.beginPath(); g.roundRect(440, 1010, 400, 50, 25); g.fill(); g.fillStyle = AMA; g.beginPath(); g.roundRect(440, 1010, 400 * L(0.12, 0.35, ap(t, SG('07', 1), 0.6)), 50, 25); g.fill(); g.restore(); tx('también puede pasar', 640, 1120, 34, TINTA, ap(t, W('07', 'desmaya') - 0.1, 0.3), 'center', 800); }
+  pild('el miedo no es necesario', 540, 270, ap(t, W('07', 'necesario') - 0.3, 0.3), TINTA, '#fff', 42);
+};
+// 08 aviso + gravedad
+ESC[7] = t => {
+  const tg = SG('08', 2) - 0.1;
+  if (t < tg) {
+    tx('Antes AVISA', 540, 300, 72, TINTA, ap(t, C[6] + 0.05, 0.3), 'center', 900);
+    const aR = ap(t, W('08', 'unos') - 0.1, 0.3);
+    if (aR > 0.01) { tarjeta(540, 520, 560, 250, aR); const u = ss(W('08', 'unos'), W('08', 'antes', 1), t); g.save(); g.globalAlpha = aR; g.lineWidth = 22; g.strokeStyle = 'rgba(29,42,68,0.12)'; g.beginPath(); g.arc(380, 520, 80, 0, TAU); g.stroke(); g.strokeStyle = AMA; g.lineCap = 'round'; g.beginPath(); g.arc(380, 520, 80, -PI / 2, -PI / 2 + TAU * u); g.stroke(); g.restore(); tx('30 a 60 s', 620, 515, 60, TINTA, aR, 'center', 900); tx('de aviso', 620, 575, 32, TINTA, aR, 'center', 700); }
+    const SI = [['termo', 'calor', W('08', 'calor')], ['sudor', 'sudor frío', W('08', 'sudor')], ['nausea', 'náuseas', W('08', 'náuseas')], ['tunel', 'visión de túnel', W('08', 'visión')]];
+    SI.forEach(([ic, nom, t0], i) => { const s = pop(t, t0 - 0.12); if (s <= 0.01) return; const x = i % 2 ? 790 : 290, y = 840 + Math.floor(i / 2) * 270; tarjeta(x, y, 420, 240, 1); icono(ic, x, y - 30, 0.95 * s, 1, t); tx(nom, x, y + 82, 34, TINTA, 1, 'center', 800); });
+  } else {
+    const u = ss(tg + 0.2, W('08', 'acostado') + 0.5, t), rot = -PI / 2 * u;
+    figura({ x: 540 + 60 * u, y: L(980, 1080, u), s: 0.72, rot, t, a: 1, vago: 0.3, venas: 0.5, poolK: 1 - u, cer: L(0.45, 1, ss(W('08', 'sangre') - 0.2, W('08', 'cerebro') + 0.2, t)), sangreArr: L(0.4, 1, ss(W('08', 'sangre') - 0.2, W('08', 'cerebro'), t)) });
+    tx('la gravedad ayuda', 540, 300, 64, TINTA, ap(t, tg + 0.05, 0.3), 'center', 900);
+    flecha(940, 380, 940, 620, TINTA, ap(t, W('08', 'gravedad') - 0.2, 0.3), 12); tx('g', 975, 520, 48, TINTA, ap(t, W('08', 'gravedad') - 0.2, 0.3), 'left', 900);
+    const aB = ap(t, W('08', 'sangre') - 0.2, 0.3);
+    pild('acostado: llega mejor al cerebro', 540, 520, aB, VERDE, '#fff', 38);
+    if (aB > 0.01) flecha(760, 1080 - 18, 340, 1080 - 18, ROJO, aB * 0.9, 12);
+  }
+};
+// 09 pasos + médico
+ESC[8] = t => {
+  const st = [['1', 'Acuéstate', W('09', 'acuéstate')], ['2', 'Sube las piernas', W('09', 'sube')], ['3', 'Levántate despacio', W('09', 'levántate')]];
+  const lp = 0.55 * ss(W('09', 'sube') - 0.1, W('09', 'piernas') + 0.3, t);
+  figura({ x: 470, y: 1030, s: 0.6, rot: -PI / 2, piernas: lp, t, a: 1, vago: 0.2, cer: 1, sangreArr: 1, poolK: 0 });
+  st.forEach(([n, s, t0], i) => { const a = ap(t, t0 - 0.15, 0.25), y = 300 + i * 130; if (a <= 0.01) return; g.save(); g.globalAlpha = a; g.fillStyle = VERDE; g.beginPath(); g.arc(150, y - 16, 40, 0, TAU); g.fill(); g.restore(); tx(n, 150, y, 46, '#fff', a, 'center', 900); tx(s, 220, y, 54, TINTA, a, 'left', 900); });
+  const aM = ap(t, W('09', 'despacio') + 0.5, 0.4); tarjeta(540, 1290, 900, 150, aM, '#1d2a44');
+  tx('¿Primera vez que te desmayas?', 540, 1280, 38, '#fff', aM, 'center', 800); tx('Consulta a un médico · fuente: Mayo Clinic', 540, 1335, 28, AMA, aM, 'center', 700);
+};
+window.listo = true;
+</script></body></html>

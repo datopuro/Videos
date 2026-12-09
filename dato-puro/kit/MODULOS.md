@@ -94,6 +94,16 @@ Demo: `galeria/paisaje`. `const PA = K.paisaje({paleta: 'ocaso'|'dia'|'noche', p
 - `despeje: (x, z, lado) => 0..1` aplana el terreno y quita pinos donde estorban a la cámara (lección de neutral: los cerros tapaban el coche).
 - `PA.P(z)`, `PA.alto(x, z)` para colocar cosas fuera de la carretera; `colores: {…}` cambia cualquier color de la paleta.
 
+## mod/motor.js: motor de gasolina de un cilindro en corte (3D, 1 dic 2026)
+Demo: `galeria/motor`. Hecho para el video del Pico de Orizaba. Cilindro cortado a la mitad (caras de corte en rojo), pistón con anillos, biela, cigüeñal con contrapeso, válvulas con resortes y árboles de levas reales (levas a media vuelta del cigüeñal), bujía, inyector en el múltiple, múltiples de admisión/escape de vidrio y moléculas (aire azul, gasolina naranja, escape gris) que entran, se comprimen, se queman y salen.
+- `const M = K.motorCorte({ padre, semilla, turbo })` (fuera de renderAt). En renderAt: `const r = M.upd(theta, aire, t, { afRunner, boost, giro, vel })`.
+- `theta` = ángulo del cigüeñal: 0 = inicio de admisión (PMS); 2π = chispa; 4π = ciclo completo. Para sincronizar con la voz, interpolar `theta` entre tiempos de palabras (p. ej. 0 en "entra", 2π en "explota"). `r.car` = tiempo actual (0 admisión … 3 escape), `r.power` 1→0 durante la explosión (para flecha de fuerza), `r.top` = altura de la cabeza del pistón.
+- `aire` 0..1 escala moléculas, gasolina y tamaño del fuego (menos aire → menos gasolina → menos fuerza).
+- `turbo: true` agrega compresor y turbina en el MISMO eje (giran igual), entrada de aire, tubo de aire apretado hasta la admisión y bajante de escape; `giro` = ángulo del eje (≤0.3 rad por cuadro para que no parezca girar al revés), `boost` 0..1 llena el tubo de aire apretado.
+- `M.mundoP('admision'|'escape'|'inyector'|'bujia'|'comp'|'turb'|'turbB'|'tubo'|'cilindro')` → punto 3D para `K.proy` / rótulos.
+- Cámara: `K.orbita([0, 1.7, 0], 0.3, 0.1, 25.5)` (sin turbo) o `K.orbita([1.0, 2.9, 0], 0.2, 0.1, 35.5)` (con turbo); fondo oscuro, luces propias (hemisférica 0.35 + 2 direccionales) y bloom ~0.35.
+- Es inyección en el múltiple (puerto): si el tema es inyección directa, mover el inyector a la cámara.
+
 ## Módulos comunes (repo `comun/mod/`, compartidos con historias)
 `iconos` (Tabler, 5 963), `datos` (D3: sankey, treemap, burbujas, área, red), `fisica` (matter-js precalculado), `circuito` (esquema con simulación real y puntos de corriente). Se cargan igual con `__MOD:nombre__`. Detalle y firmas: `comun/LEEME.md`. Demo: `comun/galeria/demo`.
 
@@ -109,7 +119,7 @@ Demo: `galeria/paisaje`. `const PA = K.paisaje({paleta: 'ocaso'|'dia'|'noche', p
 
 ## Ideas pendientes (no hechas)
 - Estados de México en el mapa.
-- Motor con pistón (está suelto en la escena de "neutral") y más objetos: estufa, lavadora, medidor de luz, tinaco.
+- Más objetos (el motor con pistón ya está en `mod/motor.js`): estufa, lavadora, medidor de luz, tinaco.
 - Persona con cara y expresiones en 3D (para 2D existe `caricatura.js` en el kit del canal de historias).
 
 ## caricatura (mod/caricatura.js, 14 nov 2026)
@@ -124,3 +134,21 @@ Estilo 2D "cuaderno a mano" (sin WebGL): hoja cuadriculada con margen, trazos de
 - Texto: `cu.mano(s, x, y, fs, col, a, {res: colorResaltador, resp: progreso, rot, k, al})`, `cu.nota(s, x, y, a, fs)`.
 - Piezas: `cu.flecha(x1,y1,x2,y2,col,a,prog,lw,id)`, `cu.espiral(x,y,r,col,a,rot)`, `cu.cara(x,y,r,{verde, id, pelo})` (verde = mareado), `cu.cuerpo(x,y,r,col,id)`, `cu.palomita(x,y,a,prog)`.
 - Colores en `cu.C` (tinta, verde, amarillo, rosa, azul, naranja, rojo, piel…).
+
+## Galerías de escenas completas (1–8 dic 2026)
+Escenas reales ya renderizadas y revisadas, para copiar y adaptar. Cada carpeta trae `escena.html`, `timeline.json`, `mini.js` (miniatura), `mezcla.py` (efectos sintetizados + música) y `miniatura.jpg`. Para probar: `render.py muestras galeria/<carpeta> 5 20`. Son escenas, no módulos: se copian a la carpeta del video y se editan.
+- `galeria/orizaba-3d/` (altura y motor): mundo low-poly con volcán, moléculas de aire con InstancedMesh, HUD de altitud/presión; usa el motor en corte.
+- `galeria/circuito-cuaderno/` (arranque y luces): 2D cuaderno con simulación de circuito (batería con resistencia interna, caída de voltaje) y engranes 12/72 que engranan.
+- `galeria/aliasing-2d/` (llantas que giran al revés en video): 2D plano azul marino; muestreo por cuadro real (64°/cuadro parece ir hacia atrás, 72° parece quieto).
+- `galeria/suspension-caster/` (volante que se endereza): 3D estudio claro; McPherson con caster exagerado y rotulado, líneas punteadas con cilindros, vista superior girando sobre el eje inclinado, columna EPS.
+- `galeria/rally-tierra/` (contravolante): 3D pista de tierra al atardecer con sombras, coche de rally propio con dirección real, polvo (Points con shader), marcas de llanta, clips de derrape por nudos, cámaras chase/arriba.
+- `galeria/drift-noche/` (física del drift): 3D pista cerrada nocturna con neón; drift en círculo R=10 (ángulo, contravolante, acelerador), humo, coche fantasma para "qué pasaría", carrocería en rayos X, pedalera con tenis, flechas de transferencia de peso, cámara de vista superior anclada al centro de la curva.
+- `galeria/infografia-medica/` (desmayo al tatuarse): 2D sin WebGL; figura humana genérica con cerebro, corazón que late con ECG sincronizado, arterias/venas con glóbulos, nervio vago; acumulación de sangre en piernas, viñeta de desmayo/visión de túnel, iconos dibujados (aguja, dolor, calor, gota, sudor, náusea…).
+- `galeria/taller-baterias/` (batería de taladro y coche): 3D estudio claro con mesa de taller; batería de coche y de taladro genéricas, cables con pinzas y partículas de corriente, analogía de tanques de agua (altura = voltaje, flujo = corriente), motor de arranque con piñón, computadora del coche con chispas y humo, multímetro.
+
+Lecciones de estas escenas:
+- Vertical: a 8 m con fov 34 solo caben ~2.8 m de ancho; alejar la cámara o acercar los objetos.
+- Clearcoat alto + luz direccional = brillo quemado en vistas desde arriba; bajar clearcoat y emisivos.
+- Alfa de partículas con `(1 - u) ** k`: si u > 1 da NaN y el bloom pinta bloques negros; usar `Math.max(0, 1 - u)`.
+- Un material compartido entre carrocería y llantas se vuelve transparente junto (rayos X): usar materiales separados.
+- `render.py`: el archivo temporal ahora lleva el PID (`tmp{fase}_{pid}.jpg`), así dos `tramo` en paralelo ya no se pisan (antes salían cuadros cambiados).
