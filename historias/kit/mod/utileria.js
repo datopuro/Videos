@@ -724,6 +724,415 @@
     };
   };
 
+
+  /* Objetos agregados para Harriet Jacobs (dic 2026): carta, casa_corte, costura, dinero, goleta, rata, reja, tintero,
+     trampilla, vapor.
+     Referencias:
+     https://docsouth.unc.edu/fpn/jacobs/jacobs.html : "Incidents in the Life of a Slave Girl" (1861): el escondite bajo el
+       techo de la casa de su abuela, las cartas, la costura y la huida por barco; de ahí la lista de objetos.
+     https://en.wikipedia.org/wiki/Harriet_Jacobs : goleta y vapor de la huida al norte; trampilla y reja del escondite.
+     https://en.wikipedia.org/wiki/Schooner : velas de cuchillo y dos mástiles que hacen leer "goleta" y no velero.
+     https://developer.mozilla.org/docs/Web/API/CanvasRenderingContext2D/clip : casa_corte dibuja la casa en corte
+       (fachada abierta) recortando el interior. */
+
+  TIPOS.carta = o => {
+    const papel = o.color || '#f1e7cf', tinta = o.tinta || '#3a2f4a', sello = o.sello || '#9c2f2a', W = 240, H = 300;
+    return {
+      ancho: W, anclas: [],
+      atras(g, e) {
+        const u = C.clamp(e.escrita ?? 1), dob = C.clamp(e.doblada ?? 0);
+        contacto(g, 0, W * 1.1, 0.18);
+        if (dob > 0.5) {
+          forma(g, rr(-W / 2, -H * 0.52, W, H * 0.52, 6), tono(papel, -0.04), { sombra: 6, dentro: gg => { raya(gg, [[-W / 2, -H * 0.52], [0, -H * 0.24], [W / 2, -H * 0.52]], frio(papel, 0.22), 2.4); for (let k = 0; k < 3; k++) raya(gg, [[-60, -70 + k * 18], [60 - k * 20, -70 + k * 18]], tinta, 2.6); } });
+          forma(g, elip(0, -H * 0.26, 22, 20), sello, { sombra: 5, lw: 3.5, dentro: gg => raya(gg, [[-8, -H * 0.26 - 4], [8, -H * 0.26 + 4]], tono(sello, 0.3), 2.5) });
+          return;
+        }
+        forma(g, rr(-W / 2, -H, W, H, 4), papel, { sombra: 8, dentro: gg => { raya(gg, [[-W / 2, -H * 0.5], [W / 2, -H * 0.5]], frio(papel, 0.14), 2); const n = 11; for (let k = 0; k < n; k++) { const vis = C.clamp(u * n - k); if (vis <= 0) break; const y = -H + 34 + k * 23, x0 = -W / 2 + 24, L = (W - 48 - (k === n - 1 ? 80 : (C.hash(k) * 30))) * vis; gg.beginPath(); gg.moveTo(x0, y); for (let x = 0; x <= L; x += 9) gg.lineTo(x0 + x, y + Math.sin(x * 0.45 + k) * 2.6); gg.strokeStyle = tinta; gg.lineWidth = 2.4; gg.stroke(); } } });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.casa_corte = o => {
+    const madera = o.color || '#b98d62', papel = o.pared || '#d8c6a4', techo = o.techo || '#5a4a48', W = 1040, HC = 540, CI = -HC - 24, PICO = 230;
+    const yTecho = x => CI - PICO * (1 - Math.abs(x) / (W / 2 + 60));
+    const hueco = g => { g.beginPath(); g.moveTo(-W / 2 + 30, CI); g.lineTo(W / 2 - 30, CI); for (let x = W / 2 - 30; x >= -W / 2 + 30; x -= 40) g.lineTo(x, yTecho(x) + 22); g.closePath(); };
+    return {
+      ancho: W + 160,
+      anclas: [{ x: 200, y: CI - 70, escala: 0.82, rot: -90 }, { x: -260, y: 0, escala: 1 }, { x: 250, y: 0, escala: 1 }],
+      interior(g, i) { if (i === 0) hueco(g); else { g.beginPath(); g.rect(i === 1 ? -W / 2 + 34 : 40, -HC, i === 1 ? W / 2 - 74 : W / 2 - 74, HC); } },
+      atras(g, e) {
+        const t = e.t || 0, luz = C.clamp(e.luz ?? 1);
+        contacto(g, 0, W * 1.15, 0.3);
+        forma(g, rr(-W / 2 - 20, -18, W + 40, 34, 4), '#8d6a58', { sombra: 4, dentro: gg => { for (let x = -W / 2; x < W / 2; x += 60) raya(gg, [[x, -18], [x, 16]], frio('#8d6a58', 0.3), 2); } });
+        forma(g, rr(-W / 2, -HC, W, HC, 2), papel, { sombra: 0, brillo: 0, lw: 0, dentro: gg => { gg.fillStyle = 'rgba(255,255,255,0.08)'; for (let x = -W / 2; x < W / 2; x += 70) gg.fillRect(x, -HC, 30, HC); gg.fillStyle = tono(papel, -0.18); gg.fillRect(-W / 2, -120, W, 120); } });
+        forma(g, rr(-W / 2 + 70, -HC + 120, 160, 200, 4), '#8fb2cc', { sombra: 0, brillo: 0, lw: 4, dentro: gg => { raya(gg, [[-W / 2 + 150, -HC + 120], [-W / 2 + 150, -HC + 320]], '#f2ead8', 8); raya(gg, [[-W / 2 + 70, -HC + 220], [-W / 2 + 230, -HC + 220]], '#f2ead8', 8); } });
+        forma(g, rr(-130, -300, 150, 300, 6), '#8d6a58', { sombra: 8, dentro: gg => { gg.fillStyle = '#2a1d18'; gg.fillRect(-100, -170, 90, 170); } });
+        forma(g, rr(-150, -320, 190, 24, 4), tono('#8d6a58', -0.1), { sombra: 3, lw: 3.5 });
+        forma(g, rr(20, -HC, 24, HC, 2), tono(madera, -0.1), { sombra: 4 });
+        forma(g, hueco, '#2a201c', { sombra: 0, brillo: 0, lw: 0, dentro: gg => { gg.strokeStyle = 'rgba(120,90,60,0.35)'; gg.lineWidth = 3; for (let x = -W / 2 + 80; x < W / 2; x += 90) { gg.beginPath(); gg.moveTo(x, CI); gg.lineTo(x * 0.6, yTecho(x * 0.6)); gg.stroke(); } if (luz > 0) { const rx = W / 2 - 70, ry = CI - 46; gg.save(); gg.globalCompositeOperation = 'screen'; const gr = gg.createRadialGradient(rx, ry, 4, rx, ry, 360); gr.addColorStop(0, `rgba(255,220,160,${0.5 * luz})`); gr.addColorStop(1, 'rgba(255,220,160,0)'); gg.fillStyle = gr; gg.fillRect(rx - 380, ry - 300, 760, 500); gg.restore(); } } });
+      },
+      frente(g, e) {
+        const u = C.clamp(e.trampilla ?? 0), luz = C.clamp(e.luz ?? 1);
+        forma(g, rr(-W / 2, CI, W, 26, 3), tono(madera, -0.2), { sombra: 4, dentro: gg => { for (let x = -W / 2 + 60; x < W / 2; x += 120) raya(gg, [[x, CI + 2], [x, CI + 24]], frio(madera, 0.35), 2); } });
+        g.save(); g.translate(W / 2 - 260, CI + 26); g.rotate(-u * 1.3); forma(g, rr(0, -26, 150, 26, 3), tono(madera, 0.08), { sombra: 3, lw: 4 }); g.restore();
+        for (const s of [-1, 1]) forma(g, rr(s > 0 ? W / 2 - 34 : -W / 2 - 10, -HC - 30, 44, HC + 30, 3), madera, { sombra: 6, dentro: gg => { for (let y = -HC; y < 0; y += 46) raya(gg, [[s > 0 ? W / 2 - 34 : -W / 2 - 10, y], [s > 0 ? W / 2 + 10 : -W / 2 + 34, y]], frio(madera, 0.3), 2); } });
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-W / 2 - 90, CI + 30); gg.lineTo(0, CI - PICO - 70); gg.lineTo(W / 2 + 90, CI + 30); gg.lineTo(W / 2 + 60, CI + 48); gg.lineTo(0, CI - PICO - 30); gg.lineTo(-W / 2 - 60, CI + 48); gg.closePath(); }, techo, { sombra: 8, dentro: gg => { for (let k = 0; k < 6; k++) { const f = k / 6; raya(gg, [[-W / 2 - 70 + f * (W / 2 + 60), CI + 30 - f * (PICO + 90)], [-W / 2 - 40 + f * (W / 2 + 40), CI + 46 - f * (PICO + 70)]], frio(techo, 0.3), 2); } } });
+        forma(g, rr(-W / 2 + 180, CI - PICO - 120, 70, 150, 4), '#9c5b4a', { sombra: 6, dentro: gg => { for (let y = CI - PICO - 110; y < CI; y += 22) raya(gg, [[-W / 2 + 180, y], [-W / 2 + 250, y]], frio('#9c5b4a', 0.3), 1.8); } });
+        if (luz > 0) { const rx = W / 2 + 4, ry = CI - 46; g.save(); g.globalCompositeOperation = 'screen'; g.fillStyle = `rgba(255,236,190,${0.9 * luz})`; g.beginPath(); g.ellipse(rx, ry, 6, 9, 0, 0, TAU); g.fill(); g.restore(); }
+      }
+    };
+  };
+
+  TIPOS.costura = o => {
+    const tela = o.color || '#c9b99a', hilo = o.hilo || '#9c3b34';
+    return {
+      ancho: 280, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0, pun = C.clamp(e.puntadas ?? 1);
+        contacto(g, 0, 260, 0.2);
+        forma(g, poli([[-70, -170], [-30, -186], [30, -186], [70, -170], [124, -128], [100, -96], [70, -114], [66, 0], [-66, 0], [-70, -114], [-100, -96], [-124, -128]]), tela, { sombra: 8, dentro: gg => { raya(gg, [[-30, -186], [0, -160], [30, -186]], frio(tela, 0.3), 2.4); const n = Math.floor(10 * pun); for (let k = 0; k < n; k++) raya(gg, [[-58 + k * 12, -20], [-52 + k * 12, -20]], hilo, 3); } });
+        const yA = -40 + Math.sin(t * 3) * 10;
+        raya(g, [[-58 + Math.floor(10 * pun) * 12, -20], [40, yA - 40, 96, yA - 60]], hilo, 2.2);
+        g.save(); g.translate(96, yA - 60); g.rotate(-0.7 + Math.sin(t * 3) * 0.15); forma(g, rr(-3, -46, 6, 50, 3), '#c9ccd4', { sombra: 0, brillo: 2, lw: 2.5 }); g.restore();
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.dinero = o => {
+    const bil = o.color || '#c9d1b0', moneda = o.moneda || '#d9b45c';
+    return {
+      ancho: 300, anclas: [],
+      atras(g) {
+        contacto(g, 0, 300, 0.24);
+        for (let k = 0; k < 5; k++) forma(g, rr(-120 + k * 3, -24 - k * 16, 200, 26, 4), k % 2 ? bil : tono(bil, -0.06), { sombra: 3, brillo: 0, lw: 3, dentro: gg => { raya(gg, [[-100 + k * 3, -12 - k * 16], [60 + k * 3, -12 - k * 16]], frio(bil, 0.25), 1.6); } });
+        forma(g, rr(-40, -110, 34, 92, 4), '#8a5a3b', { sombra: 3, brillo: 0, lw: 3 });
+        for (let k = 0; k < 4; k++) forma(g, elip(110, -14 - k * 13, 40, 14), k % 2 ? moneda : tono(moneda, -0.1), { sombra: 3, brillo: 2, lw: 3, dentro: gg => raya(gg, [[90, -14 - k * 13], [128, -14 - k * 13]], frio(moneda, 0.3), 2) });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.goleta = o => {
+    const casco = o.color || '#2b2830', vela = o.vela || '#d9cfb8', L = 1200, agua = o.agua;
+    return {
+      ancho: L, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0;
+        for (const [x, h] of [[-200, 1000], [220, 900]]) {
+          forma(g, rr(x - 11, -150 - h, 22, h, 6), '#4a3526', { sombra: 4, brillo: 2 });
+          forma(g, rr(x - 160, -150 - h * 0.72, 320, 16, 6), '#4a3526', { sombra: 2, lw: 3 });
+          forma(g, gg => { gg.beginPath(); gg.moveTo(x - 150, -150 - h * 0.72 + 14); for (let k = 0; k <= 6; k++) gg.quadraticCurveTo(x - 150 + k * 50 - 25, -150 - h * 0.72 + 50, x - 150 + k * 50, -150 - h * 0.72 + 14); gg.closePath(); }, vela, { sombra: 5, lw: 3 });
+          raya(g, [[x, -150 - h], [x + (x < 0 ? -1 : 1) * 520, -150]], 'rgba(30,26,36,0.7)', 2.5);
+        }
+        g.save(); g.translate(430, -260); const k = 0.85 + 0.15 * Math.sin(t * 2.3);
+        g.save(); g.globalCompositeOperation = 'screen'; const gr = g.createRadialGradient(0, 0, 6, 0, 0, 260); gr.addColorStop(0, `rgba(255,200,110,${0.55 * k})`); gr.addColorStop(1, 'rgba(255,200,110,0)'); g.fillStyle = gr; g.fillRect(-260, -260, 520, 520); g.restore();
+        forma(g, rr(-22, -36, 44, 56, 6), '#ffd27a', { sombra: 4, lw: 3.5, dentro: gg => { raya(gg, [[-22, -8], [22, -8]], '#3d3b45', 3); } });
+        g.restore();
+      },
+      frente(g, e) {
+        const t = e.t || 0;
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-L / 2 - 40, -190); gg.lineTo(L / 2 + 120, -210); gg.quadraticCurveTo(L / 2, 30, L / 2 - 180, 40); gg.lineTo(-L / 2 + 80, 40); gg.quadraticCurveTo(-L / 2 - 30, 0, -L / 2 - 40, -190); gg.closePath(); }, casco, { sombra: 18, dentro: gg => { raya(gg, [[-L / 2 - 40, -150], [L / 2 + 100, -170]], tono(casco, 0.3), 5); for (let y = -110; y < 30; y += 40) raya(gg, [[-L / 2, y], [L / 2, y - 14]], frio(casco, 0.3), 2.2); } });
+        raya(g, [[L / 2 + 110, -205], [L / 2 + 420, -330]], '#4a3526', 12);
+        if (agua) { g.save(); g.beginPath(); g.moveTo(-L, 90); for (let x = -L; x <= L; x += 24) g.lineTo(x, 8 + Math.sin(x * 0.017 + t * 1.6) * 6); g.lineTo(L, 90); g.closePath(); aguaSuave(g, agua, L, 90); g.restore(); }
+      }
+    };
+  };
+
+  TIPOS.rata = o => {
+    const col = o.color || '#6e6670';
+    return {
+      ancho: 200, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0, c = Math.sin(t * 22);
+        contacto(g, 0, 150, 0.3);
+        raya(g, [[-60, -26], [-120, -20 + c * 8, -150, -50]], tono(col, 0.15), 6);
+        for (const [x, f] of [[-34, 0], [-18, Math.PI], [36, Math.PI * 0.5], [50, Math.PI * 1.5]]) raya(g, [[x, -14], [x + Math.sin(t * 22 + f) * 10, 0]], '#d9a5a0', 5);
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-64, -20); gg.quadraticCurveTo(-60, -72, 10, -64); gg.quadraticCurveTo(62, -58, 84, -24); gg.quadraticCurveTo(64, -6, -50, -8); gg.closePath(); }, col, { sombra: 6, lw: 3.5 });
+        forma(g, elip(42, -62, 14, 12), '#d9a5a0', { sombra: 2, brillo: 0, lw: 3 });
+        forma(g, elip(84, -24, 6, 6), '#d9a5a0', { sombra: 0, brillo: 0, lw: 2.5 });
+        g.fillStyle = C.LINEA; g.beginPath(); g.arc(62, -38, 4.5, 0, TAU); g.fill();
+      },
+      frente() {}
+    };
+  };
+
+     https://en.wikipedia.org/wiki/Schooner : goleta de dos mástiles, para el barco de la fuga (distinto del velero del video anterior). */
+  TIPOS.reja = o => {
+    const col = o.color || '#ece4d2', W = o.ancho || 760, H = 196, puertaW = 190;
+    const estaca = (g, x, h, c) => forma(g, poli([[x - 15, 0], [x + 15, 0], [x + 15, -h + 22], [x, -h], [x - 15, -h + 22]]), c, { sombra: 5, brillo: 2, lw: 3.5 });
+    return {
+      ancho: W, anclas: [],
+      atras(g) {
+        contacto(g, 0, W * 1.02, 0.2);
+        for (const y of [-H * 0.72, -H * 0.3]) forma(g, rr(-W / 2, y, W, 18, 4), tono(col, -0.12), { sombra: 3, brillo: 0, lw: 3.5 });
+        for (let x = -W / 2 + 20; x <= W / 2 - 10; x += 46) if (Math.abs(x) > puertaW / 2 + 16) estaca(g, x, H, col);
+      },
+      frente(g, e) {
+        const u = C.clamp(e.abierta ?? 0), w = puertaW * (1 - 0.75 * u);
+        for (const s of [-1, 1]) forma(g, rr(s * (puertaW / 2 + 12) - 13, -H - 30, 26, H + 30, 5), tono(col, -0.18), { sombra: 5, dentro: gg => raya(gg, [[s * (puertaW / 2 + 12), -H], [s * (puertaW / 2 + 12), -10]], frio(col, 0.25), 2) });
+        g.save(); g.translate(-puertaW / 2, 0);
+        for (const y of [-H * 0.72, -H * 0.3]) forma(g, rr(4, y, w - 8, 16, 4), tono(col, -0.08), { sombra: 3, brillo: 0, lw: 3 });
+        forma(g, poli([[8, -H * 0.3], [w - 12, -H * 0.72 + 14], [w - 4, -H * 0.72 + 22], [14, -H * 0.3 + 10]]), tono(col, -0.1), { sombra: 2, brillo: 0, lw: 3 });
+        for (let k = 0; k < 4; k++) { const x = 22 + k * (w - 44) / 3; g.save(); g.translate(x, 0); g.scale(1 - 0.6 * u, 1); estaca(g, 0, H - 14, col); g.restore(); }
+        forma(g, elip(w - 18, -H * 0.5, 7, 7), '#3d3b45', { sombra: 0, brillo: 0, lw: 2.5 });
+        g.restore();
+      }
+    };
+  };
+
+  TIPOS.tintero = o => {
+    const vid = o.color || '#2d3a4a', pluma = o.pluma || '#efe9dc';
+    return {
+      ancho: 180, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0;
+        contacto(g, 0, 150, 0.24);
+        forma(g, poli([[-46, 0], [46, 0], [38, -62], [16, -74], [-16, -74], [-38, -62]]), vid, { sombra: 8, dentro: gg => { gg.fillStyle = 'rgba(255,255,255,0.22)'; gg.fillRect(-30, -60, 10, 50); } });
+        forma(g, rr(-18, -88, 36, 16, 5), tono(vid, -0.2), { sombra: 2, lw: 3 });
+        g.save(); g.translate(6, -84); g.rotate(0.42 + Math.sin(t * 0.8) * 0.02);
+        forma(g, gg => { gg.beginPath(); gg.moveTo(0, 0); gg.quadraticCurveTo(-36, -120, 6, -250); gg.quadraticCurveTo(34, -120, 8, 0); gg.closePath(); }, pluma, { sombra: 6, dentro: gg => { raya(gg, [[3, -10], [8, -240]], frio(pluma, 0.3), 2.2); for (let k = 1; k < 7; k++) raya(gg, [[6, -30 * k], [-18, -30 * k + 18]], frio(pluma, 0.2), 1.6); } });
+        g.restore();
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.trampilla = o => {
+    const col = o.color || '#8a6142', W = 300, D = 210;
+    return {
+      ancho: W + 60, anclas: [],
+      atras(g, e) {
+        const u = C.clamp(e.abierta ?? 0);
+        forma(g, rr(-W / 2 - 22, -D - 22, W + 44, D + 44, 6), tono(col, -0.18), { sombra: 6, dentro: gg => { for (let y = -D - 22; y < 22; y += 46) raya(gg, [[-W / 2 - 22, y], [W / 2 + 22, y]], frio(col, 0.4), 2.4); } });
+        forma(g, rr(-W / 2, -D, W, D, 3), '#120d0c', { sombra: 0, brillo: 0, lw: 4 });
+        if (u > 0) { g.save(); g.globalAlpha = 0.5 * u; const gr = g.createLinearGradient(0, -D, 0, 0); gr.addColorStop(0, 'rgba(255,220,150,0.5)'); gr.addColorStop(1, 'rgba(255,220,150,0)'); g.fillStyle = gr; g.fillRect(-W / 2, -D, W, D); g.restore(); }
+      },
+      frente(g, e) {
+        const u = C.clamp(e.abierta ?? 0), h = D * (1 - u * 1.65);
+        g.save(); g.translate(0, -D);
+        const ys = [Math.min(0, h), Math.max(0, h)], alto = Math.max(8, Math.abs(h));
+        forma(g, rr(-W / 2 + 2, h < 0 ? h : 0, W - 4, alto, 3), h < 0 ? tono(col, 0.12) : col, { sombra: 8, dentro: gg => { for (let k = 1; k < 5; k++) raya(gg, [[-W / 2 + k * W / 5, ys[0]], [-W / 2 + k * W / 5, ys[0] + alto]], frio(col, 0.32), 2.4); } });
+        if (alto > 30) for (const x of [-W / 2 + 46, W / 2 - 46]) forma(g, rr(x - 22, (h < 0 ? h : 0) + alto * 0.06, 44, 14, 4), '#3d3b45', { sombra: 0, brillo: 2, lw: 2.5 });
+        if (alto > 60) forma(g, elip(0, (h < 0 ? h : 0) + alto * 0.62, 16, 16 * alto / D), 'rgba(0,0,0,0)', { sombra: 0, brillo: 0, lw: 4 });
+        g.restore();
+      }
+    };
+  };
+
+  TIPOS.vapor = o => {
+    const casco = o.color || '#2f2b33', cab = o.camarote || '#e6dcc4', rueda = o.rueda || '#9c3b34', L = 1400, agua = o.agua;
+    return {
+      ancho: L, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0;
+        for (const [x, s] of [[-120, 0], [80, 1.7]]) {
+          for (let k = 0; k < 6; k++) { const ph = (t * 0.35 + k / 6 + s * 0.1) % 1; g.save(); g.globalAlpha = 0.7 * (1 - ph); masa(g, [[x - ph * 260, -560 - ph * 380, 40 + ph * 70]], '#7c7682', { lw: 0, sombra: 8 }); g.restore(); }
+          forma(g, rr(x - 26, -560, 52, 320, 6), '#1d1b22', { sombra: 4, brillo: 3, dentro: gg => { gg.fillStyle = rueda; gg.fillRect(x - 30, -540, 60, 22); } });
+          forma(g, rr(x - 36, -580, 72, 26, 6), tono('#1d1b22', 0.2), { sombra: 2, lw: 3.5 });
+        }
+        forma(g, rr(-L / 2 + 140, -250, L - 320, 110, 6), cab, { sombra: 10, dentro: gg => { for (let x = -L / 2 + 180; x < L / 2 - 200; x += 70) forma(gg, rr(x, -226, 34, 46, 4), '#3b4a5f', { sombra: 0, brillo: 0, lw: 3 }); } });
+        forma(g, rr(-L / 2 + 120, -268, L - 280, 22, 4), tono(cab, -0.2), { sombra: 3, lw: 3.5 });
+      },
+      frente(g, e) {
+        const t = e.t || 0;
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-L / 2, -150); gg.lineTo(L / 2 + 80, -160); gg.quadraticCurveTo(L / 2, 20, L / 2 - 160, 30); gg.lineTo(-L / 2 + 60, 30); gg.quadraticCurveTo(-L / 2 - 10, 0, -L / 2, -150); gg.closePath(); }, casco, { sombra: 16, dentro: gg => { raya(gg, [[-L / 2, -120], [L / 2 + 60, -130]], tono(cab, -0.1), 6); } });
+        g.save(); g.translate(-20, -90);
+        forma(g, gg => { gg.beginPath(); gg.arc(0, 0, 190, Math.PI, 0); gg.lineTo(190, 70); gg.lineTo(-190, 70); gg.closePath(); }, rueda, { sombra: 10, dentro: gg => { for (let k = 0; k < 9; k++) { const a = Math.PI + k * Math.PI / 8 + (t * 0.8) % (Math.PI / 8); raya(gg, [[0, 0], [Math.cos(a) * 180, Math.sin(a) * 180]], tono(rueda, -0.3), 5); } gg.beginPath(); gg.arc(0, 0, 150, Math.PI, 0); gg.strokeStyle = tono(rueda, 0.25); gg.lineWidth = 5; gg.stroke(); } });
+        g.restore();
+        if (agua) { g.save(); g.beginPath(); g.moveTo(-L, 90); for (let x = -L; x <= L; x += 24) g.lineTo(x, 8 + Math.sin(x * 0.015 + t * 2) * 7); g.lineTo(L, 90); g.closePath(); aguaSuave(g, agua, L, 90); g.restore(); }
+      }
+    };
+  };
+
+  /* Objetos agregados para Las hermanas Mirabal (dic 2026): casa_campo, reja_carcel, camion, garita, mariposa.
+     Referencias:
+     https://es.wikipedia.org/wiki/Casa_Museo_Hermanas_Mirabal : casa de campo de una planta con portal al frente, que es lo
+       que identifica una casa rural dominicana (fachada de tablas pintadas, techo de zinc, persianas de madera).
+     https://en.wikipedia.org/wiki/Corrugated_galvanised_iron : el techo de zinc se reconoce por sus canales paralelos;
+       por eso el techo lleva rayas verticales repetidas y un tono plateado.
+     https://en.wikipedia.org/wiki/Prison_cell : frente de celda con barrotes verticales, travesaño y puerta corrediza con candado.
+     https://en.wikipedia.org/wiki/Stake_truck : camión de redilas de los años 50 (cabina con cofre, caja de carga con estacas
+       de madera, faros redondos).
+     https://en.wikipedia.org/wiki/Sentry_box : garita de guardia (caseta angosta con techo a dos aguas y ventanilla) junto a
+       una pluma de paso pintada a rayas, lo que hace leer "entrada de base militar".
+     https://en.wikipedia.org/wiki/Monarch_butterfly : alas anaranjadas con borde negro y puntos blancos; el aleteo se dibuja
+       encogiendo las alas en x (vista de frente), a menos de 6 ciclos por segundo. */
+
+  TIPOS.casa_campo = o => {
+    const col = o.color || '#7fb3a8', marco = o.marco || '#f1ead8', zinc = o.techo || '#a3a8ad', pta = o.puerta || '#8a5a3a', W = 1300;
+    const vent = [150, -500, 300, 280], door = [-330, -490, 210, 490];
+    const hueco = (g, r) => { g.beginPath(); g.rect(r[0], r[1], r[2], r[3]); };
+    return {
+      ancho: 1560, anclas: [{ x: vent[0] + vent[2] / 2, y: -10, escala: 1 }, { x: door[0] + door[2] / 2, y: 0, escala: 1 }],
+      interior(g, i) { hueco(g, i === 1 ? door : vent); },
+      atras(g, e) {
+        contacto(g, 0, 1700, 0.3);
+        forma(g, poli([[-700, -640], [700, -640], [560, -900], [-560, -900]]), zinc, { sombra: 12, dentro: gg => { for (let x = -680; x <= 680; x += 30) raya(gg, [[x, -642], [x * 0.8, -898]], frio(zinc, 0.3), 2.5); } });
+        forma(g, rr(-W / 2, -640, W, 640, 4), col, { sombra: 14, dentro: gg => { for (let y = -590; y < 0; y += 52) raya(gg, [[-W / 2 + 6, y], [W / 2 - 6, y]], frio(col, 0.28), 2.4); for (const x of [-560, 40, 560]) raya(gg, [[x, -636], [x, -4]], frio(col, 0.2), 2); } });
+        forma(g, rr(-W / 2 - 10, -24, W + 20, 24, 3), tono(col, -0.25), { sombra: 4 });
+        const luz = C.clamp(e.luz ?? 0), adentro = luz > 0 ? `rgb(${Math.round(42 + 213 * luz)},${Math.round(36 + 181 * luz)},${Math.round(32 + 106 * luz)})` : '#2a2420';
+        for (const r of [vent, door]) forma(g, rr(r[0], r[1], r[2], r[3], 2), adentro, { sombra: 0, brillo: 0, lw: 3 });
+      },
+      frente(g, e) {
+        const ab = C.clamp(e.abierta ?? 0);
+        const [vx, vy, vw, vh] = vent;
+        forma(g, rr(vx - 14, vy - 14, vw + 28, 22, 4), marco, { sombra: 4 }); forma(g, rr(vx - 22, vy + vh - 6, vw + 44, 24, 4), marco, { sombra: 5 });
+        for (const s of [0, 1]) { const x0 = s ? vx + vw + 8 : vx - 8 - 118; forma(g, rr(x0, vy, 118, vh, 4), tono(pta, 0.12), { sombra: 6, dentro: gg => { for (let y = vy + 22; y < vy + vh - 10; y += 26) raya(gg, [[x0 + 12, y], [x0 + 106, y + 8]], frio(pta, 0.35), 3); } }); }
+        raya(g, [[vx + vw / 2, vy + 4], [vx + vw / 2, vy + vh - 4]], marco, 8);
+        const [dx, dy, dw, dh] = door;
+        forma(g, rr(dx - 16, dy - 16, dw + 32, 22, 4), marco, { sombra: 4 });
+        for (const x of [dx - 16, dx + dw]) forma(g, rr(x, dy, 16, dh, 2), marco, { sombra: 3, brillo: 0 });
+        const hw = dw * (1 - ab * 0.82);
+        forma(g, rr(dx, dy, hw, dh, 3), pta, { sombra: 8, dentro: gg => { raya(gg, [[dx + 20, dy + 30], [dx + hw - 20, dy + 30]], frio(pta, 0.3), 3); for (const y of [dy + 60, dy + 270]) gg.strokeRect && forma(gg, rr(dx + 24, y, Math.max(8, hw - 48), 170, 6), tono(pta, -0.08), { sombra: 3, brillo: 2, lw: 2.5 }); } });
+        forma(g, elip(dx + hw - 24, dy + dh * 0.52, 9, 9), '#c9a640', { sombra: 2, brillo: 2, lw: 2.5 });
+        forma(g, poli([[-760, -560], [760, -560], [700, -660], [-700, -660]]), tono(zinc, 0.06), { sombra: 9, dentro: gg => { for (let x = -740; x <= 740; x += 30) raya(gg, [[x, -562], [x * 0.93, -658]], frio(zinc, 0.3), 2.2); } });
+        for (const x of [-730, -10, 730]) forma(g, rr(x - 13, -560, 26, 560, 4), '#7a5a3e', { sombra: 5, dentro: gg => raya(gg, [[x - 4, -540], [x - 4, -20]], frio('#7a5a3e', 0.3), 2) });
+      }
+    };
+  };
+
+  TIPOS.reja_carcel = o => {
+    const fierro = o.color || '#7d838d', muro = o.muro || '#3e3a37', W = 560, Hh = 560, xs = [-210, -158, -105, -52, 0, 52, 105, 158, 210];
+    const barra = (g, x, y0, y1) => forma(g, rr(x - 8, y0, 16, y1 - y0, 7), fierro, { sombra: 4, brillo: 3, lw: 3.5 });
+    return {
+      ancho: W + 60, anclas: [{ x: -120, y: -14, escala: 1 }, { x: 120, y: -14, escala: 1 }],
+      interior(g) { g.beginPath(); g.rect(-W / 2 + 24, -Hh + 30, W - 48, Hh - 30); },
+      atras(g) {
+        contacto(g, 0, W * 1.15, 0.32);
+        forma(g, rr(-W / 2, -Hh, W, Hh, 2), muro, { sombra: 0, brillo: 0, lw: 3, dentro: gg => { for (let y = -Hh + 70, f = 0; y < 0; y += 72, f++) { raya(gg, [[-W / 2, y], [W / 2, y]], frio(muro, 0.35), 3); for (let x = -W / 2 + (f % 2 ? 60 : 0); x < W / 2; x += 120) raya(gg, [[x, y], [x, y - 72]], frio(muro, 0.35), 3); } const gr = gg.createLinearGradient(0, -Hh, 0, 0); gr.addColorStop(0, 'rgba(10,8,8,0.55)'); gr.addColorStop(1, 'rgba(10,8,8,0.1)'); gg.fillStyle = gr; gg.fillRect(-W / 2, -Hh, W, Hh); } });
+      },
+      frente(g, e) {
+        const ab = C.clamp(e.abierta ?? 0), dx = ab * 230;
+        forma(g, rr(-W / 2 - 30, -Hh - 30, 34, Hh + 30, 3), tono(muro, 0.12), { sombra: 6 });
+        forma(g, rr(W / 2 - 4, -Hh - 30, 34, Hh + 30, 3), tono(muro, 0.12), { sombra: 6 });
+        forma(g, rr(-W / 2 - 30, -Hh - 40, W + 60, 40, 3), tono(muro, 0.18), { sombra: 7 });
+        for (const x of xs) if (x < -110 || x > 110) barra(g, x, -Hh, 0);
+        g.save(); g.beginPath(); g.rect(-W / 2 + 4, -Hh - 10, W - 8, Hh + 20); g.clip(); g.translate(dx, 0);
+        for (const x of xs) if (x >= -110 && x <= 110) barra(g, x, -Hh + 6, -6);
+        for (const y of [-Hh + 40, -290, -40]) forma(g, rr(-122, y - 9, 244, 18, 6), tono(fierro, 0.08), { sombra: 3, brillo: 2, lw: 3 });
+        g.restore();
+        for (const y of [-Hh + 40, -40]) { forma(g, rr(-W / 2 + 4, y - 9, 140, 18, 6), tono(fierro, 0.08), { sombra: 3, brillo: 2, lw: 3 }); forma(g, rr(W / 2 - 144, y - 9, 140, 18, 6), tono(fierro, 0.08), { sombra: 3, brillo: 2, lw: 3 }); }
+        if (ab < 0.05) { raya(g, [[124, -316], [124, -340, 146, -340], [168, -340, 168, -316]], '#8a8f98', 7); forma(g, rr(110, -318, 72, 62, 10), '#c9a640', { sombra: 5, brillo: 3, lw: 3.5, dentro: gg => forma(gg, elip(146, -290, 6, 9), '#4a3a1a', { sombra: 0, brillo: 0, lw: 0 }) }); }
+      }
+    };
+  };
+
+  TIPOS.camion = o => {
+    const col = o.color || '#5b6f4a', mad = o.madera || '#9a7a52', llanta = '#2b2930', vidrio = '#2f3b52';
+    const ven = [[96, -330], [236, -330], [236, -220], [96, -220]];
+    const rueda = (g, x, giro) => {
+      forma(g, elip(x, -60, 60, 60), llanta, { sombra: 6, brillo: 0 });
+      forma(g, elip(x, -60, 32, 32), '#a9aeb6', { sombra: 4, lw: 3.5 });
+      g.save(); g.translate(x, -60); g.rotate(giro); for (let i = 0; i < 6; i++) { g.rotate(TAU / 6); raya(g, [[0, 8], [0, 26]], '#7a808c', 4.5); } g.restore();
+    };
+    return {
+      ancho: 860, anclas: [{ x: 168, y: -66, escala: 0.62 }],
+      interior(g) { poli(ven)(g); },
+      atras(g) {
+        contacto(g, 0, 920, 0.3);
+        forma(g, rr(-430, -130, 820, 44, 6), '#3a3a40', { sombra: 4 });
+        forma(g, rr(-430, -330, 470, 210, 6), mad, { sombra: 10, dentro: gg => { for (let y = -300; y < -125; y += 44) raya(gg, [[-426, y], [36, y]], frio(mad, 0.35), 3); } });
+        for (const x of [-420, -270, -120, 26]) forma(g, rr(x - 4, -380, 22, 260, 4), tono(mad, -0.18), { sombra: 4 });
+        forma(g, poli([[60, -120], [60, -344], [240, -344], [262, -300], [262, -120]]), col, { sombra: 12, brillo: 5 });
+        forma(g, poli(ven), vidrio, { sombra: 0, brillo: 0, lw: 4 });
+      },
+      frente(g, e) {
+        const giro = e.giro ?? 0, fa = C.clamp(e.faros ?? 0);
+        g.save(); poli(ven)(g); g.clip(); g.fillStyle = 'rgba(190,220,255,0.14)'; g.fillRect(90, -340, 160, 130); raya(g, [[130, -226], [170, -326]], 'rgba(255,255,255,0.35)', 12); g.restore();
+        forma(g, poli([[262, -120], [262, -236], [400, -226], [418, -200], [418, -120]]), col, { sombra: 10, brillo: 5, dentro: gg => { for (let y = -214; y < -130; y += 18) raya(gg, [[372, y], [412, y]], frio(col, 0.4), 3); } });
+        forma(g, rr(70, -300, 8, 60, 3), '#2a2a30', { sombra: 0, brillo: 0, lw: 2.5 });
+        forma(g, elip(392, -196, 20, 20), fa > 0 ? `rgb(255,${Math.round(233 + 20 * fa)},${Math.round(166 + 80 * fa)})` : '#d9d2b0', { sombra: 3, brillo: 2, lw: 3.5 });
+        forma(g, rr(250, -110, 186, 24, 9), '#8f96a3', { sombra: 4, brillo: 3, lw: 3.5 });
+        for (const x of [-290, 300]) { g.save(); g.beginPath(); g.arc(x, -60, 74, Math.PI, 0); g.closePath(); g.fillStyle = frio(col, 0.55); g.fill(); g.restore(); rueda(g, x, giro); }
+      }
+    };
+  };
+
+  TIPOS.garita = o => {
+    const col = o.color || '#d6cfbd', techo = o.techo || '#8a4a3a', ven = [-86, -400, 172, 140];
+    return {
+      ancho: 900, anclas: [{ x: 0, y: -40, escala: 0.9 }],
+      interior(g) { g.beginPath(); g.rect(ven[0], ven[1], ven[2], ven[3]); },
+      atras(g) {
+        contacto(g, 160, 980, 0.28);
+        forma(g, rr(680, -760, 14, 760, 5), '#8a8f98', { sombra: 3, brillo: 2, lw: 3 });
+        forma(g, rr(694, -744, 150, 50, 2), '#2b4c8c', { sombra: 3, brillo: 0, lw: 3, dentro: gg => { gg.fillStyle = '#c8262b'; gg.fillRect(769, -744, 75, 25); gg.fillRect(694, -719, 75, 25); gg.fillStyle = '#f2f2f2'; gg.fillRect(694, -723, 150, 8); gg.fillRect(765, -744, 8, 50); } });
+        forma(g, rr(190, -250, 40, 250, 4), '#5a5e66', { sombra: 5 });
+        forma(g, rr(210, -222, 440, 30, 12), '#f2f2f2', { sombra: 5, dentro: gg => { gg.fillStyle = '#c8262b'; for (let x = 250; x < 650; x += 120) gg.fillRect(x, -222, 60, 30); } });
+        forma(g, rr(-140, -540, 280, 540, 4), col, { sombra: 12, dentro: gg => { for (let x = -110; x < 140; x += 48) raya(gg, [[x, -536], [x, -6]], frio(col, 0.22), 2.4); } });
+        forma(g, rr(ven[0], ven[1], ven[2], ven[3], 2), '#2a2622', { sombra: 0, brillo: 0, lw: 3 });
+      },
+      frente(g) {
+        forma(g, rr(ven[0] - 14, ven[1] + ven[3] - 4, ven[2] + 28, 22, 4), tono(col, -0.15), { sombra: 4 });
+        forma(g, rr(ven[0] - 10, ven[1] - 12, ven[2] + 20, 16, 4), tono(col, -0.15), { sombra: 3 });
+        forma(g, poli([[-196, -520], [196, -520], [0, -690]]), techo, { sombra: 10, dentro: gg => { for (let k = 1; k < 5; k++) raya(gg, [[-196 + k * 39, -520 - k * 34], [196 - k * 39, -520 - k * 34]], frio(techo, 0.3), 2.5); } });
+        forma(g, rr(-150, -20, 300, 20, 3), tono(col, -0.25), { sombra: 3 });
+      }
+    };
+  };
+
+  TIPOS.mariposa = o => {
+    const col = o.color || '#e8902a', borde = '#1f1a1a';
+    const ala = (g, s, k, sup) => {
+      const p = sup ? [[0, -4], [s * 34 * k, -46], [s * 62 * k, -40], [s * 58 * k, -6], [0, 2]] : [[0, 2], [s * 46 * k, 6], [s * 40 * k, 34], [s * 14 * k, 30]];
+      forma(g, poli(p), col, { sombra: 3, brillo: 2, lw: 2.5, dentro: gg => { raya(gg, p.slice(1, -1), borde, 6); for (const [px, py] of sup ? [[50, -38], [56, -16]] : [[38, 24]]) { gg.fillStyle = '#ffffff'; gg.beginPath(); gg.arc(s * px * k, py, 3, 0, TAU); gg.fill(); } } });
+    };
+    return {
+      ancho: 130, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0, k = e.quieta ? 0.25 + 0.15 * Math.abs(Math.sin(t * 1.1)) : 0.2 + 0.8 * Math.abs(Math.cos(t * Math.PI * 2.6));
+        for (const s of [-1, 1]) { ala(g, s, k, true); ala(g, s, k, false); }
+      },
+      frente(g) {
+        forma(g, rr(-5, -28, 10, 58, 5), borde, { sombra: 0, brillo: 0, lw: 2 });
+        raya(g, [[-2, -28], [-14, -48]], borde, 2.5); raya(g, [[2, -28], [14, -48]], borde, 2.5);
+      }
+    };
+  };
+
+
+  /* Objetos de primer plano para Las hermanas Mirabal (dic 2026): dobladillo (tela, aguja, hilo y papel enrollado) y papel.
+     Referencias:
+     https://elnuevodiario.com.do/patria-y-pedrito-la-pareja-que-dio-hogar-a-la-resistencia-contra-trujillo/ : según el museo
+       de la resistencia, Patria descosía el dobladillo de su ropa, metía papeles enrollados y lo volvía a coser.
+     https://en.wikipedia.org/wiki/Hem_(sewing) : el dobladillo es el borde de la tela doblado y cosido con puntadas; las
+       puntadas visibles en línea punteada son lo que hace leer "costura".
+     https://developer.mozilla.org/docs/Web/API/CanvasRenderingContext2D/setLineDash : puntadas como trazo discontinuo que
+       crece con la opción "cosido". */
+  TIPOS.dobladillo = o => {
+    const tela = o.color || '#6b7a8f', W = 720, flor = o.flor || '#e8dcc0';
+    const borde = g => { g.beginPath(); g.moveTo(-W / 2, -250); for (let x = -W / 2; x <= W / 2; x += 40) g.quadraticCurveTo(x + 20, -268 + (Math.abs(x / 40) % 2) * 10, x + 40, -250); g.lineTo(W / 2 - 8, -10); g.lineTo(-W / 2 + 6, 0); g.closePath(); };
+    return {
+      ancho: W, anclas: [],
+      atras(g, e) {
+        const pap = C.clamp(e.papel ?? 0);
+        contacto(g, 0, W, 0.2);
+        forma(g, borde, tela, { sombra: 10, dentro: gg => { for (let x = -300; x < W / 2; x += 90) raya(gg, [[x, -250], [x + 12, -150, x + 30, -40]], frio(tela, 0.3), 4); gg.fillStyle = flor; for (let i = 0; i < 26; i++) { const fx = -W / 2 + 30 + C.hash(i) * (W - 60), fy = -235 + C.hash(i * 3.1) * 90; for (let k = 0; k < 5; k++) { gg.beginPath(); gg.arc(fx + Math.cos(k * 1.26) * 7, fy + Math.sin(k * 1.26) * 7, 4, 0, TAU); gg.fill(); } } } });
+        if (pap > 0) { const x0 = -W / 2 - 250 + pap * 330; forma(g, rr(x0, -112, 300, 40, 20), '#f4ecd6', { sombra: 5, brillo: 2, lw: 3.5, dentro: gg => { for (let k = 1; k < 5; k++) raya(gg, [[x0 + k * 60, -110], [x0 + k * 60 - 8, -74]], 'rgba(120,90,50,0.4)', 2.5); } }); }
+      },
+      frente(g, e) {
+        const cos = C.clamp(e.cosido ?? 1);
+        forma(g, poli([[-W / 2 + 6, -150], [W / 2 - 4, -144], [W / 2 - 10, -10], [-W / 2 + 6, 0]]), tono(tela, -0.12), { sombra: 7, dentro: gg => raya(gg, [[-W / 2 + 8, -146], [W / 2 - 6, -140]], tono(tela, 0.25), 5) });
+        g.save(); g.setLineDash([22, 14]); g.strokeStyle = '#f4ecd6'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(-W / 2 + 30, -122); g.lineTo(-W / 2 + 30 + (W - 70) * cos, -122 + 5 * cos); g.stroke(); g.restore();
+        const nx = -W / 2 + 30 + (W - 70) * cos;
+        raya(g, [[nx, -122], [nx + 60, -200, nx + 150, -184]], '#f4ecd6', 4);
+        forma(g, rr(nx + 140, -192, 130, 11, 5), '#c9ced6', { sombra: 2, brillo: 2, lw: 3 });
+        forma(g, elip(nx + 255, -186, 7, 4), '#2a2622', { sombra: 0, brillo: 0, lw: 0 });
+      }
+    };
+  };
+
+  TIPOS.papel = o => {
+    const col = o.color || '#efe6cf';
+    return {
+      ancho: 120, anclas: [],
+      atras(g) { forma(g, poli([[-46, -130], [46, -126], [44, 0], [-44, -4]]), col, { sombra: 4, brillo: 2, lw: 3, dentro: gg => { for (let y = -104; y < -16; y += 18) raya(gg, [[-30, y], [30, y + 2]], 'rgba(60,50,40,0.45)', 3); } }); },
+      frente() {}
+    };
+  };
+
   C.TIPOS_UTILERIA = TIPOS;
   const PROHIBIDO = ['color', 'cojin', 'maceta', 'borde', 'plazas', 'largo', 'ancho', 'alto'];
   C.utileria = (tipo, receta = {}) => {

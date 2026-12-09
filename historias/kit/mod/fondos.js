@@ -210,6 +210,155 @@
     };
   };
 
+  const raya = (g, pts, col, w = 3) => { g.save(); g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.stroke(); g.restore(); };
+  /* Agregados para la historia de Harriet Jacobs (1 dic 2026): "pueblo" (calle de un pueblo del siglo XIX, de madera o de
+     ladrillo) y "desvan" (hueco bajo el techo, visto desde dentro, con la luz de una rendija).
+     Referencias:
+     https://en.wikipedia.org/wiki/Edenton_Historic_District : casas de madera con tablas horizontales, techo de dos aguas,
+       chimenea y contraventanas; de aquí la versión "madera".
+     https://en.wikipedia.org/wiki/Rowhouse#New_York_City : casas de ladrillo en hilera con escalinata; versión "ladrillo"
+       para Nueva York.
+     https://developer.mozilla.org/docs/Web/API/CanvasRenderingContext2D/globalCompositeOperation : "multiply" para la
+       oscuridad del hueco y "screen" para el rayo de la rendija. */
+  LUGARES.pueblo = (o, hp) => {
+    const piso = o.piso ?? 1250, ladrillo = o.estilo === 'ladrillo', noche = !!hp.luna;
+    const PAL = o.colores || (ladrillo ? ['#a8553f', '#9a4b3c', '#b8664a', '#8f4a3f'] : ['#ece4d2', '#d9d3c1', '#e6d7a8', '#c9d1cf', '#e8d9c6']);
+    const ventana = (g, x, y, w, h, col, luzK) => {
+      const luz = noche && luzK < 0.5;
+      forma(g, rr(x, y, w, h, 3), luz ? '#ffd98a' : (noche ? '#1f2a4a' : '#6f8aa0'), { sombra: 0, brillo: 0, lw: 3.5, dentro: gg => { gg.strokeStyle = tono(col, 0.1); gg.lineWidth = 4; gg.beginPath(); gg.moveTo(x + w / 2, y); gg.lineTo(x + w / 2, y + h); gg.moveTo(x, y + h / 3); gg.lineTo(x + w, y + h / 3); gg.moveTo(x, y + h * 2 / 3); gg.lineTo(x + w, y + h * 2 / 3); gg.stroke(); } });
+      if (!ladrillo) for (const s of [-1, 1]) forma(g, rr(s < 0 ? x - 24 : x + w + 2, y - 2, 22, h + 4, 3), '#3f5a4a', { sombra: 3, brillo: 0, lw: 3, dentro: gg => { for (let k = 1; k < 5; k++) raya(gg, [[s < 0 ? x - 22 : x + w + 4, y + k * h / 5], [s < 0 ? x - 4 : x + w + 22, y + k * h / 5]], frio('#3f5a4a', 0.3), 1.6); } });
+    };
+    const casa = (g, x, i) => {
+      const w = (ladrillo ? 360 : 440) + hs(i * 1.3) * 120, h = (ladrillo ? 560 : 300) + hs(i * 2.9) * (ladrillo ? 120 : 80), col = PAL[((i % PAL.length) + PAL.length) % PAL.length], y = piso - 70;
+      if (ladrillo) {
+        forma(g, rr(x, y - h, w, h + 8, 2), col, { sombra: 14, brillo: 0, lw: 5, dentro: gg => { gg.strokeStyle = 'rgba(60,20,16,0.22)'; gg.lineWidth = 2; for (let yy = y - h + 10; yy < y; yy += 18) { gg.beginPath(); gg.moveTo(x, yy); gg.lineTo(x + w, yy); gg.stroke(); } } });
+        forma(g, rr(x - 12, y - h - 24, w + 24, 28, 3), '#d9cdb8', { sombra: 4, brillo: 0, lw: 4 });
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) { if (r === 2 && c === 0) continue; ventana(g, x + 40 + c * (w - 130) / 2, y - h + 50 + r * 150, 56, 96, col, hs(i * 3 + r * 7 + c)); forma(g, rr(x + 34 + c * (w - 130) / 2, y - h + 42 + r * 150, 68, 12, 2), '#d9cdb8', { sombra: 0, brillo: 0, lw: 3 }); }
+        forma(g, rr(x + 30, y - 180, 80, 160, 4), '#3b2a26', { sombra: 5, brillo: 0, lw: 4 });
+        for (let k = 0; k < 3; k++) forma(g, rr(x + 14 - k * 10, y - 26 + k * 10 - 24, 112 + k * 20, 22, 3), '#9a958c', { sombra: 3, brillo: 0, lw: 3 });
+        return w;
+      }
+      forma(g, poli([[x - 30, y - h + 4], [x + w / 2, y - h - w * 0.32], [x + w + 30, y - h + 4]]), '#5b4b4a', { sombra: 10, brillo: 0, lw: 5, dentro: gg => { for (let k = 1; k < 6; k++) raya(gg, [[x - 30 + k * 20, y - h + 4 - k * 4], [x + w + 30 - k * 20, y - h + 4 - k * 4]], 'rgba(0,0,0,0.18)', 2); } });
+      forma(g, rr(x + w * 0.7, y - h - w * 0.32 - 20, 50, w * 0.32 + 10, 3), '#9c5b4a', { sombra: 5, brillo: 0, lw: 4 });
+      forma(g, rr(x, y - h, w, h + 8, 2), col, { sombra: 14, brillo: 0, lw: 5, dentro: gg => { gg.strokeStyle = frio(col, 0.22); gg.lineWidth = 2.4; for (let yy = y - h + 18; yy < y; yy += 22) { gg.beginPath(); gg.moveTo(x, yy); gg.lineTo(x + w, yy); gg.stroke(); } } });
+      ventana(g, x + 50, y - h + 60, 70, 110, col, hs(i * 5.1)); ventana(g, x + w - 120, y - h + 60, 70, 110, col, hs(i * 6.3));
+      forma(g, rr(x + w / 2 - 44, y - 190, 88, 182, 3), '#6b4a34', { sombra: 6, brillo: 0, lw: 4, dentro: gg => { gg.strokeStyle = frio('#6b4a34', 0.3); gg.lineWidth = 3; gg.strokeRect(x + w / 2 - 30, y - 176, 60, 70); gg.strokeRect(x + w / 2 - 30, y - 94, 60, 70); } });
+      forma(g, poli([[x + w / 2 - 110, y - 210], [x + w / 2 + 110, y - 210], [x + w / 2 + 126, y - 186], [x + w / 2 - 126, y - 186]]), '#5b4b4a', { sombra: 4, brillo: 0, lw: 4 });
+      for (const s of [-1, 1]) forma(g, rr(x + w / 2 + s * 100 - 7, y - 190, 14, 190, 3), tono(col, 0.1), { sombra: 3, brillo: 0, lw: 3.5 });
+      forma(g, rr(x + w / 2 - 130, y - 6, 260, 18, 3), '#8d8478', { sombra: 2, brillo: 0, lw: 3.5 });
+      return w;
+    };
+    return {
+      piso,
+      dibujar(g, e) {
+        const px = e.x || 0, W = C.W;
+        cielo(g, hp, e, piso - 120, o);
+        repetir(px, 0.12, 220, 300, (x, i) => { const r = 90 + hs(i * 2.3) * 70; masa(g, [[x, piso - 160 - hs(i) * 60, r], [x + 90, piso - 140, r * 0.8]], mez('#4f7a52', hp.lejos, 0.68), { lw: 0, sombra: 0 }); });
+        g.fillStyle = mez('#7d8f6a', hp.lejos, 0.5); g.fillRect(0, piso - 150, W, 90);
+        let xx = 0;
+        repetir(px, 0.62, 640, 700, (x, i) => { casa(g, x + 40, i); if (hs(i * 4.7) < 0.6) masa(g, [[x + 600, piso - 420, 90], [x + 540, piso - 360, 70], [x + 660, piso - 350, 76]], mez('#4f8a50', hp.lejos, 0.2), { sombra: 14 }); });
+        g.fillStyle = mez('#6f9a58', hp.lejos, 0.15); g.fillRect(0, piso - 64, W, 40);
+        const gs = g.createLinearGradient(0, piso - 30, 0, C.H); gs.addColorStop(0, ladrillo ? '#8a857c' : '#c2a47a'); gs.addColorStop(1, ladrillo ? '#5f5b55' : '#9a7c58'); g.fillStyle = gs; g.fillRect(0, piso - 30, W, C.H - piso + 30);
+        g.strokeStyle = 'rgba(70,50,30,0.25)'; g.lineWidth = 4;
+        for (const k of [0.3, 0.42, 0.7, 0.82]) { const y = piso + (C.H - piso) * k; g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= W; x += 60) g.lineTo(x, y + Math.sin((x + px) * 0.01 + k * 9) * 5); g.stroke(); }
+        repetir(px, 1, 130, 60, (x, i) => { const y = piso + 20 + hs(i * 2.9) * (C.H - piso - 40); g.fillStyle = 'rgba(90,70,50,0.35)'; g.beginPath(); g.ellipse(x + hs(i) * 60, y, 10 + hs(i * 3) * 8, 5, 0, 0, TAU); g.fill(); });
+      },
+      frente() {},
+      luz(g) { tenir(g, hp); }
+    };
+  };
+
+  LUGARES.desvan = (o, hp) => {
+    const piso = o.piso ?? 1300, alto = o.alto ?? 360, ys = piso - alto, madera = o.madera || '#6b4a35', rx = o.rendija ? o.rendija[0] : C.W * 0.84, ry = o.rendija ? o.rendija[1] : ys + 70;
+    const colLuz = hp.luna ? '150,170,230' : hp === HORAS.tarde ? '255,180,110' : hp.sol ? '255,226,170' : '210,220,235';
+    return {
+      piso, rendija: [rx, ry],
+      dibujar(g, e) {
+        const W = C.W, px = (e.x || 0), vx = W / 2 - px * 0.3, vy = ys + alto * 0.45;
+        g.fillStyle = '#1a1210'; g.fillRect(0, 0, W, C.H);
+        const gr = g.createLinearGradient(0, 0, 0, ys); gr.addColorStop(0, tono(madera, -0.1)); gr.addColorStop(1, tono(madera, -0.55)); g.fillStyle = gr; g.fillRect(0, 0, W, ys + 8);
+        g.strokeStyle = 'rgba(20,12,8,0.6)'; g.lineWidth = 4;
+        for (let k = 1; k < 26; k++) { const y = ys - Math.pow(0.84, k) * ys * 1.8 + ys * 0.02; if (y < 0) continue; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+        for (let i = -8; i <= 8; i++) { g.fillStyle = tono(madera, -0.35); g.beginPath(); g.moveTo(vx + i * 30 - 6, ys); g.lineTo(vx + i * 30 + 6, ys); g.lineTo(vx + i * 360 + 34, -20); g.lineTo(vx + i * 360 - 34, -20); g.closePath(); g.fill(); g.strokeStyle = 'rgba(15,8,6,0.7)'; g.lineWidth = 3; g.stroke(); }
+        for (let i = 0; i < 9; i++) { const x = hs(i * 4.1) * W, y = hs(i * 2.3) * ys * 0.9; g.fillStyle = 'rgba(15,8,6,0.5)'; g.beginPath(); g.arc(x, y, 3, 0, TAU); g.fill(); }
+        const gf = g.createLinearGradient(0, ys, 0, piso); gf.addColorStop(0, '#0d0907'); gf.addColorStop(1, tono(madera, -0.6)); g.fillStyle = gf; g.fillRect(0, ys, W, piso - ys + 4);
+        const gs = g.createLinearGradient(0, piso, 0, C.H); gs.addColorStop(0, tono(madera, -0.45)); gs.addColorStop(1, tono(madera, -0.05)); g.fillStyle = gs; g.fillRect(0, piso, W, C.H - piso);
+        g.strokeStyle = 'rgba(20,12,8,0.55)'; g.lineWidth = 3.5;
+        for (let i = -14; i <= 14; i++) { g.beginPath(); g.moveTo(vx + i * 26, piso); g.lineTo(vx + i * 210, C.H + 40); g.stroke(); }
+        g.strokeStyle = 'rgba(20,12,8,0.4)'; g.lineWidth = 3;
+        for (let i = -14; i < 14; i++) for (let k = 0; k < 3; k++) { const f = Math.pow(0.15 + (k + C.hash(i * 3.1 + k)) / 3 * 0.85, 1.6), y = piso + f * (C.H - piso), xa = vx + i * (26 + (210 - 26) * f), xb = vx + (i + 1) * (26 + (210 - 26) * f); g.beginPath(); g.moveTo(xa, y); g.lineTo(xb, y); g.stroke(); }
+        g.fillStyle = 'rgba(255,230,190,0.05)'; for (let i = -14; i < 14; i += 2) { g.beginPath(); g.moveTo(vx + i * 26, piso); g.lineTo(vx + (i + 1) * 26, piso); g.lineTo(vx + (i + 1) * 210, C.H + 40); g.lineTo(vx + i * 210, C.H + 40); g.closePath(); g.fill(); }
+        g.save(); g.translate(rx, ry); g.fillStyle = `rgb(${colLuz})`; g.beginPath(); g.moveTo(-14, -8); g.lineTo(-4, -14); g.lineTo(12, -10); g.lineTo(15, 6); g.lineTo(2, 14); g.lineTo(-13, 8); g.closePath(); g.fill(); g.strokeStyle = '#0d0907'; g.lineWidth = 4; g.stroke(); g.restore();
+      },
+      frente() {},
+      luz(g, e) {
+        const t = e.t || 0, k = o.luzK ?? 1;
+        g.save(); g.globalCompositeOperation = 'multiply';
+        const gd = g.createRadialGradient(rx, ry + 120, 60, rx - C.W * 0.25, ry + 260, C.W * 1.05); gd.addColorStop(0, 'rgba(255,255,255,1)'); gd.addColorStop(0.5, hp.luna ? 'rgba(140,146,190,1)' : 'rgba(215,190,172,1)'); gd.addColorStop(1, hp.luna ? 'rgba(70,72,110,1)' : 'rgba(120,94,88,1)'); g.fillStyle = gd; g.fillRect(0, 0, C.W, C.H);
+        g.restore();
+        g.save(); g.globalCompositeOperation = 'screen';
+        const ang = Math.atan2(700, -C.W * 0.55), L = 1500;
+        g.translate(rx, ry); g.rotate(ang - Math.PI / 2);
+        const gb = g.createLinearGradient(0, 0, 0, L); gb.addColorStop(0, `rgba(${colLuz},${0.42 * k})`); gb.addColorStop(1, `rgba(${colLuz},0)`); g.fillStyle = gb; g.beginPath(); g.moveTo(-10, 0); g.lineTo(10, 0); g.lineTo(150, L); g.lineTo(-150, L); g.closePath(); g.fill();
+        for (let i = 0; i < 26; i++) { const ph = (t * (0.04 + hs(i) * 0.05) + hs(i * 3.3)) % 1, d = ph * L * 0.8, w = (hs(i * 7.1) - 0.5) * (20 + d * 0.18) * 1.6; g.fillStyle = `rgba(${colLuz},${0.5 * k * Math.sin(ph * Math.PI)})`; g.beginPath(); g.arc(w, d, 2 + hs(i * 5.5) * 2.5, 0, TAU); g.fill(); }
+        g.restore();
+        tenir(g, hp);
+      }
+    };
+  };
+
+  LUGARES.mesa_arriba = (o, hp) => {
+    const madera = o.madera || '#8a5d3b';
+    return {
+      piso: C.H,
+      dibujar(g, e) {
+        const W = C.W, px = e.x || 0;
+        g.fillStyle = madera; g.fillRect(0, 0, W, C.H);
+        repetir(px, 1, 230, 240, (x, i) => { g.fillStyle = i % 2 ? tono(madera, -0.06) : tono(madera, 0.04); g.fillRect(x, 0, 230, C.H); g.fillStyle = 'rgba(30,16,8,0.55)'; g.fillRect(x - 3, 0, 6, C.H); g.strokeStyle = 'rgba(40,22,10,0.22)'; g.lineWidth = 2.5; for (let k = 0; k < 6; k++) { const xx = x + 24 + k * 34 + hs(i * 3 + k) * 10; g.beginPath(); g.moveTo(xx, 0); for (let y = 0; y <= C.H; y += 80) g.lineTo(xx + Math.sin(y * 0.004 + i + k) * 12, y); g.stroke(); } if (hs(i * 7.7) < 0.7) { const ny = hs(i * 1.9) * C.H; g.beginPath(); g.ellipse(x + 115, ny, 16, 34, 0, 0, TAU); g.stroke(); } });
+      },
+      frente() {},
+      luz(g, e) { tenir(g, hp, () => { g.save(); g.globalCompositeOperation = 'multiply'; const gr = g.createRadialGradient(C.W * 0.5, C.H * 0.42, 80, C.W * 0.5, C.H * 0.5, C.H * 0.75); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(90,64,52,1)'); g.fillStyle = gr; g.fillRect(0, 0, C.W, C.H); g.restore(); }); }
+    };
+  };
+
+
+  /* Lugar agregado para Las hermanas Mirabal (dic 2026): carretera de montaña vista de lado, con opción de barranco.
+     Referencias:
+     https://es.wikipedia.org/wiki/Cordillera_Septentrional : el camino de Salcedo a Puerto Plata cruza la cordillera
+       Septentrional; por eso hay dos cadenas de montañas con bosque detrás de la carretera.
+     https://www.diariolibre.com/actualidad/el-hombre-que-murio-el-25-de-noviembre-XE8644033 : carretera de montaña con un
+       barranco a un lado (el lugar de la emboscada); el barranco se dibuja como caída oscura bajo el borde del camino.
+     https://developer.mozilla.org/docs/Web/API/CanvasRenderingContext2D/createLinearGradient : profundidad del barranco y
+       del asfalto de tierra con degradados verticales. */
+  LUGARES.carretera = (o, hp) => {
+    const piso = o.piso ?? 1180, tierra = o.tierra || '#b4946a', monte = o.monte || '#4f7a4a', barranco = !!o.barranco;
+    return {
+      piso,
+      dibujar(g, e) {
+        const px = e.x || 0, W = C.W;
+        cielo(g, hp, e, piso - 520, o);
+        colinas(g, piso - 560, 260, 760, mez(monte, hp.lejos, 0.78), px, 0.06, 2.1);
+        colinas(g, piso - 400, 170, 520, mez(monte, hp.lejos, 0.55), px, 0.16, 5.3);
+        repetir(px, 0.3, 120, 120, (x, i) => { if (hs(i * 2.7) < 0.35) return; const y = piso - 250 - hs(i) * 60, s = 0.55 + hs(i * 1.9) * 0.35, c = mez('#2f6a3c', hp.lejos, 0.35); g.fillStyle = mez('#5a3e2a', hp.lejos, 0.4); g.fillRect(x - 5 * s, y - 50 * s, 10 * s, 60 * s); masa(g, [[x - 28 * s, y - 66 * s, 30 * s], [x + 26 * s, y - 70 * s, 32 * s], [x, y - 100 * s, 38 * s]], c, { lw: 0, sombra: 8 }); });
+        colinas(g, piso - 120, 60, 340, mez(monte, hp.lejos, 0.22), px, 0.45, 8.1);
+        const gt = g.createLinearGradient(0, piso - 70, 0, piso + 170); gt.addColorStop(0, tono(tierra, 0.06)); gt.addColorStop(1, tono(tierra, -0.18)); g.fillStyle = gt; g.fillRect(0, piso - 60, W, 230);
+        g.fillStyle = tono(tierra, -0.3); g.fillRect(0, piso - 64, W, 8);
+        g.lineCap = 'round';
+        repetir(px, 1, 170, 80, (x, i) => { g.strokeStyle = 'rgba(70,50,30,0.28)'; g.lineWidth = 5; for (const y of [piso + 30, piso + 110]) { g.beginPath(); g.moveTo(x, y + hs(i) * 6); g.lineTo(x + 110, y + hs(i * 3) * 6); g.stroke(); } g.fillStyle = 'rgba(60,44,30,0.35)'; g.beginPath(); g.arc(x + 60, piso + 70 + hs(i * 5) * 40, 4 + hs(i * 7) * 5, 0, TAU); g.fill(); });
+        if (barranco) {
+          const gb = g.createLinearGradient(0, piso + 170, 0, C.H); gb.addColorStop(0, '#3a3128'); gb.addColorStop(0.35, '#1d1915'); gb.addColorStop(1, '#0b0a09'); g.fillStyle = gb; g.fillRect(0, piso + 168, W, C.H);
+          repetir(px, 1, 140, 80, (x, i) => { masa(g, [[x, piso + 175 + hs(i) * 20, 26 + hs(i * 2) * 20]], mez('#5b4a3a', '#1d1915', 0.3), { lw: 0, sombra: 6 }); });
+          repetir(px, 0.7, 260, 120, (x, i) => { const y = piso + 420 + hs(i * 4) * 500; masa(g, [[x, y, 50 + hs(i) * 40], [x + 50, y + 20, 40]], mez('#2c4a2c', '#0b0a09', 0.55), { lw: 0, sombra: 6 }); });
+        } else {
+          const gp = g.createLinearGradient(0, piso + 168, 0, C.H); gp.addColorStop(0, tono(monte, 0.1)); gp.addColorStop(1, tono(monte, -0.25)); g.fillStyle = gp; g.fillRect(0, piso + 168, W, C.H);
+          repetir(px, 1, 64, 40, (x, i) => { const y = piso + 190 + hs(i * 2.9) * (C.H - piso - 200), k = 0.8 + (y - piso) / 400; g.strokeStyle = hs(i * 4.1) < 0.5 ? tono(monte, -0.25) : tono(monte, 0.2); g.lineWidth = 3 * k; g.beginPath(); for (const d of [-7, 0, 7]) { g.moveTo(x + d * k, y); g.quadraticCurveTo(x + d * k, y - 12 * k, x + d * 1.6 * k, y - 22 * k); } g.stroke(); });
+        }
+      },
+      frente() {},
+      luz(g) { tenir(g, hp); }
+    };
+  };
+
   C.LUGARES = LUGARES;
   C.lugar = (tipo, receta = {}) => {
     const f = LUGARES[tipo];
