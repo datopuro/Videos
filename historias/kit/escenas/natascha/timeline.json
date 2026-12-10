@@ -1,0 +1,7268 @@
+{
+ "sr": 44100,
+ "total": 375.0684807256236,
+ "bloques": {
+  "01": {
+   "ini": 0.07,
+   "fin": 5.75,
+   "segmentos": [
+    {
+     "texto": "Desafortunadamente, esta niña está a punto de ser secuestrada.",
+     "ini": 0.07,
+     "fin": 4.17
+    },
+    {
+     "texto": "Y nadie lo sabe.",
+     "ini": 4.78,
+     "fin": 5.75
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Desafortunadamente,",
+     "ini": 0.07,
+     "fin": 1.29,
+     "palabras": [
+      {
+       "w": "Desafortunadamente,",
+       "ini": 0.07,
+       "fin": 1.29
+      }
+     ]
+    },
+    {
+     "texto": "esta niña está a punto",
+     "ini": 1.68,
+     "fin": 3.04,
+     "palabras": [
+      {
+       "w": "esta",
+       "ini": 1.68,
+       "fin": 1.92
+      },
+      {
+       "w": "niña",
+       "ini": 1.92,
+       "fin": 2.35
+      },
+      {
+       "w": "está",
+       "ini": 2.4,
+       "fin": 2.57
+      },
+      {
+       "w": "a",
+       "ini": 2.72,
+       "fin": 2.78
+      },
+      {
+       "w": "punto",
+       "ini": 2.72,
+       "fin": 3.04
+      }
+     ]
+    },
+    {
+     "texto": "de ser secuestrada.",
+     "ini": 3.04,
+     "fin": 4.17,
+     "palabras": [
+      {
+       "w": "de",
+       "ini": 3.04,
+       "fin": 3.28
+      },
+      {
+       "w": "ser",
+       "ini": 3.28,
+       "fin": 3.52
+      },
+      {
+       "w": "secuestrada.",
+       "ini": 3.52,
+       "fin": 4.17
+      }
+     ]
+    },
+    {
+     "texto": "Y nadie lo sabe.",
+     "ini": 4.78,
+     "fin": 5.75,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 4.78,
+       "fin": 4.96
+      },
+      {
+       "w": "nadie",
+       "ini": 4.96,
+       "fin": 5.36
+      },
+      {
+       "w": "lo",
+       "ini": 5.36,
+       "fin": 5.6
+      },
+      {
+       "w": "sabe.",
+       "ini": 5.6,
+       "fin": 5.75
+      }
+     ]
+    }
+   ]
+  },
+  "02": {
+   "ini": 6.68,
+   "fin": 26.18,
+   "segmentos": [
+    {
+     "texto": "Era 2 de marzo de 1998, en Viena.",
+     "ini": 6.68,
+     "fin": 10.28
+    },
+    {
+     "texto": "Una niña de diez años salió de su casa caminando sola a la escuela.",
+     "ini": 10.74,
+     "fin": 14.67
+    },
+    {
+     "texto": "Era la primera vez que su mamá la dejaba ir sola.",
+     "ini": 15.26,
+     "fin": 17.82
+    },
+    {
+     "texto": "Natascha Kampusch.",
+     "ini": 18.49,
+     "fin": 19.66
+    },
+    {
+     "texto": "Diez años.",
+     "ini": 20.1,
+     "fin": 20.86
+    },
+    {
+     "texto": "La noche anterior había discutido con su mamá, y esa mañana salió sin despedirse.",
+     "ini": 21.3,
+     "fin": 26.18
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Era 2 de marzo de 1998,",
+     "ini": 6.68,
+     "fin": 9.42,
+     "palabras": [
+      {
+       "w": "Era",
+       "ini": 6.68,
+       "fin": 6.88
+      },
+      {
+       "w": "2",
+       "ini": 6.88,
+       "fin": 7.2
+      },
+      {
+       "w": "de",
+       "ini": 7.2,
+       "fin": 7.36
+      },
+      {
+       "w": "marzo",
+       "ini": 7.36,
+       "fin": 7.76
+      },
+      {
+       "w": "de",
+       "ini": 7.76,
+       "fin": 7.92
+      },
+      {
+       "w": "1998,",
+       "ini": 7.92,
+       "fin": 9.42
+      }
+     ]
+    },
+    {
+     "texto": "en Viena.",
+     "ini": 9.77,
+     "fin": 10.28,
+     "palabras": [
+      {
+       "w": "en",
+       "ini": 9.77,
+       "fin": 9.92
+      },
+      {
+       "w": "Viena.",
+       "ini": 9.92,
+       "fin": 10.28
+      }
+     ]
+    },
+    {
+     "texto": "Una niña de diez años",
+     "ini": 10.74,
+     "fin": 12.16,
+     "palabras": [
+      {
+       "w": "Una",
+       "ini": 10.74,
+       "fin": 10.96
+      },
+      {
+       "w": "niña",
+       "ini": 10.96,
+       "fin": 11.25
+      },
+      {
+       "w": "de",
+       "ini": 11.28,
+       "fin": 11.4
+      },
+      {
+       "w": "diez",
+       "ini": 11.44,
+       "fin": 11.76
+      },
+      {
+       "w": "años",
+       "ini": 11.76,
+       "fin": 12.16
+      }
+     ]
+    },
+    {
+     "texto": "salió de su casa caminando",
+     "ini": 12.16,
+     "fin": 13.76,
+     "palabras": [
+      {
+       "w": "salió",
+       "ini": 12.16,
+       "fin": 12.56
+      },
+      {
+       "w": "de",
+       "ini": 12.56,
+       "fin": 12.72
+      },
+      {
+       "w": "su",
+       "ini": 12.72,
+       "fin": 12.88
+      },
+      {
+       "w": "casa",
+       "ini": 12.88,
+       "fin": 13.12
+      },
+      {
+       "w": "caminando",
+       "ini": 13.12,
+       "fin": 13.76
+      }
+     ]
+    },
+    {
+     "texto": "sola a la escuela.",
+     "ini": 13.76,
+     "fin": 14.67,
+     "palabras": [
+      {
+       "w": "sola",
+       "ini": 13.76,
+       "fin": 14.16
+      },
+      {
+       "w": "a",
+       "ini": 14.16,
+       "fin": 14.24
+      },
+      {
+       "w": "la",
+       "ini": 14.24,
+       "fin": 14.37
+      },
+      {
+       "w": "escuela.",
+       "ini": 14.42,
+       "fin": 14.67
+      }
+     ]
+    },
+    {
+     "texto": "Era la primera vez que su",
+     "ini": 15.26,
+     "fin": 16.56,
+     "palabras": [
+      {
+       "w": "Era",
+       "ini": 15.26,
+       "fin": 15.52
+      },
+      {
+       "w": "la",
+       "ini": 15.52,
+       "fin": 15.68
+      },
+      {
+       "w": "primera",
+       "ini": 15.68,
+       "fin": 16.0
+      },
+      {
+       "w": "vez",
+       "ini": 16.0,
+       "fin": 16.24
+      },
+      {
+       "w": "que",
+       "ini": 16.24,
+       "fin": 16.39
+      },
+      {
+       "w": "su",
+       "ini": 16.42,
+       "fin": 16.56
+      }
+     ]
+    },
+    {
+     "texto": "mamá la dejaba ir sola.",
+     "ini": 16.56,
+     "fin": 17.82,
+     "palabras": [
+      {
+       "w": "mamá",
+       "ini": 16.56,
+       "fin": 16.96
+      },
+      {
+       "w": "la",
+       "ini": 16.96,
+       "fin": 17.12
+      },
+      {
+       "w": "dejaba",
+       "ini": 17.12,
+       "fin": 17.52
+      },
+      {
+       "w": "ir",
+       "ini": 17.52,
+       "fin": 17.68
+      },
+      {
+       "w": "sola.",
+       "ini": 17.68,
+       "fin": 17.82
+      }
+     ]
+    },
+    {
+     "texto": "Natascha Kampusch.",
+     "ini": 18.49,
+     "fin": 19.66,
+     "palabras": [
+      {
+       "w": "Natascha",
+       "ini": 18.49,
+       "fin": 19.38
+      },
+      {
+       "w": "Kampusch.",
+       "ini": 19.38,
+       "fin": 19.66
+      }
+     ]
+    },
+    {
+     "texto": "Diez años.",
+     "ini": 20.1,
+     "fin": 20.86,
+     "palabras": [
+      {
+       "w": "Diez",
+       "ini": 20.1,
+       "fin": 20.46
+      },
+      {
+       "w": "años.",
+       "ini": 20.46,
+       "fin": 20.86
+      }
+     ]
+    },
+    {
+     "texto": "La noche anterior había",
+     "ini": 21.3,
+     "fin": 22.54,
+     "palabras": [
+      {
+       "w": "La",
+       "ini": 21.3,
+       "fin": 21.36
+      },
+      {
+       "w": "noche",
+       "ini": 21.34,
+       "fin": 21.66
+      },
+      {
+       "w": "anterior",
+       "ini": 21.66,
+       "fin": 22.22
+      },
+      {
+       "w": "había",
+       "ini": 22.22,
+       "fin": 22.54
+      }
+     ]
+    },
+    {
+     "texto": "discutido con su mamá,",
+     "ini": 22.54,
+     "fin": 23.65,
+     "palabras": [
+      {
+       "w": "discutido",
+       "ini": 22.54,
+       "fin": 23.1
+      },
+      {
+       "w": "con",
+       "ini": 23.1,
+       "fin": 23.26
+      },
+      {
+       "w": "su",
+       "ini": 23.26,
+       "fin": 23.42
+      },
+      {
+       "w": "mamá,",
+       "ini": 23.42,
+       "fin": 23.65
+      }
+     ]
+    },
+    {
+     "texto": "y esa mañana salió sin despedirse.",
+     "ini": 24.07,
+     "fin": 26.18,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 24.07,
+       "fin": 24.14
+      },
+      {
+       "w": "esa",
+       "ini": 24.14,
+       "fin": 24.46
+      },
+      {
+       "w": "mañana",
+       "ini": 24.46,
+       "fin": 24.88
+      },
+      {
+       "w": "salió",
+       "ini": 25.07,
+       "fin": 25.42
+      },
+      {
+       "w": "sin",
+       "ini": 25.42,
+       "fin": 25.66
+      },
+      {
+       "w": "despedirse.",
+       "ini": 25.66,
+       "fin": 26.18
+      }
+     ]
+    }
+   ]
+  },
+  "03": {
+   "ini": 26.76,
+   "fin": 42.74,
+   "segmentos": [
+    {
+     "texto": "Pero algo no cuadraba.",
+     "ini": 26.76,
+     "fin": 28.47
+    },
+    {
+     "texto": "Natascha no llegó a la escuela.",
+     "ini": 29.03,
+     "fin": 30.76
+    },
+    {
+     "texto": "No llegó a su casa.",
+     "ini": 31.4,
+     "fin": 32.3
+    },
+    {
+     "texto": "Su mamá llamó a la policía esa misma tarde.",
+     "ini": 32.83,
+     "fin": 35.19
+    },
+    {
+     "texto": "Días después, una niña de doce años le dijo a la policía: vio cómo la metían a la fuerza en una furgoneta blanca.",
+     "ini": 35.77,
+     "fin": 42.74
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Pero algo no cuadraba.",
+     "ini": 26.76,
+     "fin": 28.47,
+     "palabras": [
+      {
+       "w": "Pero",
+       "ini": 26.76,
+       "fin": 27.08
+      },
+      {
+       "w": "algo",
+       "ini": 27.3,
+       "fin": 27.58
+      },
+      {
+       "w": "no",
+       "ini": 27.58,
+       "fin": 27.82
+      },
+      {
+       "w": "cuadraba.",
+       "ini": 27.82,
+       "fin": 28.47
+      }
+     ]
+    },
+    {
+     "texto": "Natascha no llegó a la escuela.",
+     "ini": 29.03,
+     "fin": 30.76,
+     "palabras": [
+      {
+       "w": "Natascha",
+       "ini": 29.03,
+       "fin": 29.66
+      },
+      {
+       "w": "no",
+       "ini": 29.66,
+       "fin": 29.82
+      },
+      {
+       "w": "llegó",
+       "ini": 29.82,
+       "fin": 30.22
+      },
+      {
+       "w": "a",
+       "ini": 30.22,
+       "fin": 30.3
+      },
+      {
+       "w": "la",
+       "ini": 30.3,
+       "fin": 30.38
+      },
+      {
+       "w": "escuela.",
+       "ini": 30.38,
+       "fin": 30.76
+      }
+     ]
+    },
+    {
+     "texto": "No llegó a su casa.",
+     "ini": 31.4,
+     "fin": 32.3,
+     "palabras": [
+      {
+       "w": "No",
+       "ini": 31.4,
+       "fin": 31.47
+      },
+      {
+       "w": "llegó",
+       "ini": 31.47,
+       "fin": 31.87
+      },
+      {
+       "w": "a",
+       "ini": 31.87,
+       "fin": 31.95
+      },
+      {
+       "w": "su",
+       "ini": 31.95,
+       "fin": 32.11
+      },
+      {
+       "w": "casa.",
+       "ini": 32.11,
+       "fin": 32.3
+      }
+     ]
+    },
+    {
+     "texto": "Su mamá llamó a la policía",
+     "ini": 32.83,
+     "fin": 34.28,
+     "palabras": [
+      {
+       "w": "Su",
+       "ini": 32.83,
+       "fin": 32.89
+      },
+      {
+       "w": "mamá",
+       "ini": 32.83,
+       "fin": 33.23
+      },
+      {
+       "w": "llamó",
+       "ini": 33.23,
+       "fin": 33.55
+      },
+      {
+       "w": "a",
+       "ini": 33.55,
+       "fin": 33.67
+      },
+      {
+       "w": "la",
+       "ini": 33.73,
+       "fin": 33.79
+      },
+      {
+       "w": "policía",
+       "ini": 33.79,
+       "fin": 34.28
+      }
+     ]
+    },
+    {
+     "texto": "esa misma tarde.",
+     "ini": 34.35,
+     "fin": 35.19,
+     "palabras": [
+      {
+       "w": "esa",
+       "ini": 34.35,
+       "fin": 34.67
+      },
+      {
+       "w": "misma",
+       "ini": 34.67,
+       "fin": 35.07
+      },
+      {
+       "w": "tarde.",
+       "ini": 35.07,
+       "fin": 35.19
+      }
+     ]
+    },
+    {
+     "texto": "Días después,",
+     "ini": 35.77,
+     "fin": 36.65,
+     "palabras": [
+      {
+       "w": "Días",
+       "ini": 35.77,
+       "fin": 36.057
+      },
+      {
+       "w": "después,",
+       "ini": 36.057,
+       "fin": 36.65
+      }
+     ]
+    },
+    {
+     "texto": "una niña de doce años",
+     "ini": 36.77,
+     "fin": 38.11,
+     "palabras": [
+      {
+       "w": "una",
+       "ini": 36.77,
+       "fin": 36.99
+      },
+      {
+       "w": "niña",
+       "ini": 36.99,
+       "fin": 37.31
+      },
+      {
+       "w": "de",
+       "ini": 37.31,
+       "fin": 37.47
+      },
+      {
+       "w": "doce",
+       "ini": 37.47,
+       "fin": 37.79
+      },
+      {
+       "w": "años",
+       "ini": 37.79,
+       "fin": 38.11
+      }
+     ]
+    },
+    {
+     "texto": "le dijo a la policía:",
+     "ini": 38.11,
+     "fin": 39.25,
+     "palabras": [
+      {
+       "w": "le",
+       "ini": 38.11,
+       "fin": 38.35
+      },
+      {
+       "w": "dijo",
+       "ini": 38.35,
+       "fin": 38.59
+      },
+      {
+       "w": "a",
+       "ini": 38.59,
+       "fin": 38.74
+      },
+      {
+       "w": "la",
+       "ini": 38.8,
+       "fin": 38.86
+      },
+      {
+       "w": "policía:",
+       "ini": 38.83,
+       "fin": 39.25
+      }
+     ]
+    },
+    {
+     "texto": "vio cómo la metían a la fuerza",
+     "ini": 39.66,
+     "fin": 41.55,
+     "palabras": [
+      {
+       "w": "vio",
+       "ini": 39.66,
+       "fin": 39.93
+      },
+      {
+       "w": "cómo",
+       "ini": 40.07,
+       "fin": 40.27
+      },
+      {
+       "w": "la",
+       "ini": 40.27,
+       "fin": 40.43
+      },
+      {
+       "w": "metían",
+       "ini": 40.43,
+       "fin": 40.91
+      },
+      {
+       "w": "a",
+       "ini": 40.91,
+       "fin": 41.05
+      },
+      {
+       "w": "la",
+       "ini": 41.18,
+       "fin": 41.24
+      },
+      {
+       "w": "fuerza",
+       "ini": 41.18,
+       "fin": 41.55
+      }
+     ]
+    },
+    {
+     "texto": "en una furgoneta blanca.",
+     "ini": 41.55,
+     "fin": 42.74,
+     "palabras": [
+      {
+       "w": "en",
+       "ini": 41.55,
+       "fin": 41.63
+      },
+      {
+       "w": "una",
+       "ini": 41.63,
+       "fin": 41.78
+      },
+      {
+       "w": "furgoneta",
+       "ini": 41.85,
+       "fin": 42.51
+      },
+      {
+       "w": "blanca.",
+       "ini": 42.51,
+       "fin": 42.74
+      }
+     ]
+    }
+   ]
+  },
+  "04": {
+   "ini": 43.28,
+   "fin": 52.09,
+   "segmentos": [
+    {
+     "texto": "La policía revisó 776 furgonetas blancas.",
+     "ini": 43.28,
+     "fin": 47.79
+    },
+    {
+     "texto": "Setecientas setenta y seis.",
+     "ini": 47.79,
+     "fin": 49.89
+    },
+    {
+     "texto": "Una de ellas era la suya.",
+     "ini": 50.3,
+     "fin": 52.09
+    }
+   ],
+   "subs": [
+    {
+     "texto": "La policía revisó 776",
+     "ini": 43.28,
+     "fin": 46.03,
+     "palabras": [
+      {
+       "w": "La",
+       "ini": 43.28,
+       "fin": 43.34
+      },
+      {
+       "w": "policía",
+       "ini": 43.31,
+       "fin": 43.87
+      },
+      {
+       "w": "revisó",
+       "ini": 43.87,
+       "fin": 44.51
+      },
+      {
+       "w": "776",
+       "ini": 44.51,
+       "fin": 46.03
+      }
+     ]
+    },
+    {
+     "texto": "furgonetas blancas.",
+     "ini": 46.03,
+     "fin": 47.79,
+     "palabras": [
+      {
+       "w": "furgonetas",
+       "ini": 46.03,
+       "fin": 46.83
+      },
+      {
+       "w": "blancas.",
+       "ini": 46.83,
+       "fin": 47.79
+      }
+     ]
+    },
+    {
+     "texto": "Setecientas setenta y seis.",
+     "ini": 47.79,
+     "fin": 49.89,
+     "palabras": [
+      {
+       "w": "Setecientas",
+       "ini": 47.79,
+       "fin": 48.794
+      },
+      {
+       "w": "setenta",
+       "ini": 48.794,
+       "fin": 49.548
+      },
+      {
+       "w": "y",
+       "ini": 49.548,
+       "fin": 49.799
+      },
+      {
+       "w": "seis.",
+       "ini": 49.799,
+       "fin": 49.89
+      }
+     ]
+    },
+    {
+     "texto": "Una de ellas era la suya.",
+     "ini": 50.3,
+     "fin": 52.09,
+     "palabras": [
+      {
+       "w": "Una",
+       "ini": 50.3,
+       "fin": 50.53
+      },
+      {
+       "w": "de",
+       "ini": 50.53,
+       "fin": 50.69
+      },
+      {
+       "w": "ellas",
+       "ini": 50.69,
+       "fin": 51.14
+      },
+      {
+       "w": "era",
+       "ini": 51.47,
+       "fin": 51.57
+      },
+      {
+       "w": "la",
+       "ini": 51.57,
+       "fin": 51.81
+      },
+      {
+       "w": "suya.",
+       "ini": 51.81,
+       "fin": 52.09
+      }
+     ]
+    }
+   ]
+  },
+  "05": {
+   "ini": 52.59,
+   "fin": 59.18,
+   "segmentos": [
+    {
+     "texto": "Hablaron con el hombre.",
+     "ini": 52.59,
+     "fin": 53.55
+    },
+    {
+     "texto": "Dijo que esa mañana estaba solo en su casa.",
+     "ini": 53.95,
+     "fin": 56.2
+    },
+    {
+     "texto": "A la policía le bastó.",
+     "ini": 56.79,
+     "fin": 57.95
+    },
+    {
+     "texto": "Y lo dejaron ir.",
+     "ini": 58.39,
+     "fin": 59.18
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Hablaron con el hombre.",
+     "ini": 52.59,
+     "fin": 53.55,
+     "palabras": [
+      {
+       "w": "Hablaron",
+       "ini": 52.59,
+       "fin": 53.01
+      },
+      {
+       "w": "con",
+       "ini": 53.01,
+       "fin": 53.17
+      },
+      {
+       "w": "el",
+       "ini": 53.17,
+       "fin": 53.33
+      },
+      {
+       "w": "hombre.",
+       "ini": 53.33,
+       "fin": 53.55
+      }
+     ]
+    },
+    {
+     "texto": "Dijo que esa mañana",
+     "ini": 53.95,
+     "fin": 55.09,
+     "palabras": [
+      {
+       "w": "Dijo",
+       "ini": 53.95,
+       "fin": 54.21
+      },
+      {
+       "w": "que",
+       "ini": 54.21,
+       "fin": 54.37
+      },
+      {
+       "w": "esa",
+       "ini": 54.37,
+       "fin": 54.61
+      },
+      {
+       "w": "mañana",
+       "ini": 54.61,
+       "fin": 55.09
+      }
+     ]
+    },
+    {
+     "texto": "estaba solo en su casa.",
+     "ini": 55.09,
+     "fin": 56.2,
+     "palabras": [
+      {
+       "w": "estaba",
+       "ini": 55.09,
+       "fin": 55.41
+      },
+      {
+       "w": "solo",
+       "ini": 55.41,
+       "fin": 55.81
+      },
+      {
+       "w": "en",
+       "ini": 55.81,
+       "fin": 55.89
+      },
+      {
+       "w": "su",
+       "ini": 55.89,
+       "fin": 56.05
+      },
+      {
+       "w": "casa.",
+       "ini": 56.05,
+       "fin": 56.2
+      }
+     ]
+    },
+    {
+     "texto": "A la policía le bastó.",
+     "ini": 56.79,
+     "fin": 57.95,
+     "palabras": [
+      {
+       "w": "A",
+       "ini": 56.79,
+       "fin": 56.85
+      },
+      {
+       "w": "la",
+       "ini": 56.79,
+       "fin": 56.93
+      },
+      {
+       "w": "policía",
+       "ini": 56.93,
+       "fin": 57.41
+      },
+      {
+       "w": "le",
+       "ini": 57.41,
+       "fin": 57.65
+      },
+      {
+       "w": "bastó.",
+       "ini": 57.65,
+       "fin": 57.95
+      }
+     ]
+    },
+    {
+     "texto": "Y lo dejaron ir.",
+     "ini": 58.39,
+     "fin": 59.18,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 58.39,
+       "fin": 58.45
+      },
+      {
+       "w": "lo",
+       "ini": 58.45,
+       "fin": 58.61
+      },
+      {
+       "w": "dejaron",
+       "ini": 58.61,
+       "fin": 59.09
+      },
+      {
+       "w": "ir.",
+       "ini": 59.09,
+       "fin": 59.18
+      }
+     ]
+    }
+   ]
+  },
+  "06": {
+   "ini": 59.64,
+   "fin": 67.8,
+   "segmentos": [
+    {
+     "texto": "Y un policía escribió su nombre en un informe.",
+     "ini": 59.64,
+     "fin": 62.17
+    },
+    {
+     "texto": "Tenía su descripción.",
+     "ini": 62.69,
+     "fin": 63.83
+    },
+    {
+     "texto": "Tenía su dirección.",
+     "ini": 64.27,
+     "fin": 65.33
+    },
+    {
+     "texto": "Lo archivaron sin hacer nada más.",
+     "ini": 65.75,
+     "fin": 67.8
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Y un policía escribió",
+     "ini": 59.64,
+     "fin": 61.09,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 59.64,
+       "fin": 59.73
+      },
+      {
+       "w": "un",
+       "ini": 59.73,
+       "fin": 59.97
+      },
+      {
+       "w": "policía",
+       "ini": 59.97,
+       "fin": 60.53
+      },
+      {
+       "w": "escribió",
+       "ini": 60.53,
+       "fin": 61.09
+      }
+     ]
+    },
+    {
+     "texto": "su nombre en un informe.",
+     "ini": 61.09,
+     "fin": 62.17,
+     "palabras": [
+      {
+       "w": "su",
+       "ini": 61.09,
+       "fin": 61.25
+      },
+      {
+       "w": "nombre",
+       "ini": 61.25,
+       "fin": 61.57
+      },
+      {
+       "w": "en",
+       "ini": 61.57,
+       "fin": 61.73
+      },
+      {
+       "w": "un",
+       "ini": 61.73,
+       "fin": 61.89
+      },
+      {
+       "w": "informe.",
+       "ini": 61.89,
+       "fin": 62.17
+      }
+     ]
+    },
+    {
+     "texto": "Tenía su descripción.",
+     "ini": 62.69,
+     "fin": 63.83,
+     "palabras": [
+      {
+       "w": "Tenía",
+       "ini": 62.69,
+       "fin": 63.06
+      },
+      {
+       "w": "su",
+       "ini": 63.06,
+       "fin": 63.22
+      },
+      {
+       "w": "descripción.",
+       "ini": 63.22,
+       "fin": 63.83
+      }
+     ]
+    },
+    {
+     "texto": "Tenía su dirección.",
+     "ini": 64.27,
+     "fin": 65.33,
+     "palabras": [
+      {
+       "w": "Tenía",
+       "ini": 64.27,
+       "fin": 64.58
+      },
+      {
+       "w": "su",
+       "ini": 64.58,
+       "fin": 64.74
+      },
+      {
+       "w": "dirección.",
+       "ini": 64.74,
+       "fin": 65.33
+      }
+     ]
+    },
+    {
+     "texto": "Lo archivaron sin hacer nada más.",
+     "ini": 65.75,
+     "fin": 67.8,
+     "palabras": [
+      {
+       "w": "Lo",
+       "ini": 65.75,
+       "fin": 65.81
+      },
+      {
+       "w": "archivaron",
+       "ini": 65.78,
+       "fin": 66.58
+      },
+      {
+       "w": "sin",
+       "ini": 66.58,
+       "fin": 66.9
+      },
+      {
+       "w": "hacer",
+       "ini": 66.9,
+       "fin": 67.22
+      },
+      {
+       "w": "nada",
+       "ini": 67.22,
+       "fin": 67.46
+      },
+      {
+       "w": "más.",
+       "ini": 67.46,
+       "fin": 67.8
+      }
+     ]
+    }
+   ]
+  },
+  "07": {
+   "ini": 68.22,
+   "fin": 83.23,
+   "segmentos": [
+    {
+     "texto": "Mientras toda Viena la buscaba, Natascha estaba a media hora de su casa, en un cuarto sin ventanas, de unos cinco metros cuadrados, debajo de un garaje.",
+     "ini": 68.22,
+     "fin": 78.04
+    },
+    {
+     "texto": "Se entraba por una trampilla de acero, bajando unas escaleras, detrás de un armario.",
+     "ini": 78.59,
+     "fin": 83.23
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Mientras toda Viena la buscaba,",
+     "ini": 68.22,
+     "fin": 70.05,
+     "palabras": [
+      {
+       "w": "Mientras",
+       "ini": 68.22,
+       "fin": 68.64
+      },
+      {
+       "w": "toda",
+       "ini": 68.75,
+       "fin": 69.06
+      },
+      {
+       "w": "Viena",
+       "ini": 69.06,
+       "fin": 69.46
+      },
+      {
+       "w": "la",
+       "ini": 69.46,
+       "fin": 69.62
+      },
+      {
+       "w": "buscaba,",
+       "ini": 69.62,
+       "fin": 70.05
+      }
+     ]
+    },
+    {
+     "texto": "Natascha estaba a media",
+     "ini": 70.38,
+     "fin": 71.86,
+     "palabras": [
+      {
+       "w": "Natascha",
+       "ini": 70.38,
+       "fin": 70.98
+      },
+      {
+       "w": "estaba",
+       "ini": 70.98,
+       "fin": 71.3
+      },
+      {
+       "w": "a",
+       "ini": 71.3,
+       "fin": 71.46
+      },
+      {
+       "w": "media",
+       "ini": 71.46,
+       "fin": 71.86
+      }
+     ]
+    },
+    {
+     "texto": "hora de su casa,",
+     "ini": 71.86,
+     "fin": 72.63,
+     "palabras": [
+      {
+       "w": "hora",
+       "ini": 71.86,
+       "fin": 72.08
+      },
+      {
+       "w": "de",
+       "ini": 72.1,
+       "fin": 72.26
+      },
+      {
+       "w": "su",
+       "ini": 72.26,
+       "fin": 72.42
+      },
+      {
+       "w": "casa,",
+       "ini": 72.42,
+       "fin": 72.63
+      }
+     ]
+    },
+    {
+     "texto": "en un cuarto sin ventanas,",
+     "ini": 73.06,
+     "fin": 74.56,
+     "palabras": [
+      {
+       "w": "en",
+       "ini": 73.06,
+       "fin": 73.14
+      },
+      {
+       "w": "un",
+       "ini": 73.14,
+       "fin": 73.3
+      },
+      {
+       "w": "cuarto",
+       "ini": 73.3,
+       "fin": 73.7
+      },
+      {
+       "w": "sin",
+       "ini": 73.7,
+       "fin": 73.94
+      },
+      {
+       "w": "ventanas,",
+       "ini": 73.94,
+       "fin": 74.56
+      }
+     ]
+    },
+    {
+     "texto": "de unos cinco metros cuadrados,",
+     "ini": 74.99,
+     "fin": 76.84,
+     "palabras": [
+      {
+       "w": "de",
+       "ini": 74.99,
+       "fin": 75.06
+      },
+      {
+       "w": "unos",
+       "ini": 75.06,
+       "fin": 75.38
+      },
+      {
+       "w": "cinco",
+       "ini": 75.38,
+       "fin": 75.78
+      },
+      {
+       "w": "metros",
+       "ini": 75.78,
+       "fin": 76.18
+      },
+      {
+       "w": "cuadrados,",
+       "ini": 76.18,
+       "fin": 76.84
+      }
+     ]
+    },
+    {
+     "texto": "debajo de un garaje.",
+     "ini": 77.2,
+     "fin": 78.04,
+     "palabras": [
+      {
+       "w": "debajo",
+       "ini": 77.2,
+       "fin": 77.54
+      },
+      {
+       "w": "de",
+       "ini": 77.54,
+       "fin": 77.62
+      },
+      {
+       "w": "un",
+       "ini": 77.62,
+       "fin": 77.78
+      },
+      {
+       "w": "garaje.",
+       "ini": 77.78,
+       "fin": 78.04
+      }
+     ]
+    },
+    {
+     "texto": "Se entraba por una",
+     "ini": 78.59,
+     "fin": 79.47,
+     "palabras": [
+      {
+       "w": "Se",
+       "ini": 78.59,
+       "fin": 78.7
+      },
+      {
+       "w": "entraba",
+       "ini": 78.7,
+       "fin": 79.18
+      },
+      {
+       "w": "por",
+       "ini": 79.18,
+       "fin": 79.34
+      },
+      {
+       "w": "una",
+       "ini": 79.34,
+       "fin": 79.47
+      }
+     ]
+    },
+    {
+     "texto": "trampilla de acero,",
+     "ini": 79.5,
+     "fin": 80.45,
+     "palabras": [
+      {
+       "w": "trampilla",
+       "ini": 79.5,
+       "fin": 79.98
+      },
+      {
+       "w": "de",
+       "ini": 79.98,
+       "fin": 80.14
+      },
+      {
+       "w": "acero,",
+       "ini": 80.14,
+       "fin": 80.45
+      }
+     ]
+    },
+    {
+     "texto": "bajando unas escaleras,",
+     "ini": 80.79,
+     "fin": 82.13,
+     "palabras": [
+      {
+       "w": "bajando",
+       "ini": 80.79,
+       "fin": 81.26
+      },
+      {
+       "w": "unas",
+       "ini": 81.26,
+       "fin": 81.5
+      },
+      {
+       "w": "escaleras,",
+       "ini": 81.5,
+       "fin": 82.13
+      }
+     ]
+    },
+    {
+     "texto": "detrás de un armario.",
+     "ini": 82.37,
+     "fin": 83.23,
+     "palabras": [
+      {
+       "w": "detrás",
+       "ini": 82.37,
+       "fin": 82.62
+      },
+      {
+       "w": "de",
+       "ini": 82.62,
+       "fin": 82.78
+      },
+      {
+       "w": "un",
+       "ini": 82.78,
+       "fin": 82.94
+      },
+      {
+       "w": "armario.",
+       "ini": 82.94,
+       "fin": 83.23
+      }
+     ]
+    }
+   ]
+  },
+  "08": {
+   "ini": 83.89,
+   "fin": 87.59,
+   "segmentos": [
+    {
+     "texto": "Tenía diez años.",
+     "ini": 83.89,
+     "fin": 85.34
+    },
+    {
+     "texto": "Y nadie sabía dónde estaba.",
+     "ini": 85.81,
+     "fin": 87.59
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Tenía diez años.",
+     "ini": 83.89,
+     "fin": 85.34,
+     "palabras": [
+      {
+       "w": "Tenía",
+       "ini": 83.89,
+       "fin": 84.31
+      },
+      {
+       "w": "diez",
+       "ini": 84.46,
+       "fin": 84.94
+      },
+      {
+       "w": "años.",
+       "ini": 84.94,
+       "fin": 85.34
+      }
+     ]
+    },
+    {
+     "texto": "Y nadie sabía dónde estaba.",
+     "ini": 85.81,
+     "fin": 87.59,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 85.81,
+       "fin": 85.98
+      },
+      {
+       "w": "nadie",
+       "ini": 85.98,
+       "fin": 86.46
+      },
+      {
+       "w": "sabía",
+       "ini": 86.46,
+       "fin": 86.92
+      },
+      {
+       "w": "dónde",
+       "ini": 86.99,
+       "fin": 87.4
+      },
+      {
+       "w": "estaba.",
+       "ini": 87.46,
+       "fin": 87.59
+      }
+     ]
+    }
+   ]
+  },
+  "09": {
+   "ini": 88.19,
+   "fin": 98.83,
+   "segmentos": [
+    {
+     "texto": "Esa noche, en Viena, una mamá esperaba a su hija.",
+     "ini": 88.19,
+     "fin": 91.3
+    },
+    {
+     "texto": "Y a media hora de ahí, un hombre cerró la puerta del sótano.",
+     "ini": 91.91,
+     "fin": 95.43
+    },
+    {
+     "texto": "El camino... el camino apenas empezaba.",
+     "ini": 96.06,
+     "fin": 98.83
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Esa noche,",
+     "ini": 88.19,
+     "fin": 88.86,
+     "palabras": [
+      {
+       "w": "Esa",
+       "ini": 88.19,
+       "fin": 88.46
+      },
+      {
+       "w": "noche,",
+       "ini": 88.46,
+       "fin": 88.86
+      }
+     ]
+    },
+    {
+     "texto": "en Viena,",
+     "ini": 89.04,
+     "fin": 89.6,
+     "palabras": [
+      {
+       "w": "en",
+       "ini": 89.04,
+       "fin": 89.18
+      },
+      {
+       "w": "Viena,",
+       "ini": 89.18,
+       "fin": 89.6
+      }
+     ]
+    },
+    {
+     "texto": "una mamá esperaba a su hija.",
+     "ini": 89.92,
+     "fin": 91.3,
+     "palabras": [
+      {
+       "w": "una",
+       "ini": 89.92,
+       "fin": 90.06
+      },
+      {
+       "w": "mamá",
+       "ini": 90.06,
+       "fin": 90.46
+      },
+      {
+       "w": "esperaba",
+       "ini": 90.46,
+       "fin": 90.94
+      },
+      {
+       "w": "a",
+       "ini": 90.94,
+       "fin": 91.1
+      },
+      {
+       "w": "su",
+       "ini": 91.1,
+       "fin": 91.18
+      },
+      {
+       "w": "hija.",
+       "ini": 91.18,
+       "fin": 91.3
+      }
+     ]
+    },
+    {
+     "texto": "Y a media hora de ahí,",
+     "ini": 91.91,
+     "fin": 93.18,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 91.91,
+       "fin": 92.01
+      },
+      {
+       "w": "a",
+       "ini": 92.01,
+       "fin": 92.17
+      },
+      {
+       "w": "media",
+       "ini": 92.17,
+       "fin": 92.57
+      },
+      {
+       "w": "hora",
+       "ini": 92.57,
+       "fin": 92.81
+      },
+      {
+       "w": "de",
+       "ini": 92.81,
+       "fin": 92.97
+      },
+      {
+       "w": "ahí,",
+       "ini": 92.97,
+       "fin": 93.18
+      }
+     ]
+    },
+    {
+     "texto": "un hombre cerró",
+     "ini": 93.54,
+     "fin": 94.49,
+     "palabras": [
+      {
+       "w": "un",
+       "ini": 93.54,
+       "fin": 93.61
+      },
+      {
+       "w": "hombre",
+       "ini": 93.61,
+       "fin": 93.93
+      },
+      {
+       "w": "cerró",
+       "ini": 93.93,
+       "fin": 94.49
+      }
+     ]
+    },
+    {
+     "texto": "la puerta del sótano.",
+     "ini": 94.49,
+     "fin": 95.43,
+     "palabras": [
+      {
+       "w": "la",
+       "ini": 94.49,
+       "fin": 94.57
+      },
+      {
+       "w": "puerta",
+       "ini": 94.66,
+       "fin": 94.89
+      },
+      {
+       "w": "del",
+       "ini": 94.89,
+       "fin": 95.05
+      },
+      {
+       "w": "sótano.",
+       "ini": 95.05,
+       "fin": 95.43
+      }
+     ]
+    },
+    {
+     "texto": "El camino...",
+     "ini": 96.06,
+     "fin": 96.82,
+     "palabras": [
+      {
+       "w": "El",
+       "ini": 96.06,
+       "fin": 96.25
+      },
+      {
+       "w": "camino...",
+       "ini": 96.25,
+       "fin": 96.82
+      }
+     ]
+    },
+    {
+     "texto": "el camino apenas empezaba.",
+     "ini": 97.33,
+     "fin": 98.83,
+     "palabras": [
+      {
+       "w": "el",
+       "ini": 97.33,
+       "fin": 97.39
+      },
+      {
+       "w": "camino",
+       "ini": 97.37,
+       "fin": 97.9
+      },
+      {
+       "w": "apenas",
+       "ini": 98.03,
+       "fin": 98.41
+      },
+      {
+       "w": "empezaba.",
+       "ini": 98.41,
+       "fin": 98.83
+      }
+     ]
+    }
+   ]
+  },
+  "10": {
+   "ini": 99.41,
+   "fin": 120.43,
+   "segmentos": [
+    {
+     "texto": "A los doce años, en su segundo año secuestrada, Natascha hizo un pacto con su yo mayor.",
+     "ini": 99.41,
+     "fin": 104.84
+    },
+    {
+     "texto": "Se imaginó a sí misma con dieciocho años, tomándole la mano.",
+     "ini": 105.22,
+     "fin": 108.7
+    },
+    {
+     "texto": "\"Ahora no puedes escapar.",
+     "ini": 109.24,
+     "fin": 110.79
+    },
+    {
+     "texto": "Todavía eres muy pequeña.",
+     "ini": 111.31,
+     "fin": 112.69
+    },
+    {
+     "texto": "Pero cuando cumplas dieciocho, yo voy a vencer al secuestrador y te voy a sacar de esta prisión.",
+     "ini": 113.23,
+     "fin": 118.73
+    },
+    {
+     "texto": "No te voy a dejar sola.\"",
+     "ini": 119.12,
+     "fin": 120.43
+    }
+   ],
+   "subs": [
+    {
+     "texto": "A los doce años,",
+     "ini": 99.41,
+     "fin": 100.47,
+     "palabras": [
+      {
+       "w": "A",
+       "ini": 99.41,
+       "fin": 99.47
+      },
+      {
+       "w": "los",
+       "ini": 99.45,
+       "fin": 99.69
+      },
+      {
+       "w": "doce",
+       "ini": 99.69,
+       "fin": 100.09
+      },
+      {
+       "w": "años,",
+       "ini": 100.09,
+       "fin": 100.47
+      }
+     ]
+    },
+    {
+     "texto": "en su segundo año secuestrada,",
+     "ini": 100.61,
+     "fin": 102.37,
+     "palabras": [
+      {
+       "w": "en",
+       "ini": 100.61,
+       "fin": 100.73
+      },
+      {
+       "w": "su",
+       "ini": 100.73,
+       "fin": 100.89
+      },
+      {
+       "w": "segundo",
+       "ini": 100.89,
+       "fin": 101.37
+      },
+      {
+       "w": "año",
+       "ini": 101.37,
+       "fin": 101.69
+      },
+      {
+       "w": "secuestrada,",
+       "ini": 101.69,
+       "fin": 102.37
+      }
+     ]
+    },
+    {
+     "texto": "Natascha hizo un pacto",
+     "ini": 102.66,
+     "fin": 103.73,
+     "palabras": [
+      {
+       "w": "Natascha",
+       "ini": 102.66,
+       "fin": 103.13
+      },
+      {
+       "w": "hizo",
+       "ini": 103.13,
+       "fin": 103.45
+      },
+      {
+       "w": "un",
+       "ini": 103.45,
+       "fin": 103.53
+      },
+      {
+       "w": "pacto",
+       "ini": 103.6,
+       "fin": 103.73
+      }
+     ]
+    },
+    {
+     "texto": "con su yo mayor.",
+     "ini": 103.85,
+     "fin": 104.84,
+     "palabras": [
+      {
+       "w": "con",
+       "ini": 103.85,
+       "fin": 104.01
+      },
+      {
+       "w": "su",
+       "ini": 104.01,
+       "fin": 104.25
+      },
+      {
+       "w": "yo",
+       "ini": 104.25,
+       "fin": 104.57
+      },
+      {
+       "w": "mayor.",
+       "ini": 104.57,
+       "fin": 104.84
+      }
+     ]
+    },
+    {
+     "texto": "Se imaginó a sí misma",
+     "ini": 105.22,
+     "fin": 106.49,
+     "palabras": [
+      {
+       "w": "Se",
+       "ini": 105.22,
+       "fin": 105.29
+      },
+      {
+       "w": "imaginó",
+       "ini": 105.29,
+       "fin": 105.85
+      },
+      {
+       "w": "a",
+       "ini": 105.85,
+       "fin": 106.01
+      },
+      {
+       "w": "sí",
+       "ini": 106.01,
+       "fin": 106.17
+      },
+      {
+       "w": "misma",
+       "ini": 106.17,
+       "fin": 106.49
+      }
+     ]
+    },
+    {
+     "texto": "con dieciocho años,",
+     "ini": 106.49,
+     "fin": 107.66,
+     "palabras": [
+      {
+       "w": "con",
+       "ini": 106.49,
+       "fin": 106.65
+      },
+      {
+       "w": "dieciocho",
+       "ini": 106.65,
+       "fin": 107.29
+      },
+      {
+       "w": "años,",
+       "ini": 107.29,
+       "fin": 107.66
+      }
+     ]
+    },
+    {
+     "texto": "tomándole la mano.",
+     "ini": 107.87,
+     "fin": 108.7,
+     "palabras": [
+      {
+       "w": "tomándole",
+       "ini": 107.87,
+       "fin": 108.49
+      },
+      {
+       "w": "la",
+       "ini": 108.49,
+       "fin": 108.57
+      },
+      {
+       "w": "mano.",
+       "ini": 108.57,
+       "fin": 108.7
+      }
+     ]
+    },
+    {
+     "texto": "\"Ahora no puedes escapar.",
+     "ini": 109.24,
+     "fin": 110.79,
+     "palabras": [
+      {
+       "w": "\"Ahora",
+       "ini": 109.24,
+       "fin": 109.68
+      },
+      {
+       "w": "no",
+       "ini": 109.68,
+       "fin": 109.87
+      },
+      {
+       "w": "puedes",
+       "ini": 109.97,
+       "fin": 110.32
+      },
+      {
+       "w": "escapar.",
+       "ini": 110.32,
+       "fin": 110.79
+      }
+     ]
+    },
+    {
+     "texto": "Todavía eres muy pequeña.",
+     "ini": 111.31,
+     "fin": 112.69,
+     "palabras": [
+      {
+       "w": "Todavía",
+       "ini": 111.31,
+       "fin": 111.76
+      },
+      {
+       "w": "eres",
+       "ini": 111.76,
+       "fin": 112.08
+      },
+      {
+       "w": "muy",
+       "ini": 112.08,
+       "fin": 112.25
+      },
+      {
+       "w": "pequeña.",
+       "ini": 112.32,
+       "fin": 112.69
+      }
+     ]
+    },
+    {
+     "texto": "Pero cuando cumplas dieciocho,",
+     "ini": 113.23,
+     "fin": 114.74,
+     "palabras": [
+      {
+       "w": "Pero",
+       "ini": 113.23,
+       "fin": 113.36
+      },
+      {
+       "w": "cuando",
+       "ini": 113.36,
+       "fin": 113.6
+      },
+      {
+       "w": "cumplas",
+       "ini": 113.6,
+       "fin": 114.16
+      },
+      {
+       "w": "dieciocho,",
+       "ini": 114.16,
+       "fin": 114.74
+      }
+     ]
+    },
+    {
+     "texto": "yo voy a vencer al secuestrador",
+     "ini": 115.04,
+     "fin": 116.83,
+     "palabras": [
+      {
+       "w": "yo",
+       "ini": 115.04,
+       "fin": 115.2
+      },
+      {
+       "w": "voy",
+       "ini": 115.2,
+       "fin": 115.44
+      },
+      {
+       "w": "a",
+       "ini": 115.44,
+       "fin": 115.52
+      },
+      {
+       "w": "vencer",
+       "ini": 115.52,
+       "fin": 115.92
+      },
+      {
+       "w": "al",
+       "ini": 115.92,
+       "fin": 116.08
+      },
+      {
+       "w": "secuestrador",
+       "ini": 116.08,
+       "fin": 116.83
+      }
+     ]
+    },
+    {
+     "texto": "y te voy a sacar de esta prisión.",
+     "ini": 116.92,
+     "fin": 118.73,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 116.92,
+       "fin": 117.02
+      },
+      {
+       "w": "te",
+       "ini": 117.07,
+       "fin": 117.2
+      },
+      {
+       "w": "voy",
+       "ini": 117.2,
+       "fin": 117.44
+      },
+      {
+       "w": "a",
+       "ini": 117.44,
+       "fin": 117.6
+      },
+      {
+       "w": "sacar",
+       "ini": 117.6,
+       "fin": 117.99
+      },
+      {
+       "w": "de",
+       "ini": 118.0,
+       "fin": 118.2
+      },
+      {
+       "w": "esta",
+       "ini": 118.24,
+       "fin": 118.4
+      },
+      {
+       "w": "prisión.",
+       "ini": 118.4,
+       "fin": 118.73
+      }
+     ]
+    },
+    {
+     "texto": "No te voy a dejar sola.\"",
+     "ini": 119.12,
+     "fin": 120.43,
+     "palabras": [
+      {
+       "w": "No",
+       "ini": 119.12,
+       "fin": 119.36
+      },
+      {
+       "w": "te",
+       "ini": 119.36,
+       "fin": 119.52
+      },
+      {
+       "w": "voy",
+       "ini": 119.52,
+       "fin": 119.68
+      },
+      {
+       "w": "a",
+       "ini": 119.68,
+       "fin": 119.84
+      },
+      {
+       "w": "dejar",
+       "ini": 119.84,
+       "fin": 120.16
+      },
+      {
+       "w": "sola.\"",
+       "ini": 120.16,
+       "fin": 120.43
+      }
+     ]
+    }
+   ]
+  },
+  "11": {
+   "ini": 120.92,
+   "fin": 130.63,
+   "segmentos": [
+    {
+     "texto": "Pero él le mintió: le dijo que sus papás nunca habían pagado un rescate y que no la querían.",
+     "ini": 120.92,
+     "fin": 126.72
+    },
+    {
+     "texto": "\"Ya viste mi cara.",
+     "ini": 127.22,
+     "fin": 128.15
+    },
+    {
+     "texto": "Ahora nunca te voy a dejar ir.\"",
+     "ini": 128.62,
+     "fin": 130.63
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Pero él le mintió:",
+     "ini": 120.92,
+     "fin": 122.16,
+     "palabras": [
+      {
+       "w": "Pero",
+       "ini": 120.92,
+       "fin": 121.12
+      },
+      {
+       "w": "él",
+       "ini": 121.12,
+       "fin": 121.44
+      },
+      {
+       "w": "le",
+       "ini": 121.44,
+       "fin": 121.68
+      },
+      {
+       "w": "mintió:",
+       "ini": 121.68,
+       "fin": 122.16
+      }
+     ]
+    },
+    {
+     "texto": "le dijo que sus papás nunca",
+     "ini": 122.66,
+     "fin": 124.16,
+     "palabras": [
+      {
+       "w": "le",
+       "ini": 122.66,
+       "fin": 122.72
+      },
+      {
+       "w": "dijo",
+       "ini": 122.72,
+       "fin": 123.03
+      },
+      {
+       "w": "que",
+       "ini": 123.04,
+       "fin": 123.2
+      },
+      {
+       "w": "sus",
+       "ini": 123.2,
+       "fin": 123.32
+      },
+      {
+       "w": "papás",
+       "ini": 123.36,
+       "fin": 123.84
+      },
+      {
+       "w": "nunca",
+       "ini": 123.84,
+       "fin": 124.16
+      }
+     ]
+    },
+    {
+     "texto": "habían pagado un rescate",
+     "ini": 124.16,
+     "fin": 125.58,
+     "palabras": [
+      {
+       "w": "habían",
+       "ini": 124.16,
+       "fin": 124.48
+      },
+      {
+       "w": "pagado",
+       "ini": 124.48,
+       "fin": 124.88
+      },
+      {
+       "w": "un",
+       "ini": 124.88,
+       "fin": 125.04
+      },
+      {
+       "w": "rescate",
+       "ini": 125.04,
+       "fin": 125.58
+      }
+     ]
+    },
+    {
+     "texto": "y que no la querían.",
+     "ini": 125.73,
+     "fin": 126.72,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 125.73,
+       "fin": 125.83
+      },
+      {
+       "w": "que",
+       "ini": 125.86,
+       "fin": 126.0
+      },
+      {
+       "w": "no",
+       "ini": 126.0,
+       "fin": 126.24
+      },
+      {
+       "w": "la",
+       "ini": 126.24,
+       "fin": 126.36
+      },
+      {
+       "w": "querían.",
+       "ini": 126.4,
+       "fin": 126.72
+      }
+     ]
+    },
+    {
+     "texto": "\"Ya viste mi cara.",
+     "ini": 127.22,
+     "fin": 128.15,
+     "palabras": [
+      {
+       "w": "\"Ya",
+       "ini": 127.22,
+       "fin": 127.36
+      },
+      {
+       "w": "viste",
+       "ini": 127.36,
+       "fin": 127.76
+      },
+      {
+       "w": "mi",
+       "ini": 127.76,
+       "fin": 127.92
+      },
+      {
+       "w": "cara.",
+       "ini": 127.92,
+       "fin": 128.15
+      }
+     ]
+    },
+    {
+     "texto": "Ahora nunca te voy a dejar ir.\"",
+     "ini": 128.62,
+     "fin": 130.63,
+     "palabras": [
+      {
+       "w": "Ahora",
+       "ini": 128.62,
+       "fin": 129.04
+      },
+      {
+       "w": "nunca",
+       "ini": 129.04,
+       "fin": 129.36
+      },
+      {
+       "w": "te",
+       "ini": 129.36,
+       "fin": 129.52
+      },
+      {
+       "w": "voy",
+       "ini": 129.52,
+       "fin": 129.76
+      },
+      {
+       "w": "a",
+       "ini": 129.76,
+       "fin": 129.92
+      },
+      {
+       "w": "dejar",
+       "ini": 129.92,
+       "fin": 130.22
+      },
+      {
+       "w": "ir.\"",
+       "ini": 130.53,
+       "fin": 130.63
+      }
+     ]
+    }
+   ]
+  },
+  "12": {
+   "ini": 130.81,
+   "fin": 137.37,
+   "segmentos": [
+    {
+     "texto": "La primera noche, le pidió que la arropara y le leyera un cuento.",
+     "ini": 130.81,
+     "fin": 134.12
+    },
+    {
+     "texto": "Cualquier cosa para fingir que todo era normal.",
+     "ini": 134.67,
+     "fin": 137.37
+    }
+   ],
+   "subs": [
+    {
+     "texto": "La primera noche,",
+     "ini": 130.81,
+     "fin": 131.74,
+     "palabras": [
+      {
+       "w": "La",
+       "ini": 130.81,
+       "fin": 130.94
+      },
+      {
+       "w": "primera",
+       "ini": 130.96,
+       "fin": 131.28
+      },
+      {
+       "w": "noche,",
+       "ini": 131.28,
+       "fin": 131.74
+      }
+     ]
+    },
+    {
+     "texto": "le pidió que la arropara",
+     "ini": 131.91,
+     "fin": 133.12,
+     "palabras": [
+      {
+       "w": "le",
+       "ini": 131.91,
+       "fin": 131.97
+      },
+      {
+       "w": "pidió",
+       "ini": 131.92,
+       "fin": 132.16
+      },
+      {
+       "w": "que",
+       "ini": 132.16,
+       "fin": 132.4
+      },
+      {
+       "w": "la",
+       "ini": 132.4,
+       "fin": 132.64
+      },
+      {
+       "w": "arropara",
+       "ini": 132.64,
+       "fin": 133.12
+      }
+     ]
+    },
+    {
+     "texto": "y le leyera un cuento.",
+     "ini": 133.12,
+     "fin": 134.12,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 133.12,
+       "fin": 133.2
+      },
+      {
+       "w": "le",
+       "ini": 133.2,
+       "fin": 133.36
+      },
+      {
+       "w": "leyera",
+       "ini": 133.36,
+       "fin": 133.85
+      },
+      {
+       "w": "un",
+       "ini": 133.92,
+       "fin": 134.0
+      },
+      {
+       "w": "cuento.",
+       "ini": 134.0,
+       "fin": 134.12
+      }
+     ]
+    },
+    {
+     "texto": "Cualquier cosa para fingir",
+     "ini": 134.67,
+     "fin": 136.32,
+     "palabras": [
+      {
+       "w": "Cualquier",
+       "ini": 134.67,
+       "fin": 135.2
+      },
+      {
+       "w": "cosa",
+       "ini": 135.2,
+       "fin": 135.52
+      },
+      {
+       "w": "para",
+       "ini": 135.52,
+       "fin": 135.76
+      },
+      {
+       "w": "fingir",
+       "ini": 135.76,
+       "fin": 136.32
+      }
+     ]
+    },
+    {
+     "texto": "que todo era normal.",
+     "ini": 136.32,
+     "fin": 137.37,
+     "palabras": [
+      {
+       "w": "que",
+       "ini": 136.32,
+       "fin": 136.42
+      },
+      {
+       "w": "todo",
+       "ini": 136.53,
+       "fin": 136.8
+      },
+      {
+       "w": "era",
+       "ini": 136.8,
+       "fin": 137.04
+      },
+      {
+       "w": "normal.",
+       "ini": 137.04,
+       "fin": 137.37
+      }
+     ]
+    }
+   ]
+  },
+  "13": {
+   "ini": 137.85,
+   "fin": 149.55,
+   "segmentos": [
+    {
+     "texto": "En ese cuarto sin ventanas, debajo de un garaje, tenía una cama, un baño, libros, una radio y una tele.",
+     "ini": 137.85,
+     "fin": 145.37
+    },
+    {
+     "texto": "Y una voz por un intercomunicador le daba órdenes a cualquier hora.",
+     "ini": 145.9,
+     "fin": 149.55
+    }
+   ],
+   "subs": [
+    {
+     "texto": "En ese cuarto sin ventanas,",
+     "ini": 137.85,
+     "fin": 139.45,
+     "palabras": [
+      {
+       "w": "En",
+       "ini": 137.85,
+       "fin": 137.92
+      },
+      {
+       "w": "ese",
+       "ini": 137.92,
+       "fin": 138.16
+      },
+      {
+       "w": "cuarto",
+       "ini": 138.16,
+       "fin": 138.64
+      },
+      {
+       "w": "sin",
+       "ini": 138.64,
+       "fin": 138.88
+      },
+      {
+       "w": "ventanas,",
+       "ini": 138.88,
+       "fin": 139.45
+      }
+     ]
+    },
+    {
+     "texto": "debajo de un garaje,",
+     "ini": 139.6,
+     "fin": 140.67,
+     "palabras": [
+      {
+       "w": "debajo",
+       "ini": 139.6,
+       "fin": 140.0
+      },
+      {
+       "w": "de",
+       "ini": 140.0,
+       "fin": 140.08
+      },
+      {
+       "w": "un",
+       "ini": 140.08,
+       "fin": 140.24
+      },
+      {
+       "w": "garaje,",
+       "ini": 140.24,
+       "fin": 140.67
+      }
+     ]
+    },
+    {
+     "texto": "tenía una cama,",
+     "ini": 140.96,
+     "fin": 142.16,
+     "palabras": [
+      {
+       "w": "tenía",
+       "ini": 140.96,
+       "fin": 141.28
+      },
+      {
+       "w": "una",
+       "ini": 141.28,
+       "fin": 141.52
+      },
+      {
+       "w": "cama,",
+       "ini": 141.52,
+       "fin": 142.16
+      }
+     ]
+    },
+    {
+     "texto": "un baño,",
+     "ini": 142.16,
+     "fin": 142.79,
+     "palabras": [
+      {
+       "w": "un",
+       "ini": 142.16,
+       "fin": 142.32
+      },
+      {
+       "w": "baño,",
+       "ini": 142.32,
+       "fin": 142.79
+      }
+     ]
+    },
+    {
+     "texto": "libros,",
+     "ini": 143.04,
+     "fin": 143.64,
+     "palabras": [
+      {
+       "w": "libros,",
+       "ini": 143.04,
+       "fin": 143.64
+      }
+     ]
+    },
+    {
+     "texto": "una radio y una tele.",
+     "ini": 144.0,
+     "fin": 145.37,
+     "palabras": [
+      {
+       "w": "una",
+       "ini": 144.0,
+       "fin": 144.24
+      },
+      {
+       "w": "radio",
+       "ini": 144.24,
+       "fin": 144.69
+      },
+      {
+       "w": "y",
+       "ini": 144.85,
+       "fin": 144.96
+      },
+      {
+       "w": "una",
+       "ini": 144.96,
+       "fin": 145.18
+      },
+      {
+       "w": "tele.",
+       "ini": 145.25,
+       "fin": 145.37
+      }
+     ]
+    },
+    {
+     "texto": "Y una voz por un intercomunicador",
+     "ini": 145.9,
+     "fin": 147.76,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 145.9,
+       "fin": 146.0
+      },
+      {
+       "w": "una",
+       "ini": 146.0,
+       "fin": 146.24
+      },
+      {
+       "w": "voz",
+       "ini": 146.24,
+       "fin": 146.48
+      },
+      {
+       "w": "por",
+       "ini": 146.48,
+       "fin": 146.64
+      },
+      {
+       "w": "un",
+       "ini": 146.64,
+       "fin": 146.88
+      },
+      {
+       "w": "intercomunicador",
+       "ini": 146.88,
+       "fin": 147.76
+      }
+     ]
+    },
+    {
+     "texto": "le daba órdenes a cualquier hora.",
+     "ini": 147.76,
+     "fin": 149.55,
+     "palabras": [
+      {
+       "w": "le",
+       "ini": 147.76,
+       "fin": 147.92
+      },
+      {
+       "w": "daba",
+       "ini": 147.92,
+       "fin": 148.24
+      },
+      {
+       "w": "órdenes",
+       "ini": 148.24,
+       "fin": 148.72
+      },
+      {
+       "w": "a",
+       "ini": 148.72,
+       "fin": 148.88
+      },
+      {
+       "w": "cualquier",
+       "ini": 148.88,
+       "fin": 149.36
+      },
+      {
+       "w": "hora.",
+       "ini": 149.36,
+       "fin": 149.55
+      }
+     ]
+    }
+   ]
+  },
+  "14": {
+   "ini": 149.96,
+   "fin": 159.33,
+   "segmentos": [
+    {
+     "texto": "Él controlaba la luz y la comida.",
+     "ini": 149.96,
+     "fin": 152.02
+    },
+    {
+     "texto": "Pero Natascha empezó a contar.",
+     "ini": 152.51,
+     "fin": 154.13
+    },
+    {
+     "texto": "Contaba los días.",
+     "ini": 154.59,
+     "fin": 155.7
+    },
+    {
+     "texto": "Leía, estudiaba, memorizaba sus rutinas.",
+     "ini": 155.99,
+     "fin": 159.33
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Él controlaba la luz y la comida.",
+     "ini": 149.96,
+     "fin": 152.02,
+     "palabras": [
+      {
+       "w": "Él",
+       "ini": 149.96,
+       "fin": 150.16
+      },
+      {
+       "w": "controlaba",
+       "ini": 150.16,
+       "fin": 150.88
+      },
+      {
+       "w": "la",
+       "ini": 150.88,
+       "fin": 151.04
+      },
+      {
+       "w": "luz",
+       "ini": 151.04,
+       "fin": 151.28
+      },
+      {
+       "w": "y",
+       "ini": 151.28,
+       "fin": 151.52
+      },
+      {
+       "w": "la",
+       "ini": 151.52,
+       "fin": 151.68
+      },
+      {
+       "w": "comida.",
+       "ini": 151.68,
+       "fin": 152.02
+      }
+     ]
+    },
+    {
+     "texto": "Pero Natascha empezó a contar.",
+     "ini": 152.51,
+     "fin": 154.13,
+     "palabras": [
+      {
+       "w": "Pero",
+       "ini": 152.51,
+       "fin": 152.57
+      },
+      {
+       "w": "Natascha",
+       "ini": 152.57,
+       "fin": 153.29
+      },
+      {
+       "w": "empezó",
+       "ini": 153.29,
+       "fin": 153.69
+      },
+      {
+       "w": "a",
+       "ini": 153.69,
+       "fin": 153.85
+      },
+      {
+       "w": "contar.",
+       "ini": 153.85,
+       "fin": 154.13
+      }
+     ]
+    },
+    {
+     "texto": "Contaba los días.",
+     "ini": 154.59,
+     "fin": 155.7,
+     "palabras": [
+      {
+       "w": "Contaba",
+       "ini": 154.59,
+       "fin": 155.13
+      },
+      {
+       "w": "los",
+       "ini": 155.13,
+       "fin": 155.22
+      },
+      {
+       "w": "días.",
+       "ini": 155.29,
+       "fin": 155.7
+      }
+     ]
+    },
+    {
+     "texto": "Leía, estudiaba,",
+     "ini": 155.99,
+     "fin": 157.59,
+     "palabras": [
+      {
+       "w": "Leía,",
+       "ini": 155.99,
+       "fin": 156.81
+      },
+      {
+       "w": "estudiaba,",
+       "ini": 156.81,
+       "fin": 157.59
+      }
+     ]
+    },
+    {
+     "texto": "memorizaba sus rutinas.",
+     "ini": 157.89,
+     "fin": 159.33,
+     "palabras": [
+      {
+       "w": "memorizaba",
+       "ini": 157.89,
+       "fin": 158.57
+      },
+      {
+       "w": "sus",
+       "ini": 158.57,
+       "fin": 158.81
+      },
+      {
+       "w": "rutinas.",
+       "ini": 158.81,
+       "fin": 159.33
+      }
+     ]
+    }
+   ]
+  },
+  "15": {
+   "ini": 159.69,
+   "fin": 174.15,
+   "segmentos": [
+    {
+     "texto": "Los primeros seis meses no salió del cuarto nunca.",
+     "ini": 159.69,
+     "fin": 162.71
+    },
+    {
+     "texto": "Después la subió a la casa, de día, a limpiar y a remodelar.",
+     "ini": 163.14,
+     "fin": 166.96
+    },
+    {
+     "texto": "De noche, al sótano, a dormir.",
+     "ini": 167.42,
+     "fin": 169.46
+    },
+    {
+     "texto": "La golpeaba.",
+     "ini": 170.01,
+     "fin": 170.75
+    },
+    {
+     "texto": "La dejaba sin comer, para que no tuviera fuerza para huir.",
+     "ini": 171.1,
+     "fin": 174.15
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Los primeros seis meses",
+     "ini": 159.69,
+     "fin": 161.05,
+     "palabras": [
+      {
+       "w": "Los",
+       "ini": 159.69,
+       "fin": 159.83
+      },
+      {
+       "w": "primeros",
+       "ini": 159.87,
+       "fin": 160.25
+      },
+      {
+       "w": "seis",
+       "ini": 160.25,
+       "fin": 160.57
+      },
+      {
+       "w": "meses",
+       "ini": 160.57,
+       "fin": 161.05
+      }
+     ]
+    },
+    {
+     "texto": "no salió del cuarto nunca.",
+     "ini": 161.05,
+     "fin": 162.71,
+     "palabras": [
+      {
+       "w": "no",
+       "ini": 161.05,
+       "fin": 161.21
+      },
+      {
+       "w": "salió",
+       "ini": 161.21,
+       "fin": 161.61
+      },
+      {
+       "w": "del",
+       "ini": 161.61,
+       "fin": 161.85
+      },
+      {
+       "w": "cuarto",
+       "ini": 161.85,
+       "fin": 162.45
+      },
+      {
+       "w": "nunca.",
+       "ini": 162.45,
+       "fin": 162.71
+      }
+     ]
+    },
+    {
+     "texto": "Después la subió a la casa,",
+     "ini": 163.14,
+     "fin": 164.51,
+     "palabras": [
+      {
+       "w": "Después",
+       "ini": 163.14,
+       "fin": 163.45
+      },
+      {
+       "w": "la",
+       "ini": 163.45,
+       "fin": 163.69
+      },
+      {
+       "w": "subió",
+       "ini": 163.69,
+       "fin": 164.17
+      },
+      {
+       "w": "a",
+       "ini": 164.17,
+       "fin": 164.25
+      },
+      {
+       "w": "la",
+       "ini": 164.25,
+       "fin": 164.33
+      },
+      {
+       "w": "casa,",
+       "ini": 164.33,
+       "fin": 164.51
+      }
+     ]
+    },
+    {
+     "texto": "de día,",
+     "ini": 164.85,
+     "fin": 165.27,
+     "palabras": [
+      {
+       "w": "de",
+       "ini": 164.85,
+       "fin": 165.04
+      },
+      {
+       "w": "día,",
+       "ini": 165.05,
+       "fin": 165.27
+      }
+     ]
+    },
+    {
+     "texto": "a limpiar y a remodelar.",
+     "ini": 165.57,
+     "fin": 166.96,
+     "palabras": [
+      {
+       "w": "a",
+       "ini": 165.57,
+       "fin": 165.63
+      },
+      {
+       "w": "limpiar",
+       "ini": 165.61,
+       "fin": 166.17
+      },
+      {
+       "w": "y",
+       "ini": 166.17,
+       "fin": 166.33
+      },
+      {
+       "w": "a",
+       "ini": 166.33,
+       "fin": 166.41
+      },
+      {
+       "w": "remodelar.",
+       "ini": 166.41,
+       "fin": 166.96
+      }
+     ]
+    },
+    {
+     "texto": "De noche,",
+     "ini": 167.42,
+     "fin": 167.98,
+     "palabras": [
+      {
+       "w": "De",
+       "ini": 167.42,
+       "fin": 167.53
+      },
+      {
+       "w": "noche,",
+       "ini": 167.53,
+       "fin": 167.98
+      }
+     ]
+    },
+    {
+     "texto": "al sótano,",
+     "ini": 168.2,
+     "fin": 168.71,
+     "palabras": [
+      {
+       "w": "al",
+       "ini": 168.2,
+       "fin": 168.33
+      },
+      {
+       "w": "sótano,",
+       "ini": 168.33,
+       "fin": 168.71
+      }
+     ]
+    },
+    {
+     "texto": "a dormir.",
+     "ini": 169.1,
+     "fin": 169.46,
+     "palabras": [
+      {
+       "w": "a",
+       "ini": 169.1,
+       "fin": 169.2
+      },
+      {
+       "w": "dormir.",
+       "ini": 169.21,
+       "fin": 169.46
+      }
+     ]
+    },
+    {
+     "texto": "La golpeaba.",
+     "ini": 170.01,
+     "fin": 170.75,
+     "palabras": [
+      {
+       "w": "La",
+       "ini": 170.01,
+       "fin": 170.12
+      },
+      {
+       "w": "golpeaba.",
+       "ini": 170.12,
+       "fin": 170.75
+      }
+     ]
+    },
+    {
+     "texto": "La dejaba sin comer,",
+     "ini": 171.1,
+     "fin": 172.13,
+     "palabras": [
+      {
+       "w": "La",
+       "ini": 171.1,
+       "fin": 171.16
+      },
+      {
+       "w": "dejaba",
+       "ini": 171.16,
+       "fin": 171.64
+      },
+      {
+       "w": "sin",
+       "ini": 171.64,
+       "fin": 171.8
+      },
+      {
+       "w": "comer,",
+       "ini": 171.8,
+       "fin": 172.13
+      }
+     ]
+    },
+    {
+     "texto": "para que no tuviera",
+     "ini": 172.43,
+     "fin": 173.33,
+     "palabras": [
+      {
+       "w": "para",
+       "ini": 172.43,
+       "fin": 172.59
+      },
+      {
+       "w": "que",
+       "ini": 172.63,
+       "fin": 172.76
+      },
+      {
+       "w": "no",
+       "ini": 172.76,
+       "fin": 172.92
+      },
+      {
+       "w": "tuviera",
+       "ini": 172.92,
+       "fin": 173.33
+      }
+     ]
+    },
+    {
+     "texto": "fuerza para huir.",
+     "ini": 173.46,
+     "fin": 174.15,
+     "palabras": [
+      {
+       "w": "fuerza",
+       "ini": 173.46,
+       "fin": 173.72
+      },
+      {
+       "w": "para",
+       "ini": 173.72,
+       "fin": 173.96
+      },
+      {
+       "w": "huir.",
+       "ini": 173.96,
+       "fin": 174.15
+      }
+     ]
+    }
+   ]
+  },
+  "16": {
+   "ini": 174.47,
+   "fin": 186.22,
+   "segmentos": [
+    {
+     "texto": "Y le dijo una cosa que la dejó quieta por años: que las puertas y las ventanas tenían explosivos, y que él llevaba una pistola.",
+     "ini": 174.47,
+     "fin": 182.94
+    },
+    {
+     "texto": "Que si intentaba escapar, morían todos.",
+     "ini": 183.6,
+     "fin": 186.22
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Y le dijo una cosa",
+     "ini": 174.47,
+     "fin": 175.48,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 174.47,
+       "fin": 174.6
+      },
+      {
+       "w": "le",
+       "ini": 174.6,
+       "fin": 174.68
+      },
+      {
+       "w": "dijo",
+       "ini": 174.68,
+       "fin": 175.0
+      },
+      {
+       "w": "una",
+       "ini": 175.0,
+       "fin": 175.24
+      },
+      {
+       "w": "cosa",
+       "ini": 175.24,
+       "fin": 175.48
+      }
+     ]
+    },
+    {
+     "texto": "que la dejó quieta por años:",
+     "ini": 175.48,
+     "fin": 177.28,
+     "palabras": [
+      {
+       "w": "que",
+       "ini": 175.48,
+       "fin": 175.64
+      },
+      {
+       "w": "la",
+       "ini": 175.64,
+       "fin": 175.8
+      },
+      {
+       "w": "dejó",
+       "ini": 175.8,
+       "fin": 176.2
+      },
+      {
+       "w": "quieta",
+       "ini": 176.2,
+       "fin": 176.68
+      },
+      {
+       "w": "por",
+       "ini": 176.68,
+       "fin": 176.92
+      },
+      {
+       "w": "años:",
+       "ini": 176.92,
+       "fin": 177.28
+      }
+     ]
+    },
+    {
+     "texto": "que las puertas y las ventanas",
+     "ini": 177.88,
+     "fin": 179.53,
+     "palabras": [
+      {
+       "w": "que",
+       "ini": 177.88,
+       "fin": 177.96
+      },
+      {
+       "w": "las",
+       "ini": 177.96,
+       "fin": 178.16
+      },
+      {
+       "w": "puertas",
+       "ini": 178.29,
+       "fin": 178.6
+      },
+      {
+       "w": "y",
+       "ini": 178.6,
+       "fin": 178.76
+      },
+      {
+       "w": "las",
+       "ini": 178.76,
+       "fin": 179.0
+      },
+      {
+       "w": "ventanas",
+       "ini": 179.0,
+       "fin": 179.53
+      }
+     ]
+    },
+    {
+     "texto": "tenían explosivos,",
+     "ini": 179.6,
+     "fin": 180.77,
+     "palabras": [
+      {
+       "w": "tenían",
+       "ini": 179.6,
+       "fin": 180.04
+      },
+      {
+       "w": "explosivos,",
+       "ini": 180.04,
+       "fin": 180.77
+      }
+     ]
+    },
+    {
+     "texto": "y que él llevaba una pistola.",
+     "ini": 181.2,
+     "fin": 182.94,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 181.2,
+       "fin": 181.26
+      },
+      {
+       "w": "que",
+       "ini": 181.24,
+       "fin": 181.48
+      },
+      {
+       "w": "él",
+       "ini": 181.48,
+       "fin": 181.72
+      },
+      {
+       "w": "llevaba",
+       "ini": 181.72,
+       "fin": 182.28
+      },
+      {
+       "w": "una",
+       "ini": 182.28,
+       "fin": 182.52
+      },
+      {
+       "w": "pistola.",
+       "ini": 182.52,
+       "fin": 182.94
+      }
+     ]
+    },
+    {
+     "texto": "Que si intentaba escapar,",
+     "ini": 183.6,
+     "fin": 184.79,
+     "palabras": [
+      {
+       "w": "Que",
+       "ini": 183.6,
+       "fin": 183.66
+      },
+      {
+       "w": "si",
+       "ini": 183.66,
+       "fin": 183.82
+      },
+      {
+       "w": "intentaba",
+       "ini": 183.82,
+       "fin": 184.38
+      },
+      {
+       "w": "escapar,",
+       "ini": 184.38,
+       "fin": 184.79
+      }
+     ]
+    },
+    {
+     "texto": "morían todos.",
+     "ini": 185.19,
+     "fin": 186.22,
+     "palabras": [
+      {
+       "w": "morían",
+       "ini": 185.19,
+       "fin": 185.82
+      },
+      {
+       "w": "todos.",
+       "ini": 185.82,
+       "fin": 186.22
+      }
+     ]
+    }
+   ]
+  },
+  "17": {
+   "ini": 186.7,
+   "fin": 193.12,
+   "segmentos": [
+    {
+     "texto": "¡Si huyes, nos mata!",
+     "ini": 186.7,
+     "fin": 188.06
+    },
+    {
+     "texto": "Y ella se lo creyó.",
+     "ini": 188.45,
+     "fin": 189.55
+    },
+    {
+     "texto": "Tenía diez años, y no había nadie más.",
+     "ini": 190.12,
+     "fin": 193.12
+    }
+   ],
+   "subs": [
+    {
+     "texto": "¡Si huyes,",
+     "ini": 186.7,
+     "fin": 187.42,
+     "palabras": [
+      {
+       "w": "¡Si",
+       "ini": 186.7,
+       "fin": 186.78
+      },
+      {
+       "w": "huyes,",
+       "ini": 186.78,
+       "fin": 187.42
+      }
+     ]
+    },
+    {
+     "texto": "nos mata!",
+     "ini": 187.42,
+     "fin": 188.06,
+     "palabras": [
+      {
+       "w": "nos",
+       "ini": 187.42,
+       "fin": 187.66
+      },
+      {
+       "w": "mata!",
+       "ini": 187.66,
+       "fin": 188.06
+      }
+     ]
+    },
+    {
+     "texto": "Y ella se lo creyó.",
+     "ini": 188.45,
+     "fin": 189.55,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 188.45,
+       "fin": 188.54
+      },
+      {
+       "w": "ella",
+       "ini": 188.54,
+       "fin": 188.86
+      },
+      {
+       "w": "se",
+       "ini": 188.86,
+       "fin": 189.02
+      },
+      {
+       "w": "lo",
+       "ini": 189.02,
+       "fin": 189.18
+      },
+      {
+       "w": "creyó.",
+       "ini": 189.18,
+       "fin": 189.55
+      }
+     ]
+    },
+    {
+     "texto": "Tenía diez años,",
+     "ini": 190.12,
+     "fin": 191.37,
+     "palabras": [
+      {
+       "w": "Tenía",
+       "ini": 190.12,
+       "fin": 190.46
+      },
+      {
+       "w": "diez",
+       "ini": 190.59,
+       "fin": 191.02
+      },
+      {
+       "w": "años,",
+       "ini": 191.02,
+       "fin": 191.37
+      }
+     ]
+    },
+    {
+     "texto": "y no había nadie más.",
+     "ini": 191.79,
+     "fin": 193.12,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 191.79,
+       "fin": 191.85
+      },
+      {
+       "w": "no",
+       "ini": 191.82,
+       "fin": 192.06
+      },
+      {
+       "w": "había",
+       "ini": 192.1,
+       "fin": 192.38
+      },
+      {
+       "w": "nadie",
+       "ini": 192.38,
+       "fin": 192.73
+      },
+      {
+       "w": "más.",
+       "ini": 192.99,
+       "fin": 193.12
+      }
+     ]
+    }
+   ]
+  },
+  "18": {
+   "ini": 193.73,
+   "fin": 200.22,
+   "segmentos": [
+    {
+     "texto": "Pero Natascha nunca dejó de resistir.",
+     "ini": 193.73,
+     "fin": 196.04
+    },
+    {
+     "texto": "Al principio, tiraba botellas de agua contra las paredes para hacer ruido.",
+     "ini": 196.65,
+     "fin": 200.22
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Pero Natascha nunca",
+     "ini": 193.73,
+     "fin": 194.94,
+     "palabras": [
+      {
+       "w": "Pero",
+       "ini": 193.73,
+       "fin": 193.82
+      },
+      {
+       "w": "Natascha",
+       "ini": 193.82,
+       "fin": 194.62
+      },
+      {
+       "w": "nunca",
+       "ini": 194.62,
+       "fin": 194.94
+      }
+     ]
+    },
+    {
+     "texto": "dejó de resistir.",
+     "ini": 194.94,
+     "fin": 196.04,
+     "palabras": [
+      {
+       "w": "dejó",
+       "ini": 194.94,
+       "fin": 195.34
+      },
+      {
+       "w": "de",
+       "ini": 195.34,
+       "fin": 195.49
+      },
+      {
+       "w": "resistir.",
+       "ini": 195.5,
+       "fin": 196.04
+      }
+     ]
+    },
+    {
+     "texto": "Al principio,",
+     "ini": 196.65,
+     "fin": 197.34,
+     "palabras": [
+      {
+       "w": "Al",
+       "ini": 196.65,
+       "fin": 196.76
+      },
+      {
+       "w": "principio,",
+       "ini": 196.78,
+       "fin": 197.34
+      }
+     ]
+    },
+    {
+     "texto": "tiraba botellas de agua contra",
+     "ini": 197.34,
+     "fin": 199.02,
+     "palabras": [
+      {
+       "w": "tiraba",
+       "ini": 197.34,
+       "fin": 197.82
+      },
+      {
+       "w": "botellas",
+       "ini": 197.82,
+       "fin": 198.32
+      },
+      {
+       "w": "de",
+       "ini": 198.38,
+       "fin": 198.46
+      },
+      {
+       "w": "agua",
+       "ini": 198.46,
+       "fin": 198.78
+      },
+      {
+       "w": "contra",
+       "ini": 198.78,
+       "fin": 199.02
+      }
+     ]
+    },
+    {
+     "texto": "las paredes para hacer ruido.",
+     "ini": 199.02,
+     "fin": 200.22,
+     "palabras": [
+      {
+       "w": "las",
+       "ini": 199.02,
+       "fin": 199.17
+      },
+      {
+       "w": "paredes",
+       "ini": 199.22,
+       "fin": 199.58
+      },
+      {
+       "w": "para",
+       "ini": 199.58,
+       "fin": 199.82
+      },
+      {
+       "w": "hacer",
+       "ini": 199.82,
+       "fin": 200.06
+      },
+      {
+       "w": "ruido.",
+       "ini": 200.06,
+       "fin": 200.22
+      }
+     ]
+    }
+   ]
+  },
+  "19": {
+   "ini": 200.96,
+   "fin": 210.44,
+   "segmentos": [
+    {
+     "texto": "A los quince años, le pegó un puñetazo.",
+     "ini": 200.96,
+     "fin": 203.14
+    },
+    {
+     "texto": "Él la agarró del cuello.",
+     "ini": 203.8,
+     "fin": 205.28
+    },
+    {
+     "texto": "Pero ella se demostró que era fuerte, y que no había perdido el respeto por sí misma.",
+     "ini": 205.96,
+     "fin": 210.44
+    }
+   ],
+   "subs": [
+    {
+     "texto": "A los quince años,",
+     "ini": 200.96,
+     "fin": 201.99,
+     "palabras": [
+      {
+       "w": "A",
+       "ini": 200.96,
+       "fin": 201.02
+      },
+      {
+       "w": "los",
+       "ini": 200.98,
+       "fin": 201.21
+      },
+      {
+       "w": "quince",
+       "ini": 201.24,
+       "fin": 201.62
+      },
+      {
+       "w": "años,",
+       "ini": 201.62,
+       "fin": 201.99
+      }
+     ]
+    },
+    {
+     "texto": "le pegó un puñetazo.",
+     "ini": 202.12,
+     "fin": 203.14,
+     "palabras": [
+      {
+       "w": "le",
+       "ini": 202.12,
+       "fin": 202.18
+      },
+      {
+       "w": "pegó",
+       "ini": 202.18,
+       "fin": 202.5
+      },
+      {
+       "w": "un",
+       "ini": 202.5,
+       "fin": 202.58
+      },
+      {
+       "w": "puñetazo.",
+       "ini": 202.58,
+       "fin": 203.14
+      }
+     ]
+    },
+    {
+     "texto": "Él la agarró del cuello.",
+     "ini": 203.8,
+     "fin": 205.28,
+     "palabras": [
+      {
+       "w": "Él",
+       "ini": 203.8,
+       "fin": 204.06
+      },
+      {
+       "w": "la",
+       "ini": 204.28,
+       "fin": 204.34
+      },
+      {
+       "w": "agarró",
+       "ini": 204.34,
+       "fin": 204.81
+      },
+      {
+       "w": "del",
+       "ini": 204.82,
+       "fin": 205.05
+      },
+      {
+       "w": "cuello.",
+       "ini": 205.06,
+       "fin": 205.28
+      }
+     ]
+    },
+    {
+     "texto": "Pero ella se demostró",
+     "ini": 205.96,
+     "fin": 207.02,
+     "palabras": [
+      {
+       "w": "Pero",
+       "ini": 205.96,
+       "fin": 206.02
+      },
+      {
+       "w": "ella",
+       "ini": 206.02,
+       "fin": 206.42
+      },
+      {
+       "w": "se",
+       "ini": 206.42,
+       "fin": 206.58
+      },
+      {
+       "w": "demostró",
+       "ini": 206.58,
+       "fin": 207.02
+      }
+     ]
+    },
+    {
+     "texto": "que era fuerte,",
+     "ini": 207.06,
+     "fin": 207.86,
+     "palabras": [
+      {
+       "w": "que",
+       "ini": 207.06,
+       "fin": 207.22
+      },
+      {
+       "w": "era",
+       "ini": 207.22,
+       "fin": 207.35
+      },
+      {
+       "w": "fuerte,",
+       "ini": 207.48,
+       "fin": 207.86
+      }
+     ]
+    },
+    {
+     "texto": "y que no había perdido",
+     "ini": 208.21,
+     "fin": 209.38,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 208.21,
+       "fin": 208.27
+      },
+      {
+       "w": "que",
+       "ini": 208.26,
+       "fin": 208.42
+      },
+      {
+       "w": "no",
+       "ini": 208.42,
+       "fin": 208.66
+      },
+      {
+       "w": "había",
+       "ini": 208.66,
+       "fin": 208.94
+      },
+      {
+       "w": "perdido",
+       "ini": 208.98,
+       "fin": 209.38
+      }
+     ]
+    },
+    {
+     "texto": "el respeto por sí misma.",
+     "ini": 209.38,
+     "fin": 210.44,
+     "palabras": [
+      {
+       "w": "el",
+       "ini": 209.38,
+       "fin": 209.46
+      },
+      {
+       "w": "respeto",
+       "ini": 209.46,
+       "fin": 209.89
+      },
+      {
+       "w": "por",
+       "ini": 209.96,
+       "fin": 210.18
+      },
+      {
+       "w": "sí",
+       "ini": 210.18,
+       "fin": 210.29
+      },
+      {
+       "w": "misma.",
+       "ini": 210.34,
+       "fin": 210.44
+      }
+     ]
+    }
+   ]
+  },
+  "20": {
+   "ini": 211.14,
+   "fin": 225.95,
+   "segmentos": [
+    {
+     "texto": "Y entonces, en junio de 2005, la dejó salir al jardín.",
+     "ini": 211.14,
+     "fin": 215.04
+    },
+    {
+     "texto": "Sola.",
+     "ini": 215.65,
+     "fin": 215.88
+    },
+    {
+     "texto": "Después de cumplir dieciocho, la sacaba con él.",
+     "ini": 216.71,
+     "fin": 219.43
+    },
+    {
+     "texto": "Hasta la llevó a esquiar, unas horas, cerca de Viena.",
+     "ini": 219.62,
+     "fin": 222.25
+    },
+    {
+     "texto": "La gente la veía, y nadie sabía quién era.",
+     "ini": 223.02,
+     "fin": 225.95
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Y entonces,",
+     "ini": 211.14,
+     "fin": 211.92,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 211.14,
+       "fin": 211.22
+      },
+      {
+       "w": "entonces,",
+       "ini": 211.22,
+       "fin": 211.92
+      }
+     ]
+    },
+    {
+     "texto": "en junio de 2005,",
+     "ini": 212.08,
+     "fin": 213.61,
+     "palabras": [
+      {
+       "w": "en",
+       "ini": 212.08,
+       "fin": 212.18
+      },
+      {
+       "w": "junio",
+       "ini": 212.18,
+       "fin": 212.66
+      },
+      {
+       "w": "de",
+       "ini": 212.66,
+       "fin": 212.82
+      },
+      {
+       "w": "2005,",
+       "ini": 212.82,
+       "fin": 213.61
+      }
+     ]
+    },
+    {
+     "texto": "la dejó salir al jardín.",
+     "ini": 213.9,
+     "fin": 215.04,
+     "palabras": [
+      {
+       "w": "la",
+       "ini": 213.9,
+       "fin": 213.96
+      },
+      {
+       "w": "dejó",
+       "ini": 213.94,
+       "fin": 214.34
+      },
+      {
+       "w": "salir",
+       "ini": 214.34,
+       "fin": 214.66
+      },
+      {
+       "w": "al",
+       "ini": 214.66,
+       "fin": 214.82
+      },
+      {
+       "w": "jardín.",
+       "ini": 214.82,
+       "fin": 215.04
+      }
+     ]
+    },
+    {
+     "texto": "Sola.",
+     "ini": 215.65,
+     "fin": 215.88,
+     "palabras": [
+      {
+       "w": "Sola.",
+       "ini": 215.65,
+       "fin": 215.88
+      }
+     ]
+    },
+    {
+     "texto": "Después de cumplir dieciocho,",
+     "ini": 216.71,
+     "fin": 218.2,
+     "palabras": [
+      {
+       "w": "Después",
+       "ini": 216.71,
+       "fin": 216.88
+      },
+      {
+       "w": "de",
+       "ini": 216.92,
+       "fin": 217.05
+      },
+      {
+       "w": "cumplir",
+       "ini": 217.08,
+       "fin": 217.56
+      },
+      {
+       "w": "dieciocho,",
+       "ini": 217.56,
+       "fin": 218.2
+      }
+     ]
+    },
+    {
+     "texto": "la sacaba con él.",
+     "ini": 218.2,
+     "fin": 219.43,
+     "palabras": [
+      {
+       "w": "la",
+       "ini": 218.2,
+       "fin": 218.44
+      },
+      {
+       "w": "sacaba",
+       "ini": 218.44,
+       "fin": 218.92
+      },
+      {
+       "w": "con",
+       "ini": 218.92,
+       "fin": 219.05
+      },
+      {
+       "w": "él.",
+       "ini": 219.37,
+       "fin": 219.43
+      }
+     ]
+    },
+    {
+     "texto": "Hasta la llevó a esquiar,",
+     "ini": 219.62,
+     "fin": 220.92,
+     "palabras": [
+      {
+       "w": "Hasta",
+       "ini": 219.62,
+       "fin": 219.72
+      },
+      {
+       "w": "la",
+       "ini": 219.72,
+       "fin": 219.88
+      },
+      {
+       "w": "llevó",
+       "ini": 219.88,
+       "fin": 220.12
+      },
+      {
+       "w": "a",
+       "ini": 220.12,
+       "fin": 220.28
+      },
+      {
+       "w": "esquiar,",
+       "ini": 220.28,
+       "fin": 220.92
+      }
+     ]
+    },
+    {
+     "texto": "unas horas,",
+     "ini": 220.92,
+     "fin": 221.5,
+     "palabras": [
+      {
+       "w": "unas",
+       "ini": 220.92,
+       "fin": 221.16
+      },
+      {
+       "w": "horas,",
+       "ini": 221.16,
+       "fin": 221.5
+      }
+     ]
+    },
+    {
+     "texto": "cerca de Viena.",
+     "ini": 221.66,
+     "fin": 222.25,
+     "palabras": [
+      {
+       "w": "cerca",
+       "ini": 221.66,
+       "fin": 221.88
+      },
+      {
+       "w": "de",
+       "ini": 221.88,
+       "fin": 222.04
+      },
+      {
+       "w": "Viena.",
+       "ini": 222.04,
+       "fin": 222.25
+      }
+     ]
+    },
+    {
+     "texto": "La gente la veía,",
+     "ini": 223.02,
+     "fin": 223.96,
+     "palabras": [
+      {
+       "w": "La",
+       "ini": 223.02,
+       "fin": 223.08
+      },
+      {
+       "w": "gente",
+       "ini": 223.08,
+       "fin": 223.4
+      },
+      {
+       "w": "la",
+       "ini": 223.4,
+       "fin": 223.56
+      },
+      {
+       "w": "veía,",
+       "ini": 223.56,
+       "fin": 223.96
+      }
+     ]
+    },
+    {
+     "texto": "y nadie sabía quién era.",
+     "ini": 224.12,
+     "fin": 225.95,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 224.12,
+       "fin": 224.36
+      },
+      {
+       "w": "nadie",
+       "ini": 224.36,
+       "fin": 224.68
+      },
+      {
+       "w": "sabía",
+       "ini": 224.68,
+       "fin": 225.15
+      },
+      {
+       "w": "quién",
+       "ini": 225.25,
+       "fin": 225.51
+      },
+      {
+       "w": "era.",
+       "ini": 225.85,
+       "fin": 225.95
+      }
+     ]
+    }
+   ]
+  },
+  "21": {
+   "ini": 226.35,
+   "fin": 229.98,
+   "segmentos": [
+    {
+     "texto": "Ella intentó llamar la atención, en público.",
+     "ini": 226.35,
+     "fin": 228.62
+    },
+    {
+     "texto": "Nadie la escuchó.",
+     "ini": 229.21,
+     "fin": 229.98
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Ella intentó llamar la atención,",
+     "ini": 226.35,
+     "fin": 227.79,
+     "palabras": [
+      {
+       "w": "Ella",
+       "ini": 226.35,
+       "fin": 226.52
+      },
+      {
+       "w": "intentó",
+       "ini": 226.52,
+       "fin": 226.92
+      },
+      {
+       "w": "llamar",
+       "ini": 226.92,
+       "fin": 227.32
+      },
+      {
+       "w": "la",
+       "ini": 227.32,
+       "fin": 227.48
+      },
+      {
+       "w": "atención,",
+       "ini": 227.48,
+       "fin": 227.79
+      }
+     ]
+    },
+    {
+     "texto": "en público.",
+     "ini": 228.08,
+     "fin": 228.62,
+     "palabras": [
+      {
+       "w": "en",
+       "ini": 228.08,
+       "fin": 228.28
+      },
+      {
+       "w": "público.",
+       "ini": 228.28,
+       "fin": 228.62
+      }
+     ]
+    },
+    {
+     "texto": "Nadie la escuchó.",
+     "ini": 229.21,
+     "fin": 229.98,
+     "palabras": [
+      {
+       "w": "Nadie",
+       "ini": 229.21,
+       "fin": 229.44
+      },
+      {
+       "w": "la",
+       "ini": 229.48,
+       "fin": 229.64
+      },
+      {
+       "w": "escuchó.",
+       "ini": 229.64,
+       "fin": 229.98
+      }
+     ]
+    }
+   ]
+  },
+  "22": {
+   "ini": 230.62,
+   "fin": 239.08,
+   "segmentos": [
+    {
+     "texto": "El día que cumplió dieciocho, lo miró y le dijo: \"Esto tiene que terminar.",
+     "ini": 230.62,
+     "fin": 235.55
+    },
+    {
+     "texto": "Uno de nosotros tiene que morir, no hay otra salida.\"",
+     "ini": 236.11,
+     "fin": 239.08
+    }
+   ],
+   "subs": [
+    {
+     "texto": "El día que cumplió dieciocho,",
+     "ini": 230.62,
+     "fin": 232.19,
+     "palabras": [
+      {
+       "w": "El",
+       "ini": 230.62,
+       "fin": 230.68
+      },
+      {
+       "w": "día",
+       "ini": 230.68,
+       "fin": 230.96
+      },
+      {
+       "w": "que",
+       "ini": 230.96,
+       "fin": 231.12
+      },
+      {
+       "w": "cumplió",
+       "ini": 231.12,
+       "fin": 231.6
+      },
+      {
+       "w": "dieciocho,",
+       "ini": 231.6,
+       "fin": 232.19
+      }
+     ]
+    },
+    {
+     "texto": "lo miró y le dijo:",
+     "ini": 232.47,
+     "fin": 233.67,
+     "palabras": [
+      {
+       "w": "lo",
+       "ini": 232.47,
+       "fin": 232.64
+      },
+      {
+       "w": "miró",
+       "ini": 232.64,
+       "fin": 232.99
+      },
+      {
+       "w": "y",
+       "ini": 233.18,
+       "fin": 233.28
+      },
+      {
+       "w": "le",
+       "ini": 233.28,
+       "fin": 233.44
+      },
+      {
+       "w": "dijo:",
+       "ini": 233.44,
+       "fin": 233.67
+      }
+     ]
+    },
+    {
+     "texto": "\"Esto tiene que terminar.",
+     "ini": 234.2,
+     "fin": 235.55,
+     "palabras": [
+      {
+       "w": "\"Esto",
+       "ini": 234.2,
+       "fin": 234.52
+      },
+      {
+       "w": "tiene",
+       "ini": 234.64,
+       "fin": 234.96
+      },
+      {
+       "w": "que",
+       "ini": 234.96,
+       "fin": 235.07
+      },
+      {
+       "w": "terminar.",
+       "ini": 235.12,
+       "fin": 235.55
+      }
+     ]
+    },
+    {
+     "texto": "Uno de nosotros tiene que morir,",
+     "ini": 236.11,
+     "fin": 237.63,
+     "palabras": [
+      {
+       "w": "Uno",
+       "ini": 236.11,
+       "fin": 236.32
+      },
+      {
+       "w": "de",
+       "ini": 236.32,
+       "fin": 236.48
+      },
+      {
+       "w": "nosotros",
+       "ini": 236.48,
+       "fin": 236.96
+      },
+      {
+       "w": "tiene",
+       "ini": 237.06,
+       "fin": 237.28
+      },
+      {
+       "w": "que",
+       "ini": 237.28,
+       "fin": 237.44
+      },
+      {
+       "w": "morir,",
+       "ini": 237.44,
+       "fin": 237.63
+      }
+     ]
+    },
+    {
+     "texto": "no hay otra salida.\"",
+     "ini": 238.16,
+     "fin": 239.08,
+     "palabras": [
+      {
+       "w": "no",
+       "ini": 238.16,
+       "fin": 238.4
+      },
+      {
+       "w": "hay",
+       "ini": 238.4,
+       "fin": 238.64
+      },
+      {
+       "w": "otra",
+       "ini": 238.64,
+       "fin": 238.88
+      },
+      {
+       "w": "salida.\"",
+       "ini": 238.88,
+       "fin": 239.08
+      }
+     ]
+    }
+   ]
+  },
+  "23": {
+   "ini": 239.85,
+   "fin": 246.04,
+   "segmentos": [
+    {
+     "texto": "Un día, él le entregó una aspiradora y la dejó limpiar su coche en la entrada.",
+     "ini": 239.85,
+     "fin": 244.64
+    },
+    {
+     "texto": "Sola.",
+     "ini": 244.64,
+     "fin": 244.92
+    },
+    {
+     "texto": "Afuera.",
+     "ini": 245.54,
+     "fin": 246.04
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Un día,",
+     "ini": 239.85,
+     "fin": 240.32,
+     "palabras": [
+      {
+       "w": "Un",
+       "ini": 239.85,
+       "fin": 240.0
+      },
+      {
+       "w": "día,",
+       "ini": 240.0,
+       "fin": 240.32
+      }
+     ]
+    },
+    {
+     "texto": "él le entregó una aspiradora",
+     "ini": 240.32,
+     "fin": 242.08,
+     "palabras": [
+      {
+       "w": "él",
+       "ini": 240.32,
+       "fin": 240.64
+      },
+      {
+       "w": "le",
+       "ini": 240.64,
+       "fin": 240.8
+      },
+      {
+       "w": "entregó",
+       "ini": 240.8,
+       "fin": 241.2
+      },
+      {
+       "w": "una",
+       "ini": 241.2,
+       "fin": 241.44
+      },
+      {
+       "w": "aspiradora",
+       "ini": 241.44,
+       "fin": 242.08
+      }
+     ]
+    },
+    {
+     "texto": "y la dejó limpiar su",
+     "ini": 242.08,
+     "fin": 243.2,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 242.08,
+       "fin": 242.24
+      },
+      {
+       "w": "la",
+       "ini": 242.24,
+       "fin": 242.4
+      },
+      {
+       "w": "dejó",
+       "ini": 242.4,
+       "fin": 242.72
+      },
+      {
+       "w": "limpiar",
+       "ini": 242.72,
+       "fin": 243.12
+      },
+      {
+       "w": "su",
+       "ini": 243.12,
+       "fin": 243.2
+      }
+     ]
+    },
+    {
+     "texto": "coche en la entrada.",
+     "ini": 243.2,
+     "fin": 244.64,
+     "palabras": [
+      {
+       "w": "coche",
+       "ini": 243.2,
+       "fin": 243.6
+      },
+      {
+       "w": "en",
+       "ini": 243.6,
+       "fin": 243.68
+      },
+      {
+       "w": "la",
+       "ini": 243.68,
+       "fin": 243.82
+      },
+      {
+       "w": "entrada.",
+       "ini": 243.87,
+       "fin": 244.64
+      }
+     ]
+    },
+    {
+     "texto": "Sola.",
+     "ini": 244.64,
+     "fin": 244.92,
+     "palabras": [
+      {
+       "w": "Sola.",
+       "ini": 244.64,
+       "fin": 244.92
+      }
+     ]
+    },
+    {
+     "texto": "Afuera.",
+     "ini": 245.54,
+     "fin": 246.04,
+     "palabras": [
+      {
+       "w": "Afuera.",
+       "ini": 245.54,
+       "fin": 246.04
+      }
+     ]
+    }
+   ]
+  },
+  "24": {
+   "ini": 246.65,
+   "fin": 249.93,
+   "segmentos": [
+    {
+     "texto": "Tenía dieciocho años.",
+     "ini": 246.65,
+     "fin": 248.34
+    },
+    {
+     "texto": "Y seguía contando.",
+     "ini": 248.98,
+     "fin": 249.93
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Tenía dieciocho años.",
+     "ini": 246.65,
+     "fin": 248.34,
+     "palabras": [
+      {
+       "w": "Tenía",
+       "ini": 246.65,
+       "fin": 247.06
+      },
+      {
+       "w": "dieciocho",
+       "ini": 247.12,
+       "fin": 247.92
+      },
+      {
+       "w": "años.",
+       "ini": 247.92,
+       "fin": 248.34
+      }
+     ]
+    },
+    {
+     "texto": "Y seguía contando.",
+     "ini": 248.98,
+     "fin": 249.93,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 248.98,
+       "fin": 249.04
+      },
+      {
+       "w": "seguía",
+       "ini": 248.97,
+       "fin": 249.53
+      },
+      {
+       "w": "contando.",
+       "ini": 249.53,
+       "fin": 249.93
+      }
+     ]
+    }
+   ]
+  },
+  "25": {
+   "ini": 250.43,
+   "fin": 254.34,
+   "segmentos": [
+    {
+     "texto": "El portón estaba ahí.",
+     "ini": 250.43,
+     "fin": 251.58
+    },
+    {
+     "texto": "¿Huirá?",
+     "ini": 252.14,
+     "fin": 252.56
+    },
+    {
+     "texto": "Sígueme para verlo mañana.",
+     "ini": 253.12,
+     "fin": 254.34
+    }
+   ],
+   "subs": [
+    {
+     "texto": "El portón estaba ahí.",
+     "ini": 250.43,
+     "fin": 251.58,
+     "palabras": [
+      {
+       "w": "El",
+       "ini": 250.43,
+       "fin": 250.49
+      },
+      {
+       "w": "portón",
+       "ini": 250.49,
+       "fin": 251.11
+      },
+      {
+       "w": "estaba",
+       "ini": 251.16,
+       "fin": 251.45
+      },
+      {
+       "w": "ahí.",
+       "ini": 251.45,
+       "fin": 251.58
+      }
+     ]
+    },
+    {
+     "texto": "¿Huirá?",
+     "ini": 252.14,
+     "fin": 252.56,
+     "palabras": [
+      {
+       "w": "¿Huirá?",
+       "ini": 252.14,
+       "fin": 252.56
+      }
+     ]
+    },
+    {
+     "texto": "Sígueme para verlo mañana.",
+     "ini": 253.12,
+     "fin": 254.34,
+     "palabras": [
+      {
+       "w": "Sígueme",
+       "ini": 253.12,
+       "fin": 253.61
+      },
+      {
+       "w": "para",
+       "ini": 253.61,
+       "fin": 253.77
+      },
+      {
+       "w": "verlo",
+       "ini": 253.77,
+       "fin": 254.17
+      },
+      {
+       "w": "mañana.",
+       "ini": 254.17,
+       "fin": 254.34
+      }
+     ]
+    }
+   ]
+  },
+  "26": {
+   "ini": 254.97,
+   "fin": 271.32,
+   "segmentos": [
+    {
+     "texto": "23 de agosto de 2006, al mediodía.",
+     "ini": 254.97,
+     "fin": 257.74
+    },
+    {
+     "texto": "Ocho años después de que la secuestraran, Natascha tenía dieciocho años.",
+     "ini": 258.36,
+     "fin": 262.87
+    },
+    {
+     "texto": "Estaba en el jardín, limpiando el coche de él con una aspiradora.",
+     "ini": 263.37,
+     "fin": 266.8
+    },
+    {
+     "texto": "El hombre que la secuestró estaba ahí, mirándola, como siempre.",
+     "ini": 267.65,
+     "fin": 271.32
+    }
+   ],
+   "subs": [
+    {
+     "texto": "23 de agosto de 2006,",
+     "ini": 254.97,
+     "fin": 257.02,
+     "palabras": [
+      {
+       "w": "23",
+       "ini": 254.97,
+       "fin": 255.52
+      },
+      {
+       "w": "de",
+       "ini": 255.56,
+       "fin": 255.69
+      },
+      {
+       "w": "agosto",
+       "ini": 255.69,
+       "fin": 256.09
+      },
+      {
+       "w": "de",
+       "ini": 256.09,
+       "fin": 256.25
+      },
+      {
+       "w": "2006,",
+       "ini": 256.25,
+       "fin": 257.02
+      }
+     ]
+    },
+    {
+     "texto": "al mediodía.",
+     "ini": 257.16,
+     "fin": 257.74,
+     "palabras": [
+      {
+       "w": "al",
+       "ini": 257.16,
+       "fin": 257.29
+      },
+      {
+       "w": "mediodía.",
+       "ini": 257.29,
+       "fin": 257.74
+      }
+     ]
+    },
+    {
+     "texto": "Ocho años después",
+     "ini": 258.36,
+     "fin": 259.2,
+     "palabras": [
+      {
+       "w": "Ocho",
+       "ini": 258.36,
+       "fin": 258.73
+      },
+      {
+       "w": "años",
+       "ini": 258.73,
+       "fin": 258.97
+      },
+      {
+       "w": "después",
+       "ini": 258.97,
+       "fin": 259.2
+      }
+     ]
+    },
+    {
+     "texto": "de que la secuestraran,",
+     "ini": 259.29,
+     "fin": 260.52,
+     "palabras": [
+      {
+       "w": "de",
+       "ini": 259.29,
+       "fin": 259.44
+      },
+      {
+       "w": "que",
+       "ini": 259.45,
+       "fin": 259.61
+      },
+      {
+       "w": "la",
+       "ini": 259.61,
+       "fin": 259.77
+      },
+      {
+       "w": "secuestraran,",
+       "ini": 259.77,
+       "fin": 260.52
+      }
+     ]
+    },
+    {
+     "texto": "Natascha tenía dieciocho años.",
+     "ini": 260.76,
+     "fin": 262.87,
+     "palabras": [
+      {
+       "w": "Natascha",
+       "ini": 260.76,
+       "fin": 261.37
+      },
+      {
+       "w": "tenía",
+       "ini": 261.37,
+       "fin": 261.77
+      },
+      {
+       "w": "dieciocho",
+       "ini": 261.77,
+       "fin": 262.49
+      },
+      {
+       "w": "años.",
+       "ini": 262.49,
+       "fin": 262.87
+      }
+     ]
+    },
+    {
+     "texto": "Estaba en el jardín,",
+     "ini": 263.37,
+     "fin": 264.29,
+     "palabras": [
+      {
+       "w": "Estaba",
+       "ini": 263.37,
+       "fin": 263.69
+      },
+      {
+       "w": "en",
+       "ini": 263.69,
+       "fin": 263.77
+      },
+      {
+       "w": "el",
+       "ini": 263.77,
+       "fin": 263.93
+      },
+      {
+       "w": "jardín,",
+       "ini": 263.93,
+       "fin": 264.29
+      }
+     ]
+    },
+    {
+     "texto": "limpiando el coche de él",
+     "ini": 264.62,
+     "fin": 265.89,
+     "palabras": [
+      {
+       "w": "limpiando",
+       "ini": 264.62,
+       "fin": 265.13
+      },
+      {
+       "w": "el",
+       "ini": 265.13,
+       "fin": 265.21
+      },
+      {
+       "w": "coche",
+       "ini": 265.25,
+       "fin": 265.61
+      },
+      {
+       "w": "de",
+       "ini": 265.61,
+       "fin": 265.69
+      },
+      {
+       "w": "él",
+       "ini": 265.69,
+       "fin": 265.89
+      }
+     ]
+    },
+    {
+     "texto": "con una aspiradora.",
+     "ini": 265.95,
+     "fin": 266.8,
+     "palabras": [
+      {
+       "w": "con",
+       "ini": 265.95,
+       "fin": 266.09
+      },
+      {
+       "w": "una",
+       "ini": 266.09,
+       "fin": 266.25
+      },
+      {
+       "w": "aspiradora.",
+       "ini": 266.25,
+       "fin": 266.8
+      }
+     ]
+    },
+    {
+     "texto": "El hombre que la secuestró estaba ahí,",
+     "ini": 267.65,
+     "fin": 269.46,
+     "palabras": [
+      {
+       "w": "El",
+       "ini": 267.65,
+       "fin": 267.71
+      },
+      {
+       "w": "hombre",
+       "ini": 267.69,
+       "fin": 268.01
+      },
+      {
+       "w": "que",
+       "ini": 268.01,
+       "fin": 268.17
+      },
+      {
+       "w": "la",
+       "ini": 268.17,
+       "fin": 268.33
+      },
+      {
+       "w": "secuestró",
+       "ini": 268.33,
+       "fin": 268.99
+      },
+      {
+       "w": "estaba",
+       "ini": 269.05,
+       "fin": 269.37
+      },
+      {
+       "w": "ahí,",
+       "ini": 269.37,
+       "fin": 269.46
+      }
+     ]
+    },
+    {
+     "texto": "mirándola,",
+     "ini": 269.92,
+     "fin": 270.27,
+     "palabras": [
+      {
+       "w": "mirándola,",
+       "ini": 269.92,
+       "fin": 270.27
+      }
+     ]
+    },
+    {
+     "texto": "como siempre.",
+     "ini": 270.89,
+     "fin": 271.32,
+     "palabras": [
+      {
+       "w": "como",
+       "ini": 270.89,
+       "fin": 271.13
+      },
+      {
+       "w": "siempre.",
+       "ini": 271.13,
+       "fin": 271.32
+      }
+     ]
+    }
+   ]
+  },
+  "27": {
+   "ini": 272.22,
+   "fin": 276.62,
+   "segmentos": [
+    {
+     "texto": "Sonó el teléfono.",
+     "ini": 272.22,
+     "fin": 273.07
+    },
+    {
+     "texto": "Y por el ruido de la aspiradora, él se alejó para contestar.",
+     "ini": 273.54,
+     "fin": 276.62
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Sonó el teléfono.",
+     "ini": 272.22,
+     "fin": 273.07,
+     "palabras": [
+      {
+       "w": "Sonó",
+       "ini": 272.22,
+       "fin": 272.57
+      },
+      {
+       "w": "el",
+       "ini": 272.57,
+       "fin": 272.73
+      },
+      {
+       "w": "teléfono.",
+       "ini": 272.73,
+       "fin": 273.07
+      }
+     ]
+    },
+    {
+     "texto": "Y por el ruido de la aspiradora,",
+     "ini": 273.54,
+     "fin": 275.07,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 273.54,
+       "fin": 273.6
+      },
+      {
+       "w": "por",
+       "ini": 273.53,
+       "fin": 273.69
+      },
+      {
+       "w": "el",
+       "ini": 273.69,
+       "fin": 273.85
+      },
+      {
+       "w": "ruido",
+       "ini": 273.85,
+       "fin": 274.17
+      },
+      {
+       "w": "de",
+       "ini": 274.17,
+       "fin": 274.25
+      },
+      {
+       "w": "la",
+       "ini": 274.25,
+       "fin": 274.41
+      },
+      {
+       "w": "aspiradora,",
+       "ini": 274.41,
+       "fin": 275.07
+      }
+     ]
+    },
+    {
+     "texto": "él se alejó para contestar.",
+     "ini": 275.26,
+     "fin": 276.62,
+     "palabras": [
+      {
+       "w": "él",
+       "ini": 275.26,
+       "fin": 275.32
+      },
+      {
+       "w": "se",
+       "ini": 275.29,
+       "fin": 275.45
+      },
+      {
+       "w": "alejó",
+       "ini": 275.45,
+       "fin": 276.01
+      },
+      {
+       "w": "para",
+       "ini": 276.01,
+       "fin": 276.25
+      },
+      {
+       "w": "contestar.",
+       "ini": 276.25,
+       "fin": 276.62
+      }
+     ]
+    }
+   ]
+  },
+  "28": {
+   "ini": 277.33,
+   "fin": 280.34,
+   "segmentos": [
+    {
+     "texto": "Ella dejó la aspiradora encendida.",
+     "ini": 277.33,
+     "fin": 279.15
+    },
+    {
+     "texto": "Y corrió.",
+     "ini": 279.8,
+     "fin": 280.34
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Ella dejó la aspiradora encendida.",
+     "ini": 277.33,
+     "fin": 279.15,
+     "palabras": [
+      {
+       "w": "Ella",
+       "ini": 277.33,
+       "fin": 277.61
+      },
+      {
+       "w": "dejó",
+       "ini": 277.61,
+       "fin": 278.01
+      },
+      {
+       "w": "la",
+       "ini": 278.01,
+       "fin": 278.17
+      },
+      {
+       "w": "aspiradora",
+       "ini": 278.17,
+       "fin": 278.81
+      },
+      {
+       "w": "encendida.",
+       "ini": 278.81,
+       "fin": 279.15
+      }
+     ]
+    },
+    {
+     "texto": "Y corrió.",
+     "ini": 279.8,
+     "fin": 280.34,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 279.8,
+       "fin": 279.9
+      },
+      {
+       "w": "corrió.",
+       "ini": 279.93,
+       "fin": 280.34
+      }
+     ]
+    }
+   ]
+  },
+  "29": {
+   "ini": 280.91,
+   "fin": 284.95,
+   "segmentos": [
+    {
+     "texto": "Ella se dijo a sí misma: \"¡Corre!",
+     "ini": 280.91,
+     "fin": 282.93
+    },
+    {
+     "texto": "¡Corre, maldita sea, corre!\"",
+     "ini": 283.36,
+     "fin": 284.95
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Ella se dijo a sí misma: \"¡Corre!",
+     "ini": 280.91,
+     "fin": 282.93,
+     "palabras": [
+      {
+       "w": "Ella",
+       "ini": 280.91,
+       "fin": 281.1
+      },
+      {
+       "w": "se",
+       "ini": 281.1,
+       "fin": 281.26
+      },
+      {
+       "w": "dijo",
+       "ini": 281.26,
+       "fin": 281.58
+      },
+      {
+       "w": "a",
+       "ini": 281.58,
+       "fin": 281.66
+      },
+      {
+       "w": "sí",
+       "ini": 281.66,
+       "fin": 281.82
+      },
+      {
+       "w": "misma:",
+       "ini": 281.82,
+       "fin": 282.15
+      },
+      {
+       "w": "\"¡Corre!",
+       "ini": 282.51,
+       "fin": 282.93
+      }
+     ]
+    },
+    {
+     "texto": "¡Corre, maldita sea, corre!\"",
+     "ini": 283.36,
+     "fin": 284.95,
+     "palabras": [
+      {
+       "w": "¡Corre,",
+       "ini": 283.36,
+       "fin": 283.66
+      },
+      {
+       "w": "maldita",
+       "ini": 283.66,
+       "fin": 284.14
+      },
+      {
+       "w": "sea,",
+       "ini": 284.14,
+       "fin": 284.54
+      },
+      {
+       "w": "corre!\"",
+       "ini": 284.54,
+       "fin": 284.95
+      }
+     ]
+    }
+   ]
+  },
+  "30": {
+   "ini": 285.34,
+   "fin": 293.16,
+   "segmentos": [
+    {
+     "texto": "Doscientos metros por los jardines de los vecinos, saltando vallas.",
+     "ini": 285.34,
+     "fin": 289.16
+    },
+    {
+     "texto": "Le pedía a la gente que llamara a la policía.",
+     "ini": 289.54,
+     "fin": 291.66
+    },
+    {
+     "texto": "Nadie le hacía caso.",
+     "ini": 292.01,
+     "fin": 293.16
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Doscientos metros",
+     "ini": 285.34,
+     "fin": 286.38,
+     "palabras": [
+      {
+       "w": "Doscientos",
+       "ini": 285.34,
+       "fin": 285.98
+      },
+      {
+       "w": "metros",
+       "ini": 285.98,
+       "fin": 286.38
+      }
+     ]
+    },
+    {
+     "texto": "por los jardines de los vecinos,",
+     "ini": 286.38,
+     "fin": 287.94,
+     "palabras": [
+      {
+       "w": "por",
+       "ini": 286.38,
+       "fin": 286.54
+      },
+      {
+       "w": "los",
+       "ini": 286.54,
+       "fin": 286.7
+      },
+      {
+       "w": "jardines",
+       "ini": 286.7,
+       "fin": 287.15
+      },
+      {
+       "w": "de",
+       "ini": 287.18,
+       "fin": 287.26
+      },
+      {
+       "w": "los",
+       "ini": 287.26,
+       "fin": 287.39
+      },
+      {
+       "w": "vecinos,",
+       "ini": 287.42,
+       "fin": 287.94
+      }
+     ]
+    },
+    {
+     "texto": "saltando vallas.",
+     "ini": 288.14,
+     "fin": 289.16,
+     "palabras": [
+      {
+       "w": "saltando",
+       "ini": 288.14,
+       "fin": 288.7
+      },
+      {
+       "w": "vallas.",
+       "ini": 288.7,
+       "fin": 289.16
+      }
+     ]
+    },
+    {
+     "texto": "Le pedía a la gente",
+     "ini": 289.54,
+     "fin": 290.38,
+     "palabras": [
+      {
+       "w": "Le",
+       "ini": 289.54,
+       "fin": 289.6
+      },
+      {
+       "w": "pedía",
+       "ini": 289.58,
+       "fin": 289.9
+      },
+      {
+       "w": "a",
+       "ini": 289.9,
+       "fin": 290.06
+      },
+      {
+       "w": "la",
+       "ini": 290.06,
+       "fin": 290.14
+      },
+      {
+       "w": "gente",
+       "ini": 290.14,
+       "fin": 290.38
+      }
+     ]
+    },
+    {
+     "texto": "que llamara a la policía.",
+     "ini": 290.38,
+     "fin": 291.66,
+     "palabras": [
+      {
+       "w": "que",
+       "ini": 290.38,
+       "fin": 290.54
+      },
+      {
+       "w": "llamara",
+       "ini": 290.54,
+       "fin": 291.02
+      },
+      {
+       "w": "a",
+       "ini": 291.02,
+       "fin": 291.1
+      },
+      {
+       "w": "la",
+       "ini": 291.1,
+       "fin": 291.18
+      },
+      {
+       "w": "policía.",
+       "ini": 291.18,
+       "fin": 291.66
+      }
+     ]
+    },
+    {
+     "texto": "Nadie le hacía caso.",
+     "ini": 292.01,
+     "fin": 293.16,
+     "palabras": [
+      {
+       "w": "Nadie",
+       "ini": 292.01,
+       "fin": 292.38
+      },
+      {
+       "w": "le",
+       "ini": 292.38,
+       "fin": 292.54
+      },
+      {
+       "w": "hacía",
+       "ini": 292.54,
+       "fin": 292.94
+      },
+      {
+       "w": "caso.",
+       "ini": 292.94,
+       "fin": 293.16
+      }
+     ]
+    }
+   ]
+  },
+  "31": {
+   "ini": 293.8,
+   "fin": 301.88,
+   "segmentos": [
+    {
+     "texto": "Poco después, tocó la ventana de una vecina de setenta y un años.",
+     "ini": 293.8,
+     "fin": 297.7
+    },
+    {
+     "texto": "La vecina llamó a la policía.",
+     "ini": 298.15,
+     "fin": 299.62
+    },
+    {
+     "texto": "Y en minutos, ya estaban ahí.",
+     "ini": 300.2,
+     "fin": 301.88
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Poco después,",
+     "ini": 293.8,
+     "fin": 294.59,
+     "palabras": [
+      {
+       "w": "Poco",
+       "ini": 293.8,
+       "fin": 294.03
+      },
+      {
+       "w": "después,",
+       "ini": 294.03,
+       "fin": 294.59
+      }
+     ]
+    },
+    {
+     "texto": "tocó la ventana de una",
+     "ini": 294.59,
+     "fin": 295.95,
+     "palabras": [
+      {
+       "w": "tocó",
+       "ini": 294.59,
+       "fin": 295.15
+      },
+      {
+       "w": "la",
+       "ini": 295.15,
+       "fin": 295.23
+      },
+      {
+       "w": "ventana",
+       "ini": 295.23,
+       "fin": 295.63
+      },
+      {
+       "w": "de",
+       "ini": 295.63,
+       "fin": 295.79
+      },
+      {
+       "w": "una",
+       "ini": 295.79,
+       "fin": 295.95
+      }
+     ]
+    },
+    {
+     "texto": "vecina de setenta y un años.",
+     "ini": 295.95,
+     "fin": 297.7,
+     "palabras": [
+      {
+       "w": "vecina",
+       "ini": 295.95,
+       "fin": 296.43
+      },
+      {
+       "w": "de",
+       "ini": 296.43,
+       "fin": 296.59
+      },
+      {
+       "w": "setenta",
+       "ini": 296.59,
+       "fin": 297.022
+      },
+      {
+       "w": "y",
+       "ini": 297.022,
+       "fin": 297.166
+      },
+      {
+       "w": "un",
+       "ini": 297.166,
+       "fin": 297.31
+      },
+      {
+       "w": "años.",
+       "ini": 297.31,
+       "fin": 297.7
+      }
+     ]
+    },
+    {
+     "texto": "La vecina llamó a la policía.",
+     "ini": 298.15,
+     "fin": 299.62,
+     "palabras": [
+      {
+       "w": "La",
+       "ini": 298.15,
+       "fin": 298.21
+      },
+      {
+       "w": "vecina",
+       "ini": 298.19,
+       "fin": 298.67
+      },
+      {
+       "w": "llamó",
+       "ini": 298.67,
+       "fin": 299.15
+      },
+      {
+       "w": "a",
+       "ini": 299.15,
+       "fin": 299.23
+      },
+      {
+       "w": "la",
+       "ini": 299.23,
+       "fin": 299.39
+      },
+      {
+       "w": "policía.",
+       "ini": 299.39,
+       "fin": 299.62
+      }
+     ]
+    },
+    {
+     "texto": "Y en minutos,",
+     "ini": 300.2,
+     "fin": 300.92,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 300.2,
+       "fin": 300.27
+      },
+      {
+       "w": "en",
+       "ini": 300.27,
+       "fin": 300.43
+      },
+      {
+       "w": "minutos,",
+       "ini": 300.43,
+       "fin": 300.92
+      }
+     ]
+    },
+    {
+     "texto": "ya estaban ahí.",
+     "ini": 301.16,
+     "fin": 301.88,
+     "palabras": [
+      {
+       "w": "ya",
+       "ini": 301.16,
+       "fin": 301.39
+      },
+      {
+       "w": "estaban",
+       "ini": 301.39,
+       "fin": 301.79
+      },
+      {
+       "w": "ahí.",
+       "ini": 301.79,
+       "fin": 301.88
+      }
+     ]
+    }
+   ]
+  },
+  "32": {
+   "ini": 302.61,
+   "fin": 310.05,
+   "segmentos": [
+    {
+     "texto": "Silencio.",
+     "ini": 302.61,
+     "fin": 303.13
+    },
+    {
+     "texto": "Respiró, una vez, dos.",
+     "ini": 304.03,
+     "fin": 306.74
+    },
+    {
+     "texto": "Dijo su nombre.",
+     "ini": 307.31,
+     "fin": 308.02
+    },
+    {
+     "texto": "Natascha Kampusch.",
+     "ini": 308.7,
+     "fin": 310.05
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Silencio.",
+     "ini": 302.61,
+     "fin": 303.13,
+     "palabras": [
+      {
+       "w": "Silencio.",
+       "ini": 302.61,
+       "fin": 303.13
+      }
+     ]
+    },
+    {
+     "texto": "Respiró, una vez, dos.",
+     "ini": 304.03,
+     "fin": 306.74,
+     "palabras": [
+      {
+       "w": "Respiró,",
+       "ini": 304.03,
+       "fin": 304.53
+      },
+      {
+       "w": "una",
+       "ini": 305.1,
+       "fin": 305.49
+      },
+      {
+       "w": "vez,",
+       "ini": 305.62,
+       "fin": 305.76
+      },
+      {
+       "w": "dos.",
+       "ini": 306.35,
+       "fin": 306.74
+      }
+     ]
+    },
+    {
+     "texto": "Dijo su nombre.",
+     "ini": 307.31,
+     "fin": 308.02,
+     "palabras": [
+      {
+       "w": "Dijo",
+       "ini": 307.31,
+       "fin": 307.63
+      },
+      {
+       "w": "su",
+       "ini": 307.63,
+       "fin": 307.79
+      },
+      {
+       "w": "nombre.",
+       "ini": 307.79,
+       "fin": 308.02
+      }
+     ]
+    },
+    {
+     "texto": "Natascha Kampusch.",
+     "ini": 308.7,
+     "fin": 310.05,
+     "palabras": [
+      {
+       "w": "Natascha",
+       "ini": 308.7,
+       "fin": 309.67
+      },
+      {
+       "w": "Kampusch.",
+       "ini": 309.91,
+       "fin": 310.05
+      }
+     ]
+    }
+   ]
+  },
+  "33": {
+   "ini": 310.64,
+   "fin": 322.05,
+   "segmentos": [
+    {
+     "texto": "La identificaron por una cicatriz de una operación de niña.",
+     "ini": 310.64,
+     "fin": 313.6
+    },
+    {
+     "texto": "Y encontraron su pasaporte en la casa.",
+     "ini": 314.2,
+     "fin": 316.17
+    },
+    {
+     "texto": "Y el ADN.",
+     "ini": 316.76,
+     "fin": 317.32
+    },
+    {
+     "texto": "Tres mil noventa y seis días después, Natascha estaba libre.",
+     "ini": 318.19,
+     "fin": 322.05
+    }
+   ],
+   "subs": [
+    {
+     "texto": "La identificaron por una cicatriz",
+     "ini": 310.64,
+     "fin": 312.51,
+     "palabras": [
+      {
+       "w": "La",
+       "ini": 310.64,
+       "fin": 310.75
+      },
+      {
+       "w": "identificaron",
+       "ini": 310.75,
+       "fin": 311.47
+      },
+      {
+       "w": "por",
+       "ini": 311.47,
+       "fin": 311.63
+      },
+      {
+       "w": "una",
+       "ini": 311.63,
+       "fin": 311.79
+      },
+      {
+       "w": "cicatriz",
+       "ini": 311.79,
+       "fin": 312.51
+      }
+     ]
+    },
+    {
+     "texto": "de una operación de niña.",
+     "ini": 312.51,
+     "fin": 313.6,
+     "palabras": [
+      {
+       "w": "de",
+       "ini": 312.51,
+       "fin": 312.59
+      },
+      {
+       "w": "una",
+       "ini": 312.59,
+       "fin": 312.81
+      },
+      {
+       "w": "operación",
+       "ini": 312.83,
+       "fin": 313.23
+      },
+      {
+       "w": "de",
+       "ini": 313.23,
+       "fin": 313.39
+      },
+      {
+       "w": "niña.",
+       "ini": 313.39,
+       "fin": 313.6
+      }
+     ]
+    },
+    {
+     "texto": "Y encontraron su",
+     "ini": 314.2,
+     "fin": 315.07,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 314.2,
+       "fin": 314.27
+      },
+      {
+       "w": "encontraron",
+       "ini": 314.27,
+       "fin": 314.91
+      },
+      {
+       "w": "su",
+       "ini": 314.91,
+       "fin": 315.07
+      }
+     ]
+    },
+    {
+     "texto": "pasaporte en la casa.",
+     "ini": 315.07,
+     "fin": 316.17,
+     "palabras": [
+      {
+       "w": "pasaporte",
+       "ini": 315.07,
+       "fin": 315.71
+      },
+      {
+       "w": "en",
+       "ini": 315.71,
+       "fin": 315.79
+      },
+      {
+       "w": "la",
+       "ini": 315.79,
+       "fin": 316.03
+      },
+      {
+       "w": "casa.",
+       "ini": 316.03,
+       "fin": 316.17
+      }
+     ]
+    },
+    {
+     "texto": "Y el ADN.",
+     "ini": 316.76,
+     "fin": 317.32,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 316.76,
+       "fin": 316.82
+      },
+      {
+       "w": "el",
+       "ini": 316.75,
+       "fin": 316.99
+      },
+      {
+       "w": "ADN.",
+       "ini": 316.99,
+       "fin": 317.32
+      }
+     ]
+    },
+    {
+     "texto": "Tres mil noventa",
+     "ini": 318.19,
+     "fin": 319.03,
+     "palabras": [
+      {
+       "w": "Tres",
+       "ini": 318.19,
+       "fin": 318.43
+      },
+      {
+       "w": "mil",
+       "ini": 318.43,
+       "fin": 318.83
+      },
+      {
+       "w": "noventa",
+       "ini": 318.83,
+       "fin": 319.03
+      }
+     ]
+    },
+    {
+     "texto": "y seis días después,",
+     "ini": 319.03,
+     "fin": 320.45,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 319.03,
+       "fin": 319.23
+      },
+      {
+       "w": "seis",
+       "ini": 319.23,
+       "fin": 319.55
+      },
+      {
+       "w": "días",
+       "ini": 319.55,
+       "fin": 319.95
+      },
+      {
+       "w": "después,",
+       "ini": 319.95,
+       "fin": 320.45
+      }
+     ]
+    },
+    {
+     "texto": "Natascha estaba libre.",
+     "ini": 320.69,
+     "fin": 322.05,
+     "palabras": [
+      {
+       "w": "Natascha",
+       "ini": 320.69,
+       "fin": 321.39
+      },
+      {
+       "w": "estaba",
+       "ini": 321.39,
+       "fin": 321.79
+      },
+      {
+       "w": "libre.",
+       "ini": 321.79,
+       "fin": 322.05
+      }
+     ]
+    }
+   ]
+  },
+  "34": {
+   "ini": 322.71,
+   "fin": 326.48,
+   "segmentos": [
+    {
+     "texto": "Su mamá abrió los brazos.",
+     "ini": 322.71,
+     "fin": 324.31
+    },
+    {
+     "texto": "Y Natascha dijo: \"Mamá\".",
+     "ini": 324.65,
+     "fin": 326.48
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Su mamá abrió los brazos.",
+     "ini": 322.71,
+     "fin": 324.31,
+     "palabras": [
+      {
+       "w": "Su",
+       "ini": 322.71,
+       "fin": 322.83
+      },
+      {
+       "w": "mamá",
+       "ini": 322.83,
+       "fin": 323.15
+      },
+      {
+       "w": "abrió",
+       "ini": 323.15,
+       "fin": 323.71
+      },
+      {
+       "w": "los",
+       "ini": 323.71,
+       "fin": 323.87
+      },
+      {
+       "w": "brazos.",
+       "ini": 323.87,
+       "fin": 324.31
+      }
+     ]
+    },
+    {
+     "texto": "Y Natascha dijo:",
+     "ini": 324.65,
+     "fin": 325.63,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 324.65,
+       "fin": 324.71
+      },
+      {
+       "w": "Natascha",
+       "ini": 324.67,
+       "fin": 325.31
+      },
+      {
+       "w": "dijo:",
+       "ini": 325.31,
+       "fin": 325.63
+      }
+     ]
+    },
+    {
+     "texto": "\"Mamá\".",
+     "ini": 326.06,
+     "fin": 326.48,
+     "palabras": [
+      {
+       "w": "\"Mamá\".",
+       "ini": 326.06,
+       "fin": 326.48
+      }
+     ]
+    }
+   ]
+  },
+  "35": {
+   "ini": 327.11,
+   "fin": 332.98,
+   "segmentos": [
+    {
+     "texto": "Pero esa misma noche, él se arrojó bajo un tren.",
+     "ini": 327.11,
+     "fin": 330.13
+    },
+    {
+     "texto": "Sin juicio.",
+     "ini": 330.79,
+     "fin": 331.39
+    },
+    {
+     "texto": "Sin respuestas.",
+     "ini": 331.99,
+     "fin": 332.98
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Pero esa misma noche,",
+     "ini": 327.11,
+     "fin": 328.39,
+     "palabras": [
+      {
+       "w": "Pero",
+       "ini": 327.11,
+       "fin": 327.37
+      },
+      {
+       "w": "esa",
+       "ini": 327.37,
+       "fin": 327.69
+      },
+      {
+       "w": "misma",
+       "ini": 327.69,
+       "fin": 328.01
+      },
+      {
+       "w": "noche,",
+       "ini": 328.01,
+       "fin": 328.39
+      }
+     ]
+    },
+    {
+     "texto": "él se arrojó bajo un tren.",
+     "ini": 328.76,
+     "fin": 330.13,
+     "palabras": [
+      {
+       "w": "él",
+       "ini": 328.76,
+       "fin": 328.89
+      },
+      {
+       "w": "se",
+       "ini": 328.89,
+       "fin": 329.05
+      },
+      {
+       "w": "arrojó",
+       "ini": 329.05,
+       "fin": 329.61
+      },
+      {
+       "w": "bajo",
+       "ini": 329.61,
+       "fin": 329.85
+      },
+      {
+       "w": "un",
+       "ini": 329.85,
+       "fin": 330.01
+      },
+      {
+       "w": "tren.",
+       "ini": 330.01,
+       "fin": 330.13
+      }
+     ]
+    },
+    {
+     "texto": "Sin juicio.",
+     "ini": 330.79,
+     "fin": 331.39,
+     "palabras": [
+      {
+       "w": "Sin",
+       "ini": 330.79,
+       "fin": 331.05
+      },
+      {
+       "w": "juicio.",
+       "ini": 331.05,
+       "fin": 331.39
+      }
+     ]
+    },
+    {
+     "texto": "Sin respuestas.",
+     "ini": 331.99,
+     "fin": 332.98,
+     "palabras": [
+      {
+       "w": "Sin",
+       "ini": 331.99,
+       "fin": 332.25
+      },
+      {
+       "w": "respuestas.",
+       "ini": 332.25,
+       "fin": 332.98
+      }
+     ]
+    }
+   ]
+  },
+  "36": {
+   "ini": 333.56,
+   "fin": 342.55,
+   "segmentos": [
+    {
+     "texto": "Y entonces el mundo quiso un cuento simple.",
+     "ini": 333.56,
+     "fin": 335.74
+    },
+    {
+     "texto": "Un monstruo y una víctima.",
+     "ini": 336.49,
+     "fin": 337.82
+    },
+    {
+     "texto": "Pero ella dijo una frase que nadie entendió: \"Lo lloro\".",
+     "ini": 338.79,
+     "fin": 342.55
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Y entonces el mundo",
+     "ini": 333.56,
+     "fin": 334.65,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 333.56,
+       "fin": 333.62
+      },
+      {
+       "w": "entonces",
+       "ini": 333.61,
+       "fin": 334.09
+      },
+      {
+       "w": "el",
+       "ini": 334.09,
+       "fin": 334.25
+      },
+      {
+       "w": "mundo",
+       "ini": 334.25,
+       "fin": 334.65
+      }
+     ]
+    },
+    {
+     "texto": "quiso un cuento simple.",
+     "ini": 334.65,
+     "fin": 335.74,
+     "palabras": [
+      {
+       "w": "quiso",
+       "ini": 334.65,
+       "fin": 335.13
+      },
+      {
+       "w": "un",
+       "ini": 335.13,
+       "fin": 335.21
+      },
+      {
+       "w": "cuento",
+       "ini": 335.21,
+       "fin": 335.61
+      },
+      {
+       "w": "simple.",
+       "ini": 335.61,
+       "fin": 335.74
+      }
+     ]
+    },
+    {
+     "texto": "Un monstruo y una víctima.",
+     "ini": 336.49,
+     "fin": 337.82,
+     "palabras": [
+      {
+       "w": "Un",
+       "ini": 336.49,
+       "fin": 336.73
+      },
+      {
+       "w": "monstruo",
+       "ini": 336.73,
+       "fin": 337.23
+      },
+      {
+       "w": "y",
+       "ini": 337.4,
+       "fin": 337.53
+      },
+      {
+       "w": "una",
+       "ini": 337.53,
+       "fin": 337.69
+      },
+      {
+       "w": "víctima.",
+       "ini": 337.72,
+       "fin": 337.82
+      }
+     ]
+    },
+    {
+     "texto": "Pero ella dijo una frase",
+     "ini": 338.79,
+     "fin": 340.17,
+     "palabras": [
+      {
+       "w": "Pero",
+       "ini": 338.79,
+       "fin": 338.89
+      },
+      {
+       "w": "ella",
+       "ini": 338.89,
+       "fin": 339.21
+      },
+      {
+       "w": "dijo",
+       "ini": 339.21,
+       "fin": 339.61
+      },
+      {
+       "w": "una",
+       "ini": 339.61,
+       "fin": 339.7
+      },
+      {
+       "w": "frase",
+       "ini": 339.77,
+       "fin": 340.17
+      }
+     ]
+    },
+    {
+     "texto": "que nadie entendió:",
+     "ini": 340.17,
+     "fin": 341.12,
+     "palabras": [
+      {
+       "w": "que",
+       "ini": 340.17,
+       "fin": 340.41
+      },
+      {
+       "w": "nadie",
+       "ini": 340.41,
+       "fin": 340.81
+      },
+      {
+       "w": "entendió:",
+       "ini": 340.81,
+       "fin": 341.12
+      }
+     ]
+    },
+    {
+     "texto": "\"Lo lloro\".",
+     "ini": 341.99,
+     "fin": 342.55,
+     "palabras": [
+      {
+       "w": "\"Lo",
+       "ini": 341.99,
+       "fin": 342.18
+      },
+      {
+       "w": "lloro\".",
+       "ini": 342.18,
+       "fin": 342.55
+      }
+     ]
+    }
+   ]
+  },
+  "37": {
+   "ini": 343.27,
+   "fin": 350.92,
+   "segmentos": [
+    {
+     "texto": "Si solo lo hubiera odiado, ese odio me habría comido por dentro.",
+     "ini": 343.27,
+     "fin": 347.31
+    },
+    {
+     "texto": "Eso dijo.",
+     "ini": 348.2,
+     "fin": 348.63
+    },
+    {
+     "texto": "Y empezaron las cartas de odio.",
+     "ini": 349.31,
+     "fin": 350.92
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Si solo lo hubiera odiado,",
+     "ini": 343.27,
+     "fin": 344.71,
+     "palabras": [
+      {
+       "w": "Si",
+       "ini": 343.27,
+       "fin": 343.46
+      },
+      {
+       "w": "solo",
+       "ini": 343.46,
+       "fin": 343.78
+      },
+      {
+       "w": "lo",
+       "ini": 343.78,
+       "fin": 343.94
+      },
+      {
+       "w": "hubiera",
+       "ini": 343.94,
+       "fin": 344.34
+      },
+      {
+       "w": "odiado,",
+       "ini": 344.34,
+       "fin": 344.71
+      }
+     ]
+    },
+    {
+     "texto": "ese odio me habría",
+     "ini": 345.25,
+     "fin": 346.42,
+     "palabras": [
+      {
+       "w": "ese",
+       "ini": 345.25,
+       "fin": 345.46
+      },
+      {
+       "w": "odio",
+       "ini": 345.46,
+       "fin": 345.86
+      },
+      {
+       "w": "me",
+       "ini": 345.86,
+       "fin": 346.02
+      },
+      {
+       "w": "habría",
+       "ini": 346.02,
+       "fin": 346.42
+      }
+     ]
+    },
+    {
+     "texto": "comido por dentro.",
+     "ini": 346.42,
+     "fin": 347.31,
+     "palabras": [
+      {
+       "w": "comido",
+       "ini": 346.42,
+       "fin": 346.98
+      },
+      {
+       "w": "por",
+       "ini": 346.98,
+       "fin": 347.22
+      },
+      {
+       "w": "dentro.",
+       "ini": 347.22,
+       "fin": 347.31
+      }
+     ]
+    },
+    {
+     "texto": "Eso dijo.",
+     "ini": 348.2,
+     "fin": 348.63,
+     "palabras": [
+      {
+       "w": "Eso",
+       "ini": 348.2,
+       "fin": 348.49
+      },
+      {
+       "w": "dijo.",
+       "ini": 348.53,
+       "fin": 348.63
+      }
+     ]
+    },
+    {
+     "texto": "Y empezaron las cartas de odio.",
+     "ini": 349.31,
+     "fin": 350.92,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 349.31,
+       "fin": 349.37
+      },
+      {
+       "w": "empezaron",
+       "ini": 349.3,
+       "fin": 350.02
+      },
+      {
+       "w": "las",
+       "ini": 350.02,
+       "fin": 350.18
+      },
+      {
+       "w": "cartas",
+       "ini": 350.18,
+       "fin": 350.62
+      },
+      {
+       "w": "de",
+       "ini": 350.66,
+       "fin": 350.82
+      },
+      {
+       "w": "odio.",
+       "ini": 350.82,
+       "fin": 350.92
+      }
+     ]
+    }
+   ]
+  },
+  "38": {
+   "ini": 351.66,
+   "fin": 360.56,
+   "segmentos": [
+    {
+     "texto": "No lo explicamos.",
+     "ini": 351.66,
+     "fin": 352.66
+    },
+    {
+     "texto": "Ella escribió su libro para que la historia fuera suya.",
+     "ini": 353.1,
+     "fin": 355.8
+    },
+    {
+     "texto": "En sus palabras: \"Quiero recuperar la interpretación de mi propia historia\".",
+     "ini": 356.26,
+     "fin": 360.56
+    }
+   ],
+   "subs": [
+    {
+     "texto": "No lo explicamos.",
+     "ini": 351.66,
+     "fin": 352.66,
+     "palabras": [
+      {
+       "w": "No",
+       "ini": 351.66,
+       "fin": 351.78
+      },
+      {
+       "w": "lo",
+       "ini": 351.78,
+       "fin": 351.94
+      },
+      {
+       "w": "explicamos.",
+       "ini": 351.94,
+       "fin": 352.66
+      }
+     ]
+    },
+    {
+     "texto": "Ella escribió su libro",
+     "ini": 353.1,
+     "fin": 354.29,
+     "palabras": [
+      {
+       "w": "Ella",
+       "ini": 353.1,
+       "fin": 353.3
+      },
+      {
+       "w": "escribió",
+       "ini": 353.3,
+       "fin": 353.85
+      },
+      {
+       "w": "su",
+       "ini": 353.86,
+       "fin": 354.02
+      },
+      {
+       "w": "libro",
+       "ini": 354.02,
+       "fin": 354.29
+      }
+     ]
+    },
+    {
+     "texto": "para que la historia fuera suya.",
+     "ini": 354.34,
+     "fin": 355.8,
+     "palabras": [
+      {
+       "w": "para",
+       "ini": 354.34,
+       "fin": 354.5
+      },
+      {
+       "w": "que",
+       "ini": 354.5,
+       "fin": 354.74
+      },
+      {
+       "w": "la",
+       "ini": 354.74,
+       "fin": 354.89
+      },
+      {
+       "w": "historia",
+       "ini": 354.94,
+       "fin": 355.25
+      },
+      {
+       "w": "fuera",
+       "ini": 355.37,
+       "fin": 355.62
+      },
+      {
+       "w": "suya.",
+       "ini": 355.62,
+       "fin": 355.8
+      }
+     ]
+    },
+    {
+     "texto": "En sus palabras:",
+     "ini": 356.26,
+     "fin": 357.23,
+     "palabras": [
+      {
+       "w": "En",
+       "ini": 356.26,
+       "fin": 356.42
+      },
+      {
+       "w": "sus",
+       "ini": 356.42,
+       "fin": 356.66
+      },
+      {
+       "w": "palabras:",
+       "ini": 356.66,
+       "fin": 357.23
+      }
+     ]
+    },
+    {
+     "texto": "\"Quiero recuperar la interpretación",
+     "ini": 357.58,
+     "fin": 359.38,
+     "palabras": [
+      {
+       "w": "\"Quiero",
+       "ini": 357.58,
+       "fin": 357.86
+      },
+      {
+       "w": "recuperar",
+       "ini": 357.86,
+       "fin": 358.5
+      },
+      {
+       "w": "la",
+       "ini": 358.5,
+       "fin": 358.66
+      },
+      {
+       "w": "interpretación",
+       "ini": 358.66,
+       "fin": 359.38
+      }
+     ]
+    },
+    {
+     "texto": "de mi propia historia\".",
+     "ini": 359.38,
+     "fin": 360.56,
+     "palabras": [
+      {
+       "w": "de",
+       "ini": 359.38,
+       "fin": 359.62
+      },
+      {
+       "w": "mi",
+       "ini": 359.62,
+       "fin": 359.86
+      },
+      {
+       "w": "propia",
+       "ini": 359.86,
+       "fin": 360.26
+      },
+      {
+       "w": "historia\".",
+       "ini": 360.26,
+       "fin": 360.56
+      }
+     ]
+    }
+   ]
+  },
+  "39": {
+   "ini": 361.24,
+   "fin": 368.24,
+   "segmentos": [
+    {
+     "texto": "Tres mil noventa y seis días.",
+     "ini": 361.24,
+     "fin": 363.3
+    },
+    {
+     "texto": "Una aspiradora.",
+     "ini": 363.77,
+     "fin": 364.66
+    },
+    {
+     "texto": "Una llamada.",
+     "ini": 365.07,
+     "fin": 365.8
+    },
+    {
+     "texto": "Y una frase que nadie entendió.",
+     "ini": 366.36,
+     "fin": 368.24
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Tres mil noventa y seis días.",
+     "ini": 361.24,
+     "fin": 363.3,
+     "palabras": [
+      {
+       "w": "Tres",
+       "ini": 361.24,
+       "fin": 361.381
+      },
+      {
+       "w": "mil",
+       "ini": 361.381,
+       "fin": 361.633
+      },
+      {
+       "w": "noventa",
+       "ini": 361.633,
+       "fin": 362.387
+      },
+      {
+       "w": "y",
+       "ini": 362.387,
+       "fin": 362.639
+      },
+      {
+       "w": "seis",
+       "ini": 362.639,
+       "fin": 362.89
+      },
+      {
+       "w": "días.",
+       "ini": 362.89,
+       "fin": 363.3
+      }
+     ]
+    },
+    {
+     "texto": "Una aspiradora.",
+     "ini": 363.77,
+     "fin": 364.66,
+     "palabras": [
+      {
+       "w": "Una",
+       "ini": 363.77,
+       "fin": 363.93
+      },
+      {
+       "w": "aspiradora.",
+       "ini": 363.93,
+       "fin": 364.66
+      }
+     ]
+    },
+    {
+     "texto": "Una llamada.",
+     "ini": 365.07,
+     "fin": 365.8,
+     "palabras": [
+      {
+       "w": "Una",
+       "ini": 365.07,
+       "fin": 365.29
+      },
+      {
+       "w": "llamada.",
+       "ini": 365.29,
+       "fin": 365.8
+      }
+     ]
+    },
+    {
+     "texto": "Y una frase que nadie entendió.",
+     "ini": 366.36,
+     "fin": 368.24,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 366.36,
+       "fin": 366.42
+      },
+      {
+       "w": "una",
+       "ini": 366.41,
+       "fin": 366.65
+      },
+      {
+       "w": "frase",
+       "ini": 366.65,
+       "fin": 367.11
+      },
+      {
+       "w": "que",
+       "ini": 367.17,
+       "fin": 367.37
+      },
+      {
+       "w": "nadie",
+       "ini": 367.37,
+       "fin": 367.77
+      },
+      {
+       "w": "entendió.",
+       "ini": 367.77,
+       "fin": 368.24
+      }
+     ]
+    }
+   ]
+  },
+  "40": {
+   "ini": 368.89,
+   "fin": 373.08,
+   "segmentos": [
+    {
+     "texto": "Esta fue la historia de Natascha Kampusch.",
+     "ini": 368.89,
+     "fin": 371.13
+    },
+    {
+     "texto": "Sígueme para la siguiente historia.",
+     "ini": 371.6,
+     "fin": 373.08
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Esta fue la historia",
+     "ini": 368.89,
+     "fin": 369.77,
+     "palabras": [
+      {
+       "w": "Esta",
+       "ini": 368.89,
+       "fin": 369.13
+      },
+      {
+       "w": "fue",
+       "ini": 369.13,
+       "fin": 369.37
+      },
+      {
+       "w": "la",
+       "ini": 369.37,
+       "fin": 369.53
+      },
+      {
+       "w": "historia",
+       "ini": 369.53,
+       "fin": 369.77
+      }
+     ]
+    },
+    {
+     "texto": "de Natascha Kampusch.",
+     "ini": 369.77,
+     "fin": 371.13,
+     "palabras": [
+      {
+       "w": "de",
+       "ini": 369.77,
+       "fin": 369.93
+      },
+      {
+       "w": "Natascha",
+       "ini": 369.93,
+       "fin": 370.81
+      },
+      {
+       "w": "Kampusch.",
+       "ini": 370.94,
+       "fin": 371.13
+      }
+     ]
+    },
+    {
+     "texto": "Sígueme para la siguiente historia.",
+     "ini": 371.6,
+     "fin": 373.08,
+     "palabras": [
+      {
+       "w": "Sígueme",
+       "ini": 371.6,
+       "fin": 372.05
+      },
+      {
+       "w": "para",
+       "ini": 372.09,
+       "fin": 372.33
+      },
+      {
+       "w": "la",
+       "ini": 372.33,
+       "fin": 372.41
+      },
+      {
+       "w": "siguiente",
+       "ini": 372.41,
+       "fin": 372.89
+      },
+      {
+       "w": "historia.",
+       "ini": 372.89,
+       "fin": 373.08
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

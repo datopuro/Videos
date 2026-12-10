@@ -1,5 +1,7 @@
 # Índice del kit de historias (leer esto, no el código)
 
+**Para animar un video nuevo (cualquier IA): leer primero `COMO_ANIMAR.md`.** Ejemplo completo aprobado: `escenas/natascha/`.
+
 Restaurar: `git clone --depth 1 https://github.com/datopuro/Videos /home/claude/repo && ln -sfn /home/claude/repo/historias/kit /home/claude/kit` · dependencias: `sh kit/instalar.sh`
 Render: `python3 kit/render.py muestras|tramo|paralelo|codificar <carpeta> ...`
 Audio: la voz es un mp3 externo que entrega el autor (no está en el repo). Música, efectos y mezcla se arman aparte en `mezcla.wav`, y `render.py codificar` la pega al video; sin `mezcla.wav` sale mudo. Todo el flujo, extras de reels y sígueme incluidos: **`kit/AUDIO.md`**.
