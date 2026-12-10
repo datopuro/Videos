@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__CARICATURA__</script>
+<script>__MOD:letra_mano__</script>
+<script>__MOD:utileria__</script>
+<script>__MOD:fondos__</script>
+<script>
+/* Lugares nuevos en vertical (1080×1920), uno por segundo: el lugar i se ve en t = i + 0.5. Corre C.probarLugares. */
+const D = __DATA__; C.datos(D); const g = C.lienzo();
+C.probarLugares(g);
+const H = C.historia({ personajes: { ref: { piel: '#e2c4a8', pelo: { estilo: 'corto', color: '#4a3a30' }, ropa: { arriba: { tipo: 'camisa', color: '#9aa3b0' }, abajo: { tipo: 'pantalon', color: '#5b6270' }, pies: { color: '#3a2c25' } } } } });
+const LU = [['casa_1937', { hora: 'tarde' }], ['casa_1937', { hora: 'noche', vecino: true }], ['calle_1937', { hora: 'tarde' }], ['oficina_guardiacostera', { hora: 'noche' }], ['sala_radio_barco', { hora: 'amanecer' }], ['mar_howland', { hora: 'dia' }], ['mar_howland', { hora: 'dia', cubierta: true }], ['cabina_avion', { hora: 'dia' }], ['hangar_1937', { hora: 'dia' }], ['mapa_pacifico', {}], ['mapa_eeuu', {}], ['isla_gardner', { vista: 'aerea' }], ['isla_gardner', { vista: 'tierra' }], ['oficina_marina', {}], ['oficina_colonial', {}], ['consultorio_fiji', {}], ['laboratorio', {}], ['casa_2000', {}], ['escritorio_1937', { hora: 'tarde' }]].map(([tp, r]) => [tp, C.lugar(tp, r)]);
+window.renderAt = t => {
+  g.limpiar(); const [tp, L] = LU[Math.min(LU.length - 1, Math.floor(t))];
+  L.dibujar(g, { t, x: 0 });
+  if (!tp.startsWith('mapa') && !(tp === 'isla_gardner' && L.centro)) H.per('ref').dibujar(g, { t, x: 540, y: L.piso, escala: 1.6, giro: 0.3 });
+  L.frente(g, { t, x: 0 }); L.luz(g, { t, x: 0 });
+  g.setTransform(1, 0, 0, 1, 0, 0); g.font = '700 44px Arial'; g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 8; g.strokeText(tp, 30, 70); g.fillText(tp, 30, 70);
+};
+window.listo = true;
+</script></body></html>

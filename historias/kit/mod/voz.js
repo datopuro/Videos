@@ -79,11 +79,17 @@
     return { renglones: rs.length, tam, caja: [W / 2 - wCaja / 2, yBase - tam * 0.22, wCaja, hTot + tam * 0.44] };
   };
 
+  /* foco:[x,y,r] hace el destello local (una lámpara, un dial) con la misma rampa; sostener:s lo deja arriba ese tiempo
+     (raya de Morse). Devuelve la intensidad 0..1 para encender el lente del objeto al mismo ritmo. */
   C.destello = (g, t, t0, o = {}) => {
-    const sube = o.sube ?? 0.09, baja = o.baja ?? 0.45, d = t - t0;
-    if (d < 0 || d > sube + baja) return;
-    const k = Math.min(o.fuerza ?? 0.5, 0.6) * (d < sube ? d / sube : 1 - (d - sube) / baja);
-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = k; g.fillStyle = o.color || '#ffffff'; g.fillRect(0, 0, C.W, C.H); g.restore();
+    const sube = o.sube ?? 0.09, baja = o.baja ?? 0.45, sost = o.sostener ?? 0, d = t - t0;
+    if (d < 0 || d > sube + sost + baja) return 0;
+    const u = d < sube ? d / sube : d < sube + sost ? 1 : 1 - (d - sube - sost) / baja, k = Math.min(o.fuerza ?? 0.5, 0.6) * u;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    if (o.foco) { const [x, y, r] = o.foco, col = o.color || '#ffffff', gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(0.25, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'screen'; g.globalAlpha = Math.min(1, k / 0.6); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    else { g.globalAlpha = k; g.fillStyle = o.color || '#ffffff'; g.fillRect(0, 0, C.W, C.H); }
+    g.restore();
+    return u;
   };
 
   C.probarVoz = () => { cargar(); const fallas = []; for (let i = 1; i < PAL.length; i++) if (PAL[i].ini < PAL[i - 1].ini - 0.001) fallas.push(`palabra "${PAL[i].w}" empieza antes que la anterior`); if (!PAL.length) fallas.push('timeline.json no trae palabras: falta correr alinear.py y prep.py'); if (fallas.length) throw new Error('voz con fallas:\n' + fallas.join('\n')); return PAL.length; };
