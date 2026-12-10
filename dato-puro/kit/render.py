@@ -174,7 +174,7 @@ def cuadros(base, desde=0, hasta=10 ** 9, paso=1, fase=0):
         b, pg = abrir(p, base)
         des = acabado.tramos(pg) if acabado else []
         for k, i in enumerate(pend):
-            tmp = f"{car}/tmp{fase}.jpg"
+            tmp = f"{car}/tmp{fase}_{os.getpid()}.jpg"
             if des:
                 acabado.captura(pg, i / fps, fps, cuadro, tmp, des)
             else:

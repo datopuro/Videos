@@ -1,0 +1,291 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__THREE__</script>
+<script>__KIT__</script>
+<script>__MOD:transiciones__</script>
+<script>
+const T = window.THREE;
+const D = __DATA__; K.datos(D);
+const S = K.S, W = K.wt, PI = Math.PI, TAU = PI * 2, L = K.lerp, cl = K.clamp;
+const fin = b => { const s = D.bloques[b].segmentos; return s[s.length - 1].fin; };
+const mid = (a, b) => (fin(a) + S(b)) / 2;
+const C1 = mid('01', '02'), C2 = mid('02', '03'), C3 = mid('03', '04'), C4 = mid('04', '05'), C5 = mid('05', '06'), C6 = mid('06', '07'), C7 = mid('07', '08');
+const { renderer, scene, cam, composer, bloom } = K.tres({ bloom: [0.25, 0.5, 0.92], fov: 34, exposicion: 1.05, cerca: 0.1, lejos: 900, fondo: 0xf2b27a });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+const OV = K.capa2D();
+const SUB = K.subtitulos('ocaso', '#ffd23f');
+const TR = K.transiciones([
+  { t: C1, tipo: 'flash', d: 0.35, color: '#ffffff' },
+  { t: C2, tipo: 'cortina', d: 0.5, color: '#1a1410' },
+  { t: C5, tipo: 'diagonal', d: 0.5, color: '#1a1410' },
+  { t: C6, tipo: 'iris', d: 0.55, color: '#1a1410', centro: [540, 820] },
+  { t: C7, tipo: 'barrido', d: 0.5, color: '#1a1410', dir: 'izq' },
+]);
+const ss = (a, b, x) => { const u = cl((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const ap = (t, t0, d = 0.3) => K.ap(t, t0, d);
+const V = (x, y, z) => new T.Vector3(x, y, z);
+const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let q = Math.imul(s ^ s >>> 15, 1 | s); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; };
+const pw = (Kn, t) => { if (t <= Kn[0][0]) return Kn[0][1]; for (let i = 1; i < Kn.length; i++) if (t <= Kn[i][0]) { const [a, va] = Kn[i - 1], [b, vb] = Kn[i]; return L(va, vb, ss(a, b, t)); } return Kn[Kn.length - 1][1]; };
+const pwl = (Kn, t) => { if (t <= Kn[0][0]) return Kn[0][1] + (t - Kn[0][0]) * (Kn[1][1] - Kn[0][1]) / (Kn[1][0] - Kn[0][0]); for (let i = 1; i < Kn.length; i++) if (t <= Kn[i][0]) { const [a, va] = Kn[i - 1], [b, vb] = Kn[i]; return va + (vb - va) * (t - a) / (b - a); } const n = Kn.length; return Kn[n - 1][1] + (t - Kn[n - 1][0]) * (Kn[n - 1][1] - Kn[n - 2][1]) / (Kn[n - 1][0] - Kn[n - 2][0]); };
+const NA = '#ff8a2b', CI = '#41d3ff', AM = '#ffd23f', VE = '#5be37d', RJ = '#ff4d4d';
+const tx = (s, x, y, fs, col, a, al = 'center', peso = 800, f) => K.txt(OV, s, x, y, fs, col, a, peso, al, f);
+const txc = (s, x, y, fs, col, a) => { OV.save(); OV.font = `800 ${fs}px Inter`; const w = OV.measureText(s).width; OV.restore(); tx(s, cl(x, w / 2 + 40, K.W - w / 2 - 130), cl(y, 280, 1340), fs, col, a); };
+const etq = (s, x, y, a, o = {}) => K.etiqueta(OV, s, x, y, a, o);
+
+// ---------- cielo, luces ----------
+const lienzoTex = (w, h, f) => { const c = K.lienzo(w, h), q = c.getContext('2d'); f(q, w, h); return K.texDe(c); };
+const CIELO = lienzoTex(16, 512, (q, w, h) => { const g = q.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#3d5a8a'); g.addColorStop(0.45, '#e9a36b'); g.addColorStop(0.62, '#ffcf8f'); g.addColorStop(1, '#f7b57a'); q.fillStyle = g; q.fillRect(0, 0, w, h); });
+const CIELO2 = lienzoTex(16, 512, (q, w, h) => { const g = q.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1b2440'); g.addColorStop(0.55, '#4b5d8c'); g.addColorStop(1, '#c98f78'); q.fillStyle = g; q.fillRect(0, 0, w, h); });
+scene.background = CIELO; const NIEBLA = new T.Fog(0xf0b27c, 60, 260); scene.fog = NIEBLA;
+const hemi = new T.HemisphereLight(0xffe0bd, 0x6b4a2e, 1.0); scene.add(hemi);
+const sol = new T.DirectionalLight(0xffc48a, 3.2); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
+Object.assign(sol.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 120 }); sol.shadow.bias = -0.0005; scene.add(sol); scene.add(sol.target);
+
+// ---------- pista de tierra ----------
+const R = 20, ARC = R * PI / 2;
+const camino = s => s < 0 ? { p: V(0, 0, s), h: 0 } : s <= ARC ? { p: V(R - R * Math.cos(s / R), 0, R * Math.sin(s / R)), h: s / R } : { p: V(R + (s - ARC), 0, R), h: PI / 2 };
+const PISTA = new T.Group(); scene.add(PISTA);
+{
+  const tierra = lienzoTex(1024, 1024, (q, w, h) => { q.fillStyle = '#b98a5c'; q.fillRect(0, 0, w, h); const r = rng(3); for (let i = 0; i < 26000; i++) { const x = r() * w, y = r() * h, s = 1 + r() * 3; q.fillStyle = `rgba(${r() < 0.5 ? '90,60,35' : '230,200,160'},${0.06 + r() * 0.12})`; q.fillRect(x, y, s, s); } for (let i = 0; i < 60; i++) { q.strokeStyle = 'rgba(120,85,50,0.12)'; q.lineWidth = 2 + r() * 6; q.beginPath(); q.moveTo(r() * w, r() * h); q.lineTo(r() * w, r() * h); q.stroke(); } });
+  tierra.wrapS = tierra.wrapT = T.RepeatWrapping; tierra.repeat.set(30, 30);
+  const piso = new T.Mesh(new T.PlaneGeometry(500, 500).rotateX(-PI / 2), new T.MeshStandardMaterial({ map: tierra, roughness: 1, color: 0xc9a47c })); piso.receiveShadow = true; piso.position.set(10, 0, 10); PISTA.add(piso);
+  const tr2 = tierra.clone(); tr2.repeat.set(2, 40); tr2.needsUpdate = true;
+  const pos = [], uv = [], idx = [];
+  for (let s = -60, k = 0; s <= ARC + 60; s += 0.5, k++) { const { p, h } = camino(s), nx = Math.cos(h), nz = -Math.sin(h); pos.push(p.x - nx * 6.5, 0.02, p.z - nz * 6.5, p.x + nx * 6.5, 0.02, p.z + nz * 6.5); uv.push(0, s / 12, 1, s / 12); if (k) { const q = (k - 1) * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const pista = new T.Mesh(g, new T.MeshStandardMaterial({ map: tr2, color: 0x9c7048, roughness: 1, side: T.DoubleSide })); pista.receiveShadow = true; PISTA.add(pista);
+  const llantaG = new T.TorusGeometry(0.38, 0.17, 10, 20).rotateX(PI / 2), llM = new T.MeshStandardMaterial({ color: 0x1d1d20, roughness: 0.8 });
+  const nT = 2 * Math.ceil((ARC + 60) / 0.9) * 3, imT = new T.InstancedMesh(llantaG, llM, nT); let k = 0; const m4 = new T.Matrix4();
+  for (const lado of [1, -1]) for (let s = -40; s <= ARC + 40; s += 0.9) { const { p, h } = camino(s), nx = Math.cos(h), nz = -Math.sin(h), off = lado * 7.4; for (let j = 0; j < (lado > 0 ? 3 : 1); j++) { m4.makeTranslation(p.x + nx * off, 0.17 + j * 0.3, p.z + nz * off); imT.setMatrixAt(k++, m4); } }
+  imT.count = k; imT.castShadow = true; PISTA.add(imT);
+  const paja = new T.MeshStandardMaterial({ color: 0xe3c071, roughness: 1 });
+  for (let s = 2; s < ARC; s += 4.5) { const { p, h } = camino(s), nx = Math.cos(h), nz = -Math.sin(h); const b = new T.Mesh(new T.BoxGeometry(1.2, 0.7, 0.7), paja); b.position.set(p.x - nx * 8.6, 0.35, p.z - nz * 8.6); b.rotation.y = h; b.castShadow = true; PISTA.add(b); }
+  const arb = new T.MeshStandardMaterial({ color: 0x3f5f2e, roughness: 0.9, flatShading: true }), tron = new T.MeshStandardMaterial({ color: 0x5a3f28 });
+  const r = rng(9);
+  for (let i = 0; i < 140; i++) { const a = r() * TAU, d = 35 + r() * 120, x = 10 + Math.cos(a) * d, z = 10 + Math.sin(a) * d; const h = 4 + r() * 6; const c = new T.Mesh(new T.ConeGeometry(h * 0.32, h, 7), arb); c.position.set(x, h / 2 + 1, z); c.castShadow = true; PISTA.add(c); const tt = new T.Mesh(new T.CylinderGeometry(0.2, 0.25, 1.2, 6), tron); tt.position.set(x, 0.6, z); PISTA.add(tt); }
+  for (let i = 0; i < 9; i++) { const a = i / 9 * TAU, d = 230, h = 30 + r() * 30; const c = new T.Mesh(new T.ConeGeometry(70, h, 8), new T.MeshStandardMaterial({ color: 0x9a6f56, roughness: 1, flatShading: true })); c.position.set(10 + Math.cos(a) * d, h / 2 - 2, 10 + Math.sin(a) * d); PISTA.add(c); }
+  const conoM = new T.MeshStandardMaterial({ color: 0xff7a1a }), salidaM = new T.MeshStandardMaterial({ color: 0xffffff });
+  for (let i = 0; i < 5; i++) { const c = new T.Mesh(new T.ConeGeometry(0.25, 0.7, 12), conoM); c.position.set(R + 8 + i * 0.01, 0.35, R - 6.2 + i * 3.1); c.castShadow = true; PISTA.add(c); }
+}
+
+// ---------- calle ----------
+const CALLE = new T.Group(); scene.add(CALLE); const CX = 600;
+{
+  const asf = new T.Mesh(new T.PlaneGeometry(14, 400).rotateX(-PI / 2), new T.MeshStandardMaterial({ color: 0x3b3e45, roughness: 0.85 })); asf.position.set(CX, 0.01, 100); asf.receiveShadow = true; CALLE.add(asf);
+  for (let z = -100; z < 300; z += 6) { const l = new T.Mesh(new T.BoxGeometry(0.18, 0.02, 3), new T.MeshStandardMaterial({ color: 0xf2f2f2, emissive: 0x222222 })); l.position.set(CX, 0.02, z); CALLE.add(l); }
+  for (const s of [-1, 1]) {
+    const ac = new T.Mesh(new T.BoxGeometry(4, 0.25, 400), new T.MeshStandardMaterial({ color: 0x9a978f, roughness: 0.9 })); ac.position.set(CX + s * 9, 0.12, 100); ac.receiveShadow = true; CALLE.add(ac);
+    const r = rng(s > 0 ? 4 : 7);
+    for (let z = -80; z < 280; z += 9 + r() * 6) { const w = 8 + r() * 6, h = 6 + r() * 16, d = 7 + r() * 5; const b = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshStandardMaterial({ color: [0xc9b8a0, 0xa7b4c2, 0xd9cbb5, 0x8d98a8][Math.floor(r() * 4)], roughness: 0.9 })); b.position.set(CX + s * (12 + w / 2), h / 2, z); b.castShadow = b.receiveShadow = true; CALLE.add(b);
+      for (let yy = 2; yy < h - 1; yy += 3) { const v = new T.Mesh(new T.PlaneGeometry(1.2, 1.4), new T.MeshStandardMaterial({ color: 0x2a2f3a, emissive: r() < 0.5 ? 0xffc46b : 0x000000, emissiveIntensity: 0.9 })); v.position.set(CX + s * 12 - s * 0.01, yy, z + (r() - 0.5) * d * 0.6); v.rotation.y = s > 0 ? -PI / 2 : PI / 2; CALLE.add(v); } }
+    for (let z = -60; z < 260; z += 20) { const p = new T.Mesh(new T.CylinderGeometry(0.08, 0.1, 6, 8), new T.MeshStandardMaterial({ color: 0x55595f })); p.position.set(CX + s * 7.5, 3, z); CALLE.add(p); const f = new T.Mesh(new T.SphereGeometry(0.28, 12, 8), new T.MeshStandardMaterial({ color: 0xfff1c9, emissive: 0xffd27a, emissiveIntensity: 3 })); f.position.set(CX + s * 7.0, 6, z); CALLE.add(f); }
+  }
+}
+
+// ---------- coche ----------
+function crearCoche(color) {
+  const g = new T.Group(); scene.add(g);
+  const pint = new T.MeshPhysicalMaterial({ color, metalness: 0.35, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.15 });
+  const negro = new T.MeshStandardMaterial({ color: 0x15161a, roughness: 0.6 }), vidrio = new T.MeshPhysicalMaterial({ color: 0x10161f, metalness: 0.2, roughness: 0.05, clearcoat: 1 });
+  const blanco = new T.MeshStandardMaterial({ color: 0xf4f4f2, roughness: 0.4 });
+  const extr = (pts, ancho, mat, bevel = 0.05) => { const sh = new T.Shape(pts.map(([u, v]) => new T.Vector2(u, v))); const geo = new T.ExtrudeGeometry(sh, { depth: ancho, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 6 }); geo.translate(0, 0, -ancho / 2); geo.rotateY(-PI / 2); const m = new T.Mesh(geo, mat); m.castShadow = true; g.add(m); return m; };
+  extr([[-2.0, 0.34], [-2.06, 0.62], [-1.98, 0.9], [-1.75, 0.99], [-1.58, 1.3], [-0.1, 1.4], [0.55, 1.35], [1.12, 0.99], [1.95, 0.86], [2.08, 0.6], [2.02, 0.34]], 1.62, pint, 0.06);
+  extr([[-1.54, 1.01], [-1.42, 1.27], [-0.12, 1.36], [0.5, 1.32], [1.02, 1.0]], 1.78, vidrio, 0.0);
+  const ws = new T.Mesh(new T.PlaneGeometry(1.38, 0.66), vidrio); ws.position.set(0, 1.19, 0.86); ws.rotation.x = -(PI / 2 - Math.atan2(0.57, 0.36)); g.add(ws);
+  const rw = new T.Mesh(new T.PlaneGeometry(1.36, 0.36), vidrio); rw.position.set(0, 1.16, -1.69); rw.rotation.x = PI + 0.47; rw.rotation.y = 0; g.add(rw);
+  for (const x of [-0.82, 0.82]) for (const z of [1.32, -1.28]) { const f = new T.Mesh(new T.BoxGeometry(0.18, 0.26, 1.0), pint); f.position.set(x * 1.02, 0.7, z); f.castShadow = true; g.add(f); }
+  for (const x of [-0.18, 0.18]) { const st = new T.Mesh(new T.BoxGeometry(0.16, 0.012, 1.6), blanco); st.position.set(x, 1.405, -0.6); g.add(st); const st2 = new T.Mesh(new T.BoxGeometry(0.16, 0.012, 0.85), blanco); st2.position.set(x, 0.93, 1.52); st2.rotation.x = 0.15; g.add(st2); }
+  const ale = new T.Mesh(new T.BoxGeometry(1.55, 0.05, 0.4), negro); ale.position.set(0, 1.5, -1.7); g.add(ale); for (const x of [-0.5, 0.5]) { const s = new T.Mesh(new T.BoxGeometry(0.05, 0.14, 0.1), negro); s.position.set(x, 1.43, -1.65); g.add(s); }
+  const num = lienzoTex(256, 256, (q) => { q.fillStyle = '#ffffff'; q.beginPath(); q.arc(128, 128, 118, 0, TAU); q.fill(); q.fillStyle = '#15161a'; q.font = '900 150px Inter'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('27', 128, 138); });
+  for (const s of [-1, 1]) { const p = new T.Mesh(new T.PlaneGeometry(0.5, 0.5), new T.MeshStandardMaterial({ map: num, transparent: true, roughness: 0.5 })); p.position.set(s * 0.875, 0.72, -0.15); p.rotation.y = s * PI / 2; g.add(p); }
+  const luzD = new T.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0xfff1c0, emissiveIntensity: 1.6 }), luzT = new T.MeshStandardMaterial({ color: 0xc0101a, emissive: 0xff2030, emissiveIntensity: 1.2 });
+  for (const x of [-0.55, 0.55]) { const h = new T.Mesh(new T.BoxGeometry(0.42, 0.12, 0.06), luzD); h.position.set(x, 0.7, 2.06); g.add(h); const tl = new T.Mesh(new T.BoxGeometry(0.4, 0.1, 0.06), luzT); tl.position.set(x, 0.78, -2.07); g.add(tl); }
+  const bajo = new T.Mesh(new T.BoxGeometry(1.5, 0.2, 3.7), negro); bajo.position.y = 0.32; g.add(bajo);
+  const ruedas = [];
+  for (const [x, z, fr] of [[-0.86, 1.32, 1], [0.86, 1.32, 1], [-0.86, -1.28, 0], [0.86, -1.28, 0]]) {
+    const piv = new T.Group(); piv.position.set(x, 0.33, z); g.add(piv); const rod = new T.Group(); piv.add(rod);
+    const llanta = new T.Mesh(new T.CylinderGeometry(0.33, 0.33, 0.25, 32).rotateZ(PI / 2), negro); llanta.castShadow = true; rod.add(llanta);
+    const rin = new T.Mesh(new T.CylinderGeometry(0.21, 0.21, 0.02, 24).rotateZ(PI / 2), blanco); rin.position.x = Math.sign(x) * 0.13; rod.add(rin);
+    for (let i = 0; i < 6; i++) { const b = new T.Mesh(new T.BoxGeometry(0.02, 0.36, 0.05), new T.MeshStandardMaterial({ color: 0xbfc4ca, metalness: 0.7, roughness: 0.3 })); b.position.x = Math.sign(x) * 0.14; b.rotation.x = i * PI / 6; rod.add(b); }
+    ruedas.push({ piv, rod, fr, x, z });
+  }
+  return { g, ruedas };
+}
+const CO = crearCoche(0x14a39a);
+
+// ---------- polvo y marcas ----------
+const NP = 260;
+const polvoGeo = new T.BufferGeometry(); polvoGeo.setAttribute('position', new T.BufferAttribute(new Float32Array(NP * 3), 3)); polvoGeo.setAttribute('alfa', new T.BufferAttribute(new Float32Array(NP), 1)); polvoGeo.setAttribute('tam', new T.BufferAttribute(new Float32Array(NP), 1));
+const polvoTex = lienzoTex(64, 64, (q) => { const g = q.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = g; q.fillRect(0, 0, 64, 64); });
+const polvoMat = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { mapa: { value: polvoTex }, color: { value: new T.Color(0xd9b88c) }, esc: { value: 900 } },
+  vertexShader: 'attribute float alfa; attribute float tam; varying float vA; uniform float esc; void main(){ vA = alfa; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_PointSize = tam * esc / -mv.z; gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform sampler2D mapa; uniform vec3 color; varying float vA; void main(){ vec4 c = texture2D(mapa, gl_PointCoord); gl_FragColor = vec4(color, c.a * vA); }' });
+const polvo = new T.Points(polvoGeo, polvoMat); polvo.frustumCulled = false; scene.add(polvo);
+const marcaMat = new T.MeshBasicMaterial({ color: 0x3a2716, transparent: true, opacity: 0.45, depthWrite: false });
+const marcas = [0, 1].map(() => { const m = new T.Mesh(new T.BufferGeometry(), marcaMat); m.frustumCulled = false; scene.add(m); return m; });
+
+// ---------- pose ----------
+const yawPose = (s, b) => { const c = camino(s); return { p: c.p, h: c.h, yaw: c.h + b }; };
+const ruedaMundo = (pose, i) => { const r = CO.ruedas[i]; const c = Math.cos(pose.yaw), s_ = Math.sin(pose.yaw); return V(pose.p.x + r.x * c + r.z * s_, 0.02, pose.p.z - r.x * s_ + r.z * c); };
+function ponerCoche(s, b, d, roll = 0) {
+  const ps = yawPose(s, b); CO.g.position.copy(ps.p); CO.g.rotation.set(0, ps.yaw, 0); CO.g.rotateZ(-roll);
+  for (const r of CO.ruedas) { r.rod.rotation.x = s / 0.33; r.piv.rotation.y = r.fr ? d : 0; }
+  return ps;
+}
+function efectos(clip, t, t0, polvoK = 1, marcasOn = true) {
+  const pa = polvoGeo.attributes.position.array, al = polvoGeo.attributes.alfa.array, tm = polvoGeo.attributes.tam.array;
+  const dt = 0.03, vida = 1.8; let k = 0;
+  const n0 = Math.ceil((t - vida - t0) / dt);
+  for (let n = Math.max(0, n0); n * dt + t0 <= t && k < NP - 1; n++) {
+    const tb = t0 + n * dt, c = clip(tb), em = polvoK * cl(Math.abs(c.b) * 2.2) * (c.v ?? 1); if (em < 0.02) continue;
+    const ps = yawPose(c.s, c.b), r = rng(n * 7 + 3);
+    for (const i of [2, 3]) { if (k >= NP) break; const w = ruedaMundo(ps, i), age = t - tb, u = age / vida;
+      pa[k * 3] = w.x + (r() - 0.5) * 0.6 + (r() - 0.5) * 2.2 * age; pa[k * 3 + 1] = 0.3 + 1.1 * age + r() * 0.3; pa[k * 3 + 2] = w.z + (r() - 0.5) * 0.6 + (r() - 0.5) * 2.2 * age;
+      al[k] = 0.55 * em * (1 - u) * ss(0, 0.08, age); tm[k] = 1.2 + 5.5 * u; k++; }
+  }
+  for (; k < NP; k++) al[k] = 0;
+  polvoGeo.attributes.position.needsUpdate = polvoGeo.attributes.alfa.needsUpdate = polvoGeo.attributes.tam.needsUpdate = true;
+  for (const [j, i] of [[0, 2], [1, 3]]) {
+    const P = [], A = [];
+    if (marcasOn) for (let tb = Math.max(t0, t - 6); tb <= t; tb += 0.04) { const c = clip(tb); if (Math.abs(c.b) < 0.08) { P.push(null); continue; } const ps = yawPose(c.s, c.b); P.push([ruedaMundo(ps, i), ps.yaw]); }
+    const pos = [], idx = []; let prev = -1;
+    P.forEach((e, q) => { if (!e) { prev = -1; return; } const [w, y] = e, nx = Math.cos(y) * 0.13, nz = -Math.sin(y) * 0.13, b = pos.length / 3; pos.push(w.x - nx, 0.03, w.z - nz, w.x + nx, 0.03, w.z + nz); if (prev >= 0) idx.push(prev, prev + 1, b, prev + 1, b + 1, b); prev = b; });
+    const g = marcas[j].geometry; g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  }
+}
+function sombraSigue(p) { sol.position.set(p.x - 35, 28, p.z - 25); sol.target.position.copy(p); }
+const chase = (ps, atras, alto, lado, mira = 2) => { const fw = V(Math.sin(ps.h), 0, Math.cos(ps.h)), rt = V(-Math.cos(ps.h), 0, Math.sin(ps.h)); cam.position.copy(ps.p).addScaledVector(fw, -atras).addScaledVector(rt, lado).add(V(0, alto, 0)); cam.lookAt(ps.p.clone().addScaledVector(fw, mira).add(V(0, 0.8, 0))); };
+
+// ---------- clips ----------
+const derrape = (t0, s0, vel, bmax = 0.55) => t => { const s = s0 + vel * (t - t0); const b = bmax * ss(-3, 5, s) * (1 - ss(ARC - 5, ARC + 6, s)); return { s, b, d: -0.92 * b + 0.04 * ss(-3, 5, s) }; };
+const clipHook = derrape(-1.2, -10, 11);
+const clipTrompo = t => { const s = -12 + 12 * (t - C1) - 4 * Math.max(0, t - C1 - 1.2) ** 2 * 0.5; const ss_ = Math.min(s, 22); const b = 3.4 * ss(1, 15, ss_); return { s: ss_, b, d: 0.25 * ss(1, 6, ss_), v: 1 }; };
+const tB = W('02', 'un') - 0.05, tC = W('02', 'y') - 0.05, tD = W('02', 'tus') - 0.1;
+const clipBien = derrape(tB - 1.0, -10, 9.5, 0.58);
+const clipTop = derrape(tD - 0.5, -8, 6.5, 0.6);
+const KS = [[C2, -6], [W('03', 'curva') + 0.3, 8], [C3, 11.5], [C4 - 0.2, 14.5], [C5, 33]];
+const KB = [[C2, 0], [W('03', 'atrás') - 0.15, 0.04], [W('03', 'curva') + 0.2, 0.62], [W('05', 'deja') - 0.1, 0.62], [W('05', 'salida') + 0.4, 0.06]];
+const clipDiag = t => { const s = pwl(KS, t), b = pw(KB, t); const dd = -b * 0.95 * ss(W('04', 'giras') - 0.1, W('04', 'coche') + 0.2, t); return { s, b, d: dd }; };
+const KB6 = [[C5 + 0.2, 0.6], [W('06', 'sueltas'), 0.35], [W('06', 'rebota'), -0.25], [W('06', 'desliza') + 0.4, -0.75], [C6, -0.95]];
+const KD6 = [[C5 + 0.2, -0.55], [W('06', 'más') - 0.1, -0.62], [W('06', 'rebota') - 0.2, -0.62], [W('06', 'rebota') + 0.4, 0.1], [C6, 0.45]];
+const clipMal = t => ({ s: 6 + 5.2 * (t - C5), b: pw(KB6, t), d: pw(KD6, t) });
+const clipFin = derrape(C7 - 1.4, -6, 10, 0.5);
+
+// ---------- dibujo 2D ----------
+const proy = v => K.proy(v);
+const flecha2 = (x1, y1, x2, y2, col, a, lw = 12) => { if (a <= 0.01) return; const an = Math.atan2(y2 - y1, x2 - x1), h = lw * 2.4; OV.save(); OV.globalAlpha = a; OV.strokeStyle = col; OV.fillStyle = col; OV.lineWidth = lw; OV.lineCap = 'round'; OV.shadowColor = 'rgba(0,0,0,0.55)'; OV.shadowBlur = 10; OV.beginPath(); OV.moveTo(x1, y1); OV.lineTo(x2 - Math.cos(an) * h * 0.8, y2 - Math.sin(an) * h * 0.8); OV.stroke(); OV.beginPath(); OV.moveTo(x2, y2); OV.lineTo(x2 - Math.cos(an - 0.45) * h * 1.3, y2 - Math.sin(an - 0.45) * h * 1.3); OV.lineTo(x2 - Math.cos(an + 0.45) * h * 1.3, y2 - Math.sin(an + 0.45) * h * 1.3); OV.closePath(); OV.fill(); OV.restore(); };
+const flecha3 = (p, dir, len, col, a, lw = 12) => { const [x1, y1, o1] = proy(p), [x2, y2, o2] = proy(p.clone().addScaledVector(dir, len)); if (o1 && o2) flecha2(x1, y1, x2, y2, col, a, lw); return [x2, y2]; };
+const curva3 = (pts, col, a, lw = 12) => { if (a <= 0.01) return; const P = pts.map(p => proy(p)); OV.save(); OV.globalAlpha = a; OV.strokeStyle = col; OV.lineWidth = lw; OV.lineCap = 'round'; OV.setLineDash([]); OV.shadowColor = 'rgba(0,0,0,0.55)'; OV.shadowBlur = 10; OV.beginPath(); P.forEach(([x, y], i) => i ? OV.lineTo(x, y) : OV.moveTo(x, y)); OV.stroke(); OV.restore(); const n = P.length; flecha2(P[n - 2][0], P[n - 2][1], P[n - 1][0], P[n - 1][1], col, a, lw); };
+const pild = (s, x, y, a, fondo, col = '#16110c', fs = 40) => { if (a <= 0.01) return; OV.save(); OV.font = `800 ${fs}px Inter`; const w = OV.measureText(s).width + 50; OV.globalAlpha = a; OV.fillStyle = fondo; OV.shadowColor = 'rgba(0,0,0,0.35)'; OV.shadowBlur = 16; OV.beginPath(); OV.roundRect(x - w / 2, y - fs * 0.98, w, fs * 1.5, fs * 0.75); OV.fill(); OV.shadowBlur = 0; OV.fillStyle = col; OV.textAlign = 'center'; OV.fillText(s, x, y); OV.restore(); };
+const volanteIco = (x, y, r, ang, a, col = '#ffffff') => { if (a <= 0.01) return; OV.save(); OV.globalAlpha = a; OV.translate(x, y); OV.rotate(ang); OV.strokeStyle = col; OV.shadowColor = 'rgba(0,0,0,0.5)'; OV.shadowBlur = 12; OV.lineWidth = r * 0.22; OV.beginPath(); OV.arc(0, 0, r, 0, TAU); OV.stroke(); OV.lineWidth = r * 0.16; for (const b of [PI / 2, PI + 0.3, -0.3]) { OV.beginPath(); OV.moveTo(0, 0); OV.lineTo(Math.cos(b) * r, Math.sin(b) * r); OV.stroke(); } OV.fillStyle = NA; OV.beginPath(); OV.arc(0, -r, r * 0.16, 0, TAU); OV.fill(); OV.restore(); };
+const fw3 = y => V(Math.sin(y), 0, Math.cos(y));
+const arcoCurva = (s0, s1, lado = 0) => { const P = []; for (let s = s0; s <= s1; s += 1) { const { p, h } = camino(s); P.push(p.clone().add(V(Math.cos(h) * lado, 0.1, -Math.sin(h) * lado))); } return P; };
+
+// ---------- escenas ----------
+let ESC = {};
+function setMundo(calle) { PISTA.visible = !calle; CALLE.visible = calle; scene.background = calle ? CIELO2 : CIELO; NIEBLA.color.set(calle ? 0x6f7290 : 0xf0b27c); hemi.color.set(calle ? 0xaab8ff : 0xffe0bd); sol.color.set(calle ? 0xffb37a : 0xffc48a); sol.intensity = calle ? 1.6 : 3.2; }
+
+window.renderAt = t => {
+  const sec = t < C1 ? 0 : t < C2 ? 1 : t < C3 ? 2 : t < C4 ? 3 : t < C5 ? 4 : t < C6 ? 5 : t < C7 ? 6 : 7;
+  setMundo(sec === 6); cam.up.set(0, 1, 0); cam.fov = 34;
+  polvo.visible = sec !== 6; marcas.forEach(m => m.visible = sec !== 6);
+  let clip, t0, ps, c;
+  if (sec === 0) { clip = clipHook; t0 = -1.2; c = clip(t); ps = ponerCoche(c.s, c.b, c.d, 0.03); chase(ps, 10.5 + 0.6 * t, 2.4, 4.8 - 0.5 * t, 2); }
+  else if (sec === 1) {
+    if (t < tB) { clip = clipTrompo; t0 = C1; c = clip(t); ps = ponerCoche(c.s, c.b, c.d); const u = (t - C1) / (tB - C1); cam.position.set(L(-16, -14, u), 20, L(-8, -4, u)); cam.lookAt(6, 0, 9); }
+    else if (t < tD) { clip = clipBien; t0 = tB - 1.0; c = clip(t); ps = ponerCoche(c.s, c.b, c.d, 0.035); if (t < tC) chase(ps, 8.5, 1.5, -3.6, 0.5); else { chase(ps, -8.5, 1.4, 4.2, 0); cam.lookAt(ps.p.clone().add(V(0, 0.7, 0))); } }
+    else { clip = clipTop; t0 = tD - 0.5; c = clip(t); ps = ponerCoche(c.s, c.b, c.d); cam.position.set(L(4, 8, (t - tD) / (C2 - tD)), 34, 7); cam.up.set(0, 0, 1); cam.lookAt(L(4, 8, (t - tD) / (C2 - tD)), 0, 7.5); }
+  }
+  else if (sec >= 2 && sec <= 4) {
+    clip = clipDiag; t0 = C2 - 2; c = clip(t); ps = ponerCoche(c.s, c.b, c.d);
+    if (sec === 3 && t > W('04', 'se', 1) - 0.1) { const w = ruedaMundo(ps, 1), f = fw3(ps.h), rt = V(-Math.cos(ps.h), 0, Math.sin(ps.h)); cam.position.copy(w).addScaledVector(f, 5.2).addScaledVector(rt, 3.4).add(V(0, 1.5, 0)); cam.lookAt(w.clone().add(V(0, 0.3, 0)).addScaledVector(f, -0.6)); cam.fov = 40; }
+    else { { const f = fw3(ps.h); cam.position.set(ps.p.x + f.x * 1.5, 24, ps.p.z + f.z * 1.5 + 0.8); cam.up.set(0, 0, 1); cam.lookAt(ps.p.x + f.x * 1.5, 0, ps.p.z + f.z * 1.5 + 0.8); } }
+  }
+  else if (sec === 5) { clip = clipMal; t0 = C5 - 2; c = clip(t); ps = ponerCoche(c.s, c.b, c.d); cam.position.set(ps.p.x, 24, ps.p.z + 0.8); cam.up.set(0, 0, 1); cam.lookAt(ps.p.x, 0, ps.p.z + 0.8); }
+  else if (sec === 6) { const z = 40 + 9 * (t - C6) - 1.6 * (t - C6) ** 2; CO.g.position.set(CX - 2.6, 0, z); CO.g.rotation.set(0, 0, 0); for (const r of CO.ruedas) { r.rod.rotation.x = z / 0.33; r.piv.rotation.y = 0; } ps = { p: CO.g.position.clone(), h: 0, yaw: 0 }; cam.position.set(CX + 3.5, 1.6, z - 8.5); cam.lookAt(CX - 2.6, 0.8, z + 2); c = { b: 0 }; }
+  else { clip = clipFin; t0 = C7 - 1.4; c = clip(t); ps = ponerCoche(c.s, c.b, c.d, 0.035); chase(ps, 11, 1.7, 3.2 + 0.4 * (t - C7), 0.2); }
+  cam.updateProjectionMatrix();
+  sombraSigue(ps.p);
+  if (clip) efectos(clip, t, t0, sec >= 2 && sec <= 5 ? 0.6 : 1);
+  ESC = { sec, ps, c };
+  OV.limpiar(); composer.render();
+  dibuja2D(t);
+  SUB(t); TR(OV, t);
+};
+
+function dibuja2D(t) {
+  const { sec, ps, c } = ESC;
+  const frente = ps.p.clone().addScaledVector(fw3(ps.yaw), 1.3).add(V(0, 0.4, 0));
+  if (sec === 0) {
+    tx('Gira a un lado…', 540, 300, 78, '#ffffff', ap(t, 0.02, 0.2));
+    tx('…irás al otro', 540, 395, 78, AM, ap(t, W('01', 'irás') - 0.1, 0.2));
+    flecha3(frente, fw3(ps.yaw + c.d), 2.6, NA, ap(t, 0.3, 0.3), 12);
+    curva3(arcoCurva(clipHook(t).s + 6, clipHook(t).s + 18, 0), VE, ap(t, W('01', 'irás') - 0.1, 0.3), 11);
+  } else if (sec === 1) {
+    if (t < tB) { const a = ap(t, C1 + 0.1, 0.3); pild('Rayo McQueen', 540, 330, a, '#ffffff', '#16110c', 52); etq('personaje de Cars (Pixar) · solo lo mencionamos', 540, 410, a, { fs: 24 }); tx('✗ trompo', 540, 1250, 64, RJ, ap(t, W('02', 'entendió'), 0.3)); }
+    else if (t < tC) { etq('derrapar en tierra', 540, 330, ap(t, tB + 0.6, 0.3), { fs: 30 }); }
+    else if (t < tD) { const a = ap(t, tC + 0.1, 0.3); volanteIco(330, 420, 90, 1.2 * ap(t, tC + 0.4, 0.5), a); tx('volante →', 330, 580, 46, NA, a); flecha2(860, 470, 660, 470, VE, a, 14); tx('← curva', 760, 580, 46, VE, a); tx('suena al revés', 540, 300, 60, '#ffffff', a); }
+    else {
+      const a = ap(t, tD + 0.2, 0.3);
+      for (const i of [0, 1]) { const w = ruedaMundo(ps, i); flecha3(w.clone().add(V(0, 0.4, 0)), fw3(ps.yaw + c.d), 3.2, NA, a * ss(0.1, 0.25, c.b), 10); }
+      const s0 = clipTop(t).s; curva3(arcoCurva(s0 + 4, s0 + 16, 0), VE, a, 12);
+      pild('llantas: al lado contrario', 540, 330, ap(t, W('02', 'contrario') - 0.2, 0.3), NA, '#16110c', 40);
+      pild('curva: hacia el otro lado', 540, 420, ap(t, W('02', 'curva') - 0.2, 0.3), VE, '#16110c', 40);
+      pild('y aun así toma la curva ✓', 540, 1300, ap(t, W('02', 'aun') - 0.3, 0.3), '#ffffff', '#16110c', 40);
+    }
+  } else if (sec >= 2 && sec <= 4) {
+    const top = !(sec === 3 && t > W('04', 'se', 1) - 0.1);
+    if (top) {
+      const cen = ps.p.clone().add(V(0, 0.6, 0));
+      etq('vista desde arriba · cámara lenta', 540, 290, 1, { fs: 26 });
+      const aR = ap(t, W('03', 'atrás') - 0.2, 0.3) * (1 - ap(t, W('03', 'frente') - 0.2, 0.3));
+      if (aR > 0.01) { const rear = ps.p.clone().addScaledVector(fw3(ps.yaw), -1.9).add(V(0, 0.5, 0)); const out = V(-Math.cos(ps.h), 0, Math.sin(ps.h)); flecha3(rear, out, 2.6, RJ, aR, 13); pild('atrás: hacia afuera', 540, 470, aR, RJ, '#fff', 42); }
+      const aV = ap(t, W('03', 'resbalando') - 0.2, 0.3);
+      const [vx, vy] = flecha3(cen, fw3(ps.h), 3.4, CI, aV, 14); txc('hacia donde va', vx, vy - 34, 40, CI, aV);
+      const aH = ap(t, W('03', 'frente') - 0.2, 0.3);
+      const [hx, hy] = flecha3(cen, fw3(ps.yaw), 3.0, NA, aH, 14); txc('hacia donde apunta', hx, hy + 60, 40, NA, aH);
+      const aW = ap(t, W('04', 'llantas') - 0.2, 0.3);
+      for (const i of [0, 1]) { const w = ruedaMundo(ps, i); flecha3(w.clone().add(V(0, 0.5, 0)), fw3(ps.yaw + c.d), 2.2, AM, aW, 9); }
+      pild('llantas → hacia donde va', 540, 470, aW * (1 - ap(t, W('04', 'se', 1) - 0.2, 0.2)), AM, '#16110c', 40);
+      if (sec === 4) {
+        const sal = camino(ARC + 8).p.clone().add(V(0, 0.2, 0)); const [sx, sy, ok] = proy(sal);
+        const aS = ap(t, W('05', 'vuelve') - 0.2, 0.3); if (ok) pild('salida →', cl(sx, 160, 900), cl(sy, 480, 1250), aS, '#ffffff', '#16110c', 36);
+        etq('animación explicativa', 540, 1300, ap(t, C4 + 0.3, 0.3), { fs: 26 });
+      }
+    } else {
+      const a = ap(t, W('04', 'se', 1) - 0.05, 0.25);
+      pild('CONTRAVOLANTE', 540, 360, ap(t, W('04', 'se', 1) - 0.05, 0.25), AM, '#16110c', 70);
+      const w = ruedaMundo(ps, 1); flecha3(w.clone().add(V(0, 0.4, 0)), fw3(ps.yaw + c.d), 1.8, AM, a, 12);
+      volanteIco(860, 1180, 80, 1.3, a);
+    }
+  } else if (sec === 5) {
+    const a0 = ap(t, C5 + 0.1, 0.25) * (1 - ap(t, W('06', 'si') - 0.2, 0.25));
+    pild('no es una regla fija', 540, 340, a0, '#ffffff', '#16110c', 50);
+    const cen = ps.p.clone().add(V(0, 0.6, 0));
+    const aW = ap(t, W('06', 'giras') - 0.1, 0.3) * (1 - ap(t, W('06', 'rebota') + 0.2, 0.3));
+    for (const i of [0, 1]) { const w = ruedaMundo(ps, i); flecha3(w.clone().add(V(0, 0.5, 0)), fw3(ps.yaw + c.d), 2.2, AM, aW, 9); }
+    pild('de más o soltado lento', 540, 340, aW, AM, '#16110c', 44);
+    const aB = ap(t, W('06', 'rebota') - 0.2, 0.3);
+    if (aB > 0.01) { const rear = ps.p.clone().addScaledVector(fw3(ps.yaw), -1.9).add(V(0, 0.5, 0)); const inn = V(Math.cos(ps.h), 0, -Math.sin(ps.h)); flecha3(rear, inn, 1.8, RJ, aB, 14); }
+    pild('la trasera rebota al otro lado', 540, 1300, aB, RJ, '#ffffff', 40);
+    flecha3(cen, fw3(ps.yaw), 3.6, NA, ap(t, W('06', 'desliza') - 0.2, 0.3), 12);
+  } else if (sec === 6) {
+    const a = ap(t, C6 + 0.1, 0.3);
+    pild('en la calle', 540, 330, a, '#ffffff', '#16110c', 48);
+    const v = 1 - 0.55 * ss(W('07', 'ir') - 0.3, W('07', 'despacio') + 0.5, t), x = 820, y = 640, r = 105;
+    OV.save(); OV.globalAlpha = a; OV.lineCap = 'round'; OV.lineWidth = 20; OV.strokeStyle = 'rgba(255,255,255,0.25)'; OV.beginPath(); OV.arc(x, y, r, PI * 0.8, PI * 2.2); OV.stroke();
+    const a1 = PI * 0.8 + v * 0.75 * PI * 1.4; OV.strokeStyle = VE; OV.beginPath(); OV.arc(x, y, r, PI * 0.8, a1); OV.stroke(); OV.strokeStyle = '#fff'; OV.lineWidth = 8; OV.beginPath(); OV.moveTo(x, y); OV.lineTo(x + Math.cos(a1) * r * 0.8, y + Math.sin(a1) * r * 0.8); OV.stroke(); OV.restore();
+    pild('más despacio', 820, 790, ap(t, W('07', 'no') - 0.2, 0.3), VE, '#16110c', 46);
+    pild('lo seguro: no llegar a derrapar', 540, 430, ap(t, W('07', 'seguro') - 0.2, 0.3), 'rgba(20,16,12,0.75)', '#ffffff', 34);
+  } else {
+    tx('No es girar al revés:', 540, 300, 58, '#ffffff', ap(t, C7 + 0.1, 0.25));
+    tx('es girar lo justo', 540, 390, 72, AM, ap(t, W('08', 'es', 1) - 0.1, 0.25));
+    const x = 540, y = 700, r = 150, a = ap(t, W('08', 'girar', 1) - 0.2, 0.3);
+    OV.save(); OV.globalAlpha = a; OV.lineCap = 'butt'; OV.lineWidth = 34;
+    [[PI * 1.0, PI * 1.32, 'rgba(255,255,255,0.3)'], [PI * 1.32, PI * 1.68, VE], [PI * 1.68, PI * 2.0, RJ]].forEach(([a0, a1, c]) => { OV.strokeStyle = c; OV.beginPath(); OV.arc(x, y, r, a0, a1); OV.stroke(); });
+    const an = PI * 1.5 + 0.06 * Math.sin(t * 3); OV.strokeStyle = '#fff'; OV.lineWidth = 9; OV.lineCap = 'round'; OV.beginPath(); OV.moveTo(x, y); OV.lineTo(x + Math.cos(an) * r * 0.85, y + Math.sin(an) * r * 0.85); OV.stroke(); OV.restore();
+    tx('poco', x - r - 20, y + 50, 32, '#fff', a, 'center', 700); tx('justo', x, y - r - 40, 36, VE, a); tx('de más', x + r + 30, y + 50, 32, RJ, a, 'center', 700);
+  }
+}
+window.listo = true;
+</script></body></html>
