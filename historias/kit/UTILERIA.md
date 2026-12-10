@@ -13,7 +13,7 @@ H.obj('lancha').dibujar(g, { x, y, escala, rot, t, espejo, dentro: [
   (gg, a) => H.per('ana').dibujar(gg, { t, x: a.x, y: a.y, escala: a.escala, pose: { sentado: true, pi: [10, 0], pd: [10, 0] } })
 ] });
 ```
-- Tipos y lugares: ver el catálogo (`escenas/catalogo_utileria`). Hoy: sillon, silla, banca, asiento_avion, escritorio, cama, mesa, lampara, planta, puerta, ventana, tienda, fogata, bote, velero, coche, avion, arbol, roca.
+- Tipos y lugares: ver el catálogo (`escenas/catalogo_utileria`, páginas de 20: muestras 1 11 21). La lista completa con sus opciones está en `INDICE.md`.
 - `dentro` lleva una función por lugar (o `null`). El objeto dibuja: atrás → ocupantes recortados → frente. No hay que recortar nada a mano.
 - Pasar `color`, `plazas`, `ancho`… al dibujar da error a propósito: se cambian en `C.historia`.
 - Opciones al dibujar que sí cambian con el tiempo: `abierta` (puerta, 0 a 1), `giro` (ruedas del coche), `cinturon` (asiento de avión), `t`.
@@ -79,6 +79,9 @@ Errores que ya pasaron con los lugares:
 - Escribir el marcador de módulo (doble guion bajo + MOD) dentro de un comentario de un `.js`: `render.py` lo sustituye y la página deja de cargar.
 
 ## Errores que ya pasaron (no repetir)
+- `forma(..., {sombra: 0, brillo: 0, dentro})` no corría `dentro` (diales y pantallas salían negros). Ya se corrige solo.
+- Humo con `t` negativo daba radio negativo y tronaba el cuadro: los ciclos usan `((x % 1) + 1) % 1`.
+- `C.vineta` en vertical oscurecía el centro (radio interior mayor que el exterior). Ya tiene fórmula para vertical.
 - Asiento rojo en una escena y azul en otra (Larisa): por eso existe `C.historia`.
 - Cuatro cabezas asomando tras un escritorio sin cuerpo: usar `escritorio` con ocupante; el recorte deja ver torso y hombros.
 - Bote dibujado como media luna plana (Ada): casco + borda + tablones + agua delante.

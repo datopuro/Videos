@@ -64,7 +64,7 @@ Fondo (`fondos/*.json`): `{id, hora, capas:{cielo|lejos|fondo|medio|frente:[{mod
 | Un estilo nuevo (sombras chinescas, papel recortado, acuarela, anime 80s…) | galería lemo-opuscar: ver nota al final |
 | Diálogo con boca | `habla` (número 0..1 o `C.rms(t)` si hay voz.f32); la narración NO mueve bocas |
 
-Límites: el personaje solo existe de frente (no perfil ni espalda); manos sin dedos.
+Límites: manos sin dedos. Espalda: `espalda: true` en personaje3 (26 nov 2026).
 
 Módulos comunes (`iconos`, `datos`, `fisica`, `circuito`): antes, una vez por chat, `bash /home/claude/repo/comun/instalar.sh`; se cargan con `<script>__MOD:nombre__</script>`. Detalle solo si se usan: `comun/LEEME.md`.
 
@@ -79,13 +79,17 @@ Misma receta y mismas opciones que `C.personaje2` (que se conserva para los vide
 - `vivo: false` quita los micro movimientos de ojos; `sinParpadeo: true` el parpadeo.
 - Extras de receta: `bigote: '#color'`, `gorra: '#color'`, `gorraVisera`, pelo `rizado` y `afro`, `cuerpo.edad: 'nino'`.
 - Ver todo: `python3 kit/render.py muestras kit/escenas/demo_personaje3 0.5 2.5 4.5 6.5`.
+- Agregado 26 nov 2026: `espalda: true` (cabeza de espaldas, sin cara: personas reales que no deben verse), receta `audifonos: '#color'` (se quitan al dibujar con `audifonos: false`), `ropa.arriba.patron: 'cuadros'`, y `p.dibujarBrazos(g, {x, y, escala, izq:{desde, codo, mano}, der:{…}})` para planos de solo manos.
+- Silueta (persona a contraluz): dibujar en un lienzo aparte y pintar encima con `source-atop` (ver `silueta()` en `videos/amelia-earhart/escena.html`).
 - Planos: el personaje se luce en plano medio y primer plano (escala 1.5 a 2.2). Evitar personajes de menos de 25 % del alto del cuadro salvo en tomas de lugar.
 
 ## Utilería: objetos terminados, ocupantes que no se salen y colores fijos (`<script>__MOD:utileria__</script>` después de `__CARICATURA__`)
 Regla del canal (16 nov 2026, del usuario): nada de figuras sueltas "intentando ser algo". Todo objeto que salga en una historia viene de la utilería; si falta, se agrega a `mod/utileria.js` con el mismo acabado (sombra propia, brillo, contorno, sombra de piso) y se prueba en `escenas/demo_utileria` antes de usarlo.
 - `const H = C.historia({personajes:{ana:{...receta}}, objetos:{sofa:{tipo:'sillon', plazas:2, color:'#b5523b'}}})` una sola vez por video. `H.per('ana')`, `H.obj('sofa')`. El color y el tamaño viven ahí: pasarlos al dibujar da error, así un objeto no cambia entre escenas.
 - `H.obj('bote').dibujar(g, {x, y, escala, rot, t, espejo, dentro:[(gg, a) => H.per('ana').dibujar(gg, {t, x:a.x, y:a.y, escala:a.escala, pose:{sentado:true}}), …]})`: dibuja atrás → ocupantes recortados al interior → frente. Los pies no pueden asomar bajo la borda ni fuera de las ventanas.
-- Tipos (19): sillon, silla, banca, asiento_avion, escritorio, cama, mesa, lampara, planta, puerta, ventana, tienda, fogata, bote, velero, coche, avion, arbol, roca. Verlos todos: `python3 kit/render.py muestras kit/escenas/catalogo_utileria 1.0`.
+- Tipos (55): sillon, silla, banca, asiento_avion, escritorio, cama, mesa, lampara (`luz` 0..1 al dibujar), planta, puerta, ventana, tienda, fogata, bote, velero, coche, avion, arbol (`clase: 'palma'` nueva), roca.
+  Agregados con Amelia (26 nov 2026): radio_consola_1937 (`luz`, `aguja`), cuaderno (`abierto`, `escrito:[0..1 por renglón]`, `viejo`; deja en `ob.punta` la punta del lápiz en pantalla), lapiz, cajon (`abierta`, 1 ocupante), periodico, reloj_pared (`hora`), libreta, teletipo (`texto`, `hora`, `prog`), avion_bimotor (`ruedas`), aguja_gasolina (`nivel`), altimetro (`metros`), barco_guardacostas (`chimeneas`, `lampara` en coordenadas del barco), humo_negro (`fuerza`, `viento`), pulso_morse (`luz`), mapa (`linea`, `brillo`; `ob.punto(u)` sobre la línea), icono_mapa (barco, acorazado, portaaviones, avion), hidroavion_biplano (1 ocupante), naufragio_oxidado, sello_informe (`sello`), carpeta (`cerrada`), pala, tierra_removida, caja_sextante (`sello`), suela_zapato, fogata_apagada, telegrama (`texto`, `prog`), telegrafo (`pulsa`), equipo_radio (`aguja`), microfono_aviacion, caja_madera, regla, pantalla_grafica (`prog`, `duda`), hoja_nota (`prog`), guantes_vuelo, asiento_cabina (de espaldas, 1 ocupante).
+  Verlos: `python3 kit/render.py muestras kit/escenas/catalogo_utileria 1 11 21` (páginas de 20). La letra a mano usa `<script>__MOD:letra_mano__</script>` (Caveat) antes de la utilería.
 - **Para agregar uno nuevo, leer `kit/UTILERIA.md`** (pasos, plantilla, medidas del personaje y lista de revisión). El catálogo corre `C.probarUtileria`, que falla si un objeto queda mal armado.
 - Piezas propias con el mismo acabado: `C.forma(g, camino, color, {sombra, brillo, lw, dentro})` con `C.caminos.rr/poli/elip`; `C.sombraContacto(g, x, ancho)`. Dirección de luz global: `C.LUZ`.
 
@@ -95,6 +99,7 @@ Regla (16 nov 2026): el fondo de toda toma nueva sale de `C.lugar`; los fondos v
 - Orden fijo en cada cuadro: `L.dibujar(g,{t,x})` → objetos y personajes con los pies en `y >= L.piso` → `L.frente(g,{t,x})` → `L.luz(g,{t,x,focos})`. `x` es el desplazamiento de cámara en píxeles (lo lejano se mueve menos). Los rótulos y subtítulos van después de `L.luz`, para que no se tiñan.
 - `focos:[{x, y, r, fuerza}]` son luces locales (fogata, lámpara): sin ellas, de noche el personaje queda azulado junto al fuego.
 - Lugares (6): `campo` {flores, camino, pasto}, `bosque` {clase:'abedul'|'pino', frente:false quita los troncos de primer plano}, `calle` {colores}, `interior` {pared, suelo:'madera'|'loseta', tapiz:'rayas'|'puntos'|'madera', ventanaX, alfombra, friso}, `mar` {playa, isla, horizonte, agua, arena}, `nieve` {nevando, hielo}.
+- Lugares verticales (26 nov 2026, piso 1350 por defecto; hora nueva `amanecer`): `casa_1937` {vecino}, `calle_1937`, `oficina_guardiacostera`, `oficina_marina`, `oficina_colonial`, `consultorio_fiji`, `laboratorio`, `casa_2000`, `escritorio_1937`, `sala_radio_barco` {humo al dibujar}, `mar_howland` {cubierta, isla; `cieloY` al dibujar sube la cámara al cielo}, `cabina_avion`, `hangar_1937`, `mapa_pacifico` y `mapa_eeuu` (`L.punto(lon, lat)` da el punto en pantalla), `isla_gardner` {vista:'aerea'|'tierra'; la aérea da `L.centro` y `L.borde(ángulo)`}. Verlos: `python3 kit/render.py muestras kit/escenas/demo_lugares_vertical 0.5 1.5 … 18.5`.
 - Verlos todos: `python3 kit/render.py muestras kit/escenas/demo_fondos 0.7 2.2 3.7 5.2 6.7 8.2 9.7 11.2`. La escena corre `C.probarLugares`, que falla si un lugar deja el lienzo cambiado o truena con alguna hora.
 - **Para agregar un lugar nuevo, leer la sección "Lugares" de `kit/UTILERIA.md`.**
 
@@ -107,7 +112,7 @@ Regla (16 nov 2026): ningún tiempo se teclea a mano y ningún subtítulo se esc
 - Boca: `habla: C.bocaVoz(t)` (sigue el volumen real) o `habla: C.hablaEn(t, 'frase que dice ese personaje')` para que solo abra la boca en su frase. Un narrador que no aparece no mueve la boca de nadie.
 - `C.subtitulos(g, t)` al final del cuadro (después de `L.luz`): parte en dos renglones por ancho real, tamaño según formato (horizontal 5.2 % del alto, vertical 6 % del ancho), fuente del kit. `{resalta:'#ffd54a'}` pinta la palabra que se está diciendo. No usar `C.subTemp` ni globos que repitan lo que ya dice el subtítulo.
 - Fuente: Poppins va dentro del kit (`kit/fuentes/`) y `render.py` la mete en la página; todo texto usa `C.FUENTE` y se ve igual en la nube y en Windows.
-- Destellos: solo con `C.destello(g, t, t0)` (sube y baja en rampa, tope 0.6). Prohibido alternar claro/oscuro cuadro por cuadro (`Math.sin(t*90)` y similares).
+- Destellos: solo con `C.destello(g, t, t0)` (sube y baja en rampa, tope 0.6). Prohibido alternar claro/oscuro cuadro por cuadro (`Math.sin(t*90)` y similares). Local: `{foco:[x, y, r]}` (una lámpara, un dial) y `{sostener: s}` para la raya del Morse; devuelve la intensidad 0..1.
 - Muestra: `kit/escenas/demo_voz` (el mp3 no está en el repo; sin él se ven los subtítulos pero no la boca).
 
 ## Acabado de cine (25 nov 2026): desenfoque de movimiento, color final, destello en cortes, acercamiento parejo, animación "a dos"

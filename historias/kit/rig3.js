@@ -13,6 +13,9 @@
      intervalos irregulares, sombra de contacto, sombras frías y proporción de cabeza más chica en adultos.
    https://github.com/lemomo-ai/lemo-opuscar (TECHNIQUE.md): no delinear el brazo sobre el torso como costura; el hombro
      acompaña al brazo cuando sube.
+   Agregado 26 nov 2026 (Amelia): espalda:true dibuja la cabeza de espaldas (pelo cubre la nuca, sin cara);
+   receta.audifonos:'#color' pone audífonos de diadema; ropa.arriba.patron:'cuadros' estampa cuadros en la blusa o vestido;
+   p.dibujarBrazos(g,{x,y,escala,izq:{desde,codo,mano},der:{...}}) dibuja solo antebrazos y manos (planos de manos).
    Opciones nuevas al dibujar: giro (-1 perfil izquierdo … 0 frente … 1 perfil derecho), sombra (false para quitar la
    de piso: saltos, caídas, personajes dentro de un vehículo), vivo (false quita los micro movimientos de ojos). */
 (function () {
@@ -157,9 +160,28 @@ C.personaje3 = rec => {
     return b;
   };
   const oreja = (g, x, r) => pinta(g, () => { g.beginPath(); g.ellipse(x, r * 0.1, r * 0.13, r * 0.19, 0, 0, TAU); }, piel, { off: 2, lw: 4, dentro: () => { g.beginPath(); g.arc(x, r * 0.1, r * 0.07, 0.6, 3.6); g.strokeStyle = frio(piel, 0.3); g.lineWidth = 2.5 * q; g.stroke(); } });
+  const espaldaCabeza = (g, r) => {
+    const e = pelo.estilo;
+    if (e !== 'largo') for (const s of [-1, 1]) oreja(g, s * r * 0.97, r);
+    pinta(g, () => { g.beginPath(); g.ellipse(0, 0, r, r * 0.95, 0, 0, TAU); }, piel, { off: r * 0.11, k: 0.16 });
+    if (e === 'calvo') return;
+    const cam = () => { g.beginPath();
+      if (e === 'largo') { g.moveTo(-r * 1.06, 0); g.arc(0, 0, r * 1.06, Math.PI, 0); g.lineTo(r * 1.0, r * 1.25); g.quadraticCurveTo(0, r * 1.42, -r * 1.0, r * 1.25); }
+      else { g.moveTo(-r * 1.02, r * 0.12); g.arc(0, -r * 0.02, r * 1.03, Math.PI * 0.96, Math.PI * 2.04); g.quadraticCurveTo(r * 0.55, r * 0.62, 0, r * 0.58); g.quadraticCurveTo(-r * 0.55, r * 0.62, -r * 1.02, r * 0.12); }
+      g.closePath(); };
+    pinta(g, cam, pelo.color, { off: 7, k: 0.26, dentro: () => { g.strokeStyle = frio(pelo.color, 0.3); g.lineWidth = r * 0.05; g.lineCap = 'round'; for (const x of [-0.45, 0, 0.45]) { g.beginPath(); g.moveTo(x * r * 0.6, -r * 0.8); g.quadraticCurveTo(x * r, -r * 0.1, x * r * 0.9, r * 0.4); g.stroke(); } } });
+  };
+  const audifonos = (g, r, gi) => {
+    if (!rec.audifonos) return;
+    const col = rec.audifonos, ag = Math.abs(gi), sg = gi < 0 ? -1 : 1;
+    g.beginPath(); g.ellipse(0, -r * 0.05, r * 1.08, r * 1.12, 0, Math.PI * 1.02, Math.PI * 1.98); g.strokeStyle = L; g.lineWidth = r * 0.2; g.lineCap = 'round'; g.stroke(); g.strokeStyle = col; g.lineWidth = r * 0.12; g.stroke();
+    const lados = ag < 0.5 ? [-1, 1] : [-sg];
+    for (const s of lados) { const x = ag < 0.5 ? s * r * 1.02 : -sg * r * (0.97 - 0.36 * Math.pow(ag, 2.5)); pinta(g, () => { g.beginPath(); g.ellipse(x, r * 0.08, r * 0.24, r * 0.32, 0, 0, TAU); }, col, { off: 5 }); pinta(g, () => { g.beginPath(); g.ellipse(x + s * r * 0.1, r * 0.08, r * 0.1, r * 0.2, 0, 0, TAU); }, frio(col, 0.3), { off: 0, lw: 3 }); }
+  };
   const cabeza = (g, cen, ang, c, e, mira, d, gi) => {
     const r = R0, t = e.t || 0, ag = Math.abs(gi), sg = gi < 0 ? -1 : 1;
     g.save(); g.translate(cen[0], cen[1]); g.rotate(ang * R);
+    if (e.espalda) { espaldaCabeza(g, r); if (e.audifonos !== false) audifonos(g, r, 0); g.restore(); return; }
     peloAtras(g, r, d, t, gi);
     const orejas = pelo.estilo !== 'largo';
     const xo = -sg * r * (0.97 - 0.36 * Math.pow(ag, 2.5)), fuera = Math.abs(xo) > r * 0.84;
@@ -193,9 +215,11 @@ C.personaje3 = rec => {
     boca(g, mx * 0.88 + (ag > 0.5 ? sg * r * 0.06 : 0), r * 0.52 + my, c, r * 0.34 * (1 - 0.42 * ag), e.habla || 0);
     if (rec.bigote) { g.beginPath(); g.moveTo(mx * 0.88 - r * 0.2 * (1 - 0.4 * ag), r * 0.42 + my); g.quadraticCurveTo(mx * 0.88, r * 0.34 + my, mx * 0.88 + r * 0.2 * (1 - 0.4 * ag), r * 0.42 + my); g.lineWidth = r * 0.085; g.strokeStyle = rec.bigote; g.lineCap = 'round'; g.stroke(); }
     peloFrente(g, r, mr[0] * r * 0.16 + gi * r * 0.26, d);
+    if (e.audifonos !== false) audifonos(g, r, gi);
     if (rec.gorra) { pinta(g, () => { g.beginPath(); g.arc(0, -r * 0.2, r * 1.04, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); }, rec.gorra, { off: 6 }); const s = ag > 0.15 ? sg : 1; pinta(g, () => { g.beginPath(); g.ellipse(s * r * (0.35 + 0.5 * ag), -r * 0.36, r * (0.86 - 0.2 * ag), r * 0.13, 0, 0, TAU); }, rec.gorraVisera || rec.gorra, { off: 3 }); }
     g.restore();
   };
+  let espaldaT = false;
   const torso = (g, ox, hs, fa, wk, cen) => {
     const w = 35 * ancho * wk, wb = (vestido ? 56 : 40) * ancho * wk, yb = vestido ? -88 : -96, f = fa || [0, 0], en = Math.abs(f[1]) * 0.25;
     if (pantalon) pinta(g, () => { C.rr(g, -wb + 3, -108, wb * 2 - 6, 30, 9); }, abajo.color, { off: 4 });
@@ -206,15 +230,27 @@ C.personaje3 = rec => {
       g.beginPath(); g.ellipse(cen[0] + 5, -224 - hs, R0 * 0.72, 17, 0, 0, TAU); g.fillStyle = 'rgba(22,16,44,0.2)'; g.fill();
       g.strokeStyle = frio(arriba.color, 0.34); g.lineWidth = 3 * q; g.lineCap = 'round';
       if (arriba.tipo === 'sudadera') { C.rr(g, -22 * wk + ox * 0.3, -150, 44 * wk, 30, 8); g.stroke(); g.beginPath(); for (const s of [-1, 1]) { g.moveTo(ox + s * 7, -224 - hs); g.lineTo(ox + s * 8, -196 - hs); } g.stroke(); }
+      if (arriba.patron === 'cuadros') { g.save(); g.lineCap = 'butt'; for (let i = -6; i <= 6; i++) { g.strokeStyle = i % 2 ? 'rgba(255,255,255,0.28)' : 'rgba(10,20,60,0.2)'; g.lineWidth = 7; g.beginPath(); g.moveTo(i * 16, -260); g.lineTo(i * 16, -60); g.stroke(); } for (let j = 0; j < 14; j++) { g.strokeStyle = j % 2 ? 'rgba(255,255,255,0.24)' : 'rgba(10,20,60,0.18)'; g.lineWidth = 7; g.beginPath(); g.moveTo(-120, -250 + j * 16); g.lineTo(120, -250 + j * 16); g.stroke(); } g.restore(); g.strokeStyle = frio(arriba.color, 0.34); g.lineWidth = 3 * q; }
       if (vestido) { g.beginPath(); g.moveTo(-w * 0.95 + ox * 0.6, -152); g.quadraticCurveTo(ox * 0.6, -142, w * 0.95 + ox * 0.6, -152); g.stroke(); }
       if (!vestido) { g.beginPath(); g.moveTo(-wb + 4, yb - 8); g.quadraticCurveTo(0, yb, wb - 4, yb - 8); g.stroke(); }
     } });
     g.strokeStyle = L; g.lineWidth = 3 * q; g.lineCap = 'round'; g.lineJoin = 'round';
-    if (arriba.tipo === 'camisa' || arriba.tipo === 'saco') { g.beginPath(); g.moveTo(-13 * wk + ox, -231 - hs); g.lineTo(ox, -210 - hs); g.lineTo(13 * wk + ox, -231 - hs); g.moveTo(ox, -210 - hs); g.lineTo(ox * 0.2, yb + 4); g.stroke(); g.fillStyle = L; for (const y of [-188, -160, -132]) { g.beginPath(); g.arc(ox * 0.6 + 6 * wk, y, 2.6 * q, 0, TAU); g.fill(); } }
+    if (espaldaT) { g.beginPath(); g.moveTo(-15 * wk + ox, -232 - hs); g.quadraticCurveTo(ox, -226 - hs, 15 * wk + ox, -232 - hs); g.stroke(); }
+    else if (arriba.tipo === 'camisa' || arriba.tipo === 'saco') { g.beginPath(); g.moveTo(-13 * wk + ox, -231 - hs); g.lineTo(ox, -210 - hs); g.lineTo(13 * wk + ox, -231 - hs); g.moveTo(ox, -210 - hs); g.lineTo(ox * 0.2, yb + 4); g.stroke(); g.fillStyle = L; for (const y of [-188, -160, -132]) { g.beginPath(); g.arc(ox * 0.6 + 6 * wk, y, 2.6 * q, 0, TAU); g.fill(); } }
     else { g.beginPath(); g.moveTo(-15 * wk + ox, -230 - hs); g.quadraticCurveTo(ox, -214 - hs, 15 * wk + ox, -230 - hs); g.stroke(); }
+  };
+  const brazoSolo = (g, desde, codo, m, lado) => {
+    if (manga) extremidad(g, [desde, codo, m], arriba.color, 12); else extremidad(g, [desde, codo, m], piel, 8);
+    if (manga) { const d = Math.hypot(m[0] - codo[0], m[1] - codo[1]) || 1, u = [(m[0] - codo[0]) / d, (m[1] - codo[1]) / d]; g.beginPath(); g.moveTo(m[0] - u[0] * 5 - u[1] * 8, m[1] - u[1] * 5 + u[0] * 8); g.lineTo(m[0] - u[0] * 5 + u[1] * 8, m[1] - u[1] * 5 - u[0] * 8); g.lineWidth = 3 * q; g.strokeStyle = L; g.lineCap = 'round'; g.stroke(); }
+    mano(g, codo, m, lado);
   };
   return {
     rec, esc, R0, v: 3,
+    dibujarBrazos(g, e) {
+      g.save(); g.translate(e.x || 0, e.y || 0); const k = esc * (e.escala ?? 1); g.scale(k, k); q = C.grosor(g);
+      for (const [b, lado] of [[e.izq, -1], [e.der, 1]]) if (b) brazoSolo(g, b.desde, b.codo || [(b.desde[0] + b.mano[0]) / 2, (b.desde[1] + b.mano[1]) / 2], b.mano, lado);
+      g.restore();
+    },
     dibujar(g, e) {
       const t = e.t || 0, p = { tor: 0, cab: 0, bi: [10, 6], bd: [10, 6], pi: [4, 0], pd: [4, 0], ...(e.pose || {}) };
       const c = C.cara2(e.cara || 'neutral'), k = esc * (e.escala ?? 1), mira = Array.isArray(e.mira) ? e.mira : [e.mira || 0, 0];
@@ -233,7 +269,7 @@ C.personaje3 = rec => {
       if (lejos) dib[lejos > 0 ? 'd' : 'i']();
       const ca = (p.tor || 0) + (p.cab || 0), base = [ox * 1.06, -226 - hs * 0.8];
       const cen = [base[0] + Math.sin(ca * R) * R0 * 0.9 + (p.cabDx || 0) + gi * 6, base[1] - 10 - R0 * 0.86 + resp * 0.8 + (p.cabDy || 0)];
-      torso(g, ox, hs * 0.7, e.falda, wk, cen);
+      espaldaT = !!e.espalda; torso(g, ox, hs * 0.7, e.falda, wk, cen);
       extremidad(g, [[base[0], base[1] + 8], [cen[0] * 0.5 + base[0] * 0.5, cen[1] + R0 * 0.5]], piel, 19 * (nino ? 0.85 : 1), { sombra: false });
       g.save(); g.beginPath(); g.moveTo(base[0], base[1] - 2); g.lineTo(cen[0] * 0.5 + base[0] * 0.5, cen[1] + R0 * 0.5); g.strokeStyle = frio(piel, 0.24); g.lineWidth = 19 * (nino ? 0.85 : 1); g.lineCap = 'butt'; g.stroke(); g.restore();
       if (atras) { if (lejos <= 0) dib.d(); if (lejos >= 0) dib.i(); }
