@@ -29,9 +29,12 @@ const ventana = mat(0x2a3d52, { roughness: 0.15, metalness: 0.3, emissive: 0x111
 
 const coche = new T.Group(); scene.add(coche);
 const pintura = new T.MeshPhysicalMaterial({ color: 0x2f7bff, metalness: 0.3, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08 });
-caja(1.82, 0.62, 4.2, pintura, 0, 0.72, 0, coche, 0.22);
-caja(1.56, 0.58, 2.2, pintura, 0, 1.25, 0.25, coche, 0.2);
-caja(1.6, 0.44, 2.0, mat(0x16202c, { roughness: 0.08, metalness: 0.5 }), 0, 1.28, 0.25, coche, 0.12);
+const perfilC = new T.Shape(); perfilC.moveTo(2.08, 0.36); perfilC.lineTo(1.9, 0.36); perfilC.absarc(1.35, 0.42, 0.55, 0, PI, false); perfilC.lineTo(-0.8, 0.36); perfilC.absarc(-1.35, 0.42, 0.55, 0, PI, false); perfilC.lineTo(-2.08, 0.36); perfilC.lineTo(-2.14, 0.72); perfilC.quadraticCurveTo(-2.12, 0.98, -1.85, 1.0); perfilC.lineTo(1.9, 1.02); perfilC.quadraticCurveTo(2.12, 1.0, 2.12, 0.8); perfilC.closePath();
+const geoC = new T.ExtrudeGeometry(perfilC, { depth: 1.66, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08, bevelSegments: 4, curveSegments: 24 }); geoC.translate(0, 0, -0.83);
+const carro = new T.Mesh(geoC, pintura); carro.rotation.y = -PI / 2; carro.castShadow = carro.receiveShadow = true; coche.add(carro);
+[1.35, -1.35].forEach(zz => { const forro = new T.Mesh(new T.CylinderGeometry(0.56, 0.56, 1.62, 32, 1, true, -PI / 2, PI), new T.MeshStandardMaterial({ color: 0x0c0d10, roughness: 0.9, side: T.DoubleSide })); forro.rotation.z = PI / 2; forro.position.set(0, 0.42, zz); coche.add(forro); });
+caja(1.56, 0.58, 2.2, pintura, 0, 1.28, 0.25, coche, 0.2);
+caja(1.6, 0.44, 2.0, mat(0x16202c, { roughness: 0.08, metalness: 0.5 }), 0, 1.31, 0.25, coche, 0.12);
 const faroF = mat(0xffffff, { emissive: 0xfff4d0, emissiveIntensity: 1.2 }), faroT = mat(0x7a0d0d, { emissive: 0xff2020, emissiveIntensity: 0.4 });
 [-1, 1].forEach(s => { caja(0.4, 0.14, 0.06, faroF, s * 0.62, 0.82, -2.1, coche, 0.03); caja(0.42, 0.14, 0.06, faroT, s * 0.6, 0.86, 2.1, coche, 0.03); });
 caja(1.7, 0.16, 0.1, mat(0x22252b), 0, 0.5, -2.12, coche, 0.04); caja(1.7, 0.16, 0.1, mat(0x22252b), 0, 0.5, 2.12, coche, 0.04);
@@ -47,7 +50,7 @@ const matDisco = new T.MeshPhysicalMaterial({ map: K.texDe(tex), metalness: 0.85
 const rojo = new T.MeshPhysicalMaterial({ color: 0xd42c1f, roughness: 0.35, clearcoat: 1 });
 const ruedas = [];
 [[1, -1.35], [-1, -1.35], [1, 1.35], [-1, 1.35]].forEach(([s, z], i) => {
-  const r = new T.Group(); r.position.set(s * 0.82, 0.42, z); r.rotation.y = s * PI / 2; r.scale.setScalar(0.29); coche.add(r);
+  const r = new T.Group(); r.position.set(s * 0.8, 0.42, z); r.rotation.y = s * PI / 2; r.scale.setScalar(0.29); coche.add(r);
   const ll = new T.Mesh(new T.LatheGeometry(perfil, 96), matLl); ll.rotation.x = PI / 2; ll.castShadow = true; r.add(ll);
   const rin = new T.Mesh(new T.TorusGeometry(0.97, 0.05, 12, 96), mat(0xd0d5dc, { metalness: 1, roughness: 0.2 })); rin.position.z = 0.3; r.add(rin);
   const giro = new T.Group(); r.add(giro);
