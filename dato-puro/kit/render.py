@@ -202,7 +202,7 @@ def codificar(base, salida):
         print("color final:", vf)
     hay = os.path.exists(f"{base}/mezcla.wav")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(fps), "-i", f"{base}/fr/f_%05d.jpg", *(["-i", f"{base}/mezcla.wav"] if hay else []),
-                    *(["-vf", vf] if vf else []), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", *(["-c:a", "aac", "-b:a", "192k", "-shortest"] if hay else ["-an"]),
+                    *(["-vf", vf] if vf else []), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-maxrate", "12M", "-bufsize", "24M", "-pix_fmt", "yuv420p", *(["-c:a", "aac", "-b:a", "192k", "-shortest"] if hay else ["-an"]),
                     "-movflags", "+faststart", f"{base}/{salida}"], check=True)
     os.makedirs(f"{base}/chk", exist_ok=True)
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f"{base}/{salida}"], capture_output=True, text=True).stdout)

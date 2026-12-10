@@ -3236,6 +3236,107 @@
     };
   };
 
+  TIPOS.mapa_sendero = o => {
+    const pap = o.papel || '#efe5c8', verde = o.verde || '#88ad72', rio = o.rio || '#4f8eb8', ruta = o.ruta || '#c43a2f';
+    const W = 380, H = 260;
+    return {
+      ancho: W, anclas: [],
+      atras(g, e) {
+        const ab = C.clamp(e.abierto ?? 1), mk = C.clamp(e.marca ?? 0), t = e.t || 0;
+        const w = W * (0.36 + 0.64 * ab), hw = w / 2, pw = w / 3;
+        contacto(g, 0, w * 1.06, 0.24);
+        forma(g, rr(-hw, -H, w, H, 10), pap, {
+          sombra: 8, brillo: 4,
+          dentro: gg => {
+            forma(gg, poli([[-hw, -H + 10], [-hw + w * 0.45, -H + 34], [-hw + w * 0.25, -50], [-hw, -20]]), tono(verde, 0.22), { sombra: 0, brillo: 0, lw: 0 });
+            forma(gg, poli([[hw * 0.12, -H + 45], [hw, -H + 15], [hw, -30], [hw * 0.28, -10]]), tono(verde, 0.1), { sombra: 0, brillo: 0, lw: 0 });
+            raya(gg, [[-hw + w * 0.15, -H + 65], [-hw + w * 0.28, -H + 92, -hw + w * 0.14, -H + 135]], frio(verde, 0.28), 2.5);
+            raya(gg, [[hw * 0.4, -H + 70], [hw * 0.68, -H + 105, hw * 0.48, -H + 155]], frio(verde, 0.28), 2.5);
+            raya(gg, [[hw * 0.08, -H - 8], [-hw * 0.12, -H * 0.62, hw * 0.05, -H * 0.42], [hw * 0.2, -H * 0.2, -hw * 0.06, 8]], rio, 18);
+            raya(gg, [[hw * 0.08, -H - 8], [-hw * 0.12, -H * 0.62, hw * 0.05, -H * 0.42], [hw * 0.2, -H * 0.2, -hw * 0.06, 8]], tono(rio, 0.35), 5);
+            gg.save(); gg.setLineDash([12, 10]);
+            raya(gg, [[-hw * 0.72, -55], [-hw * 0.25, -H * 0.48, hw * 0.02, -H * 0.48], [hw * 0.34, -H * 0.48, hw * 0.7, -H * 0.72]], ruta, 5);
+            gg.restore();
+            const bx = 0, by = -H * 0.48;
+            forma(gg, rr(bx - 22, by - 11, 44, 22, 4), '#8a5a34', { sombra: 3, brillo: 2, lw: 2.5, dentro: g3 => { for (let x = bx - 12; x <= bx + 12; x += 8) raya(g3, [[x, by - 9], [x, by + 9]], '#4a2e18', 2); } });
+            if (mk > 0) {
+              const r = 30 + Math.sin(t * 4) * 3;
+              gg.save(); gg.globalAlpha = mk * 0.85; gg.strokeStyle = ruta; gg.lineWidth = 5;
+              gg.beginPath(); gg.arc(bx, by, r, 0, TAU); gg.stroke(); gg.restore();
+            }
+            for (const x of [-hw + pw, -hw + pw * 2]) {
+              raya(gg, [[x, -H + 4], [x, -4]], frio(pap, 0.24), 3);
+              raya(gg, [[x + 3, -H + 4], [x + 3, -4]], tono(pap, 0.35), 2);
+            }
+            const cx = -hw + 42, cy = -H + 44;
+            if (ab > 0.55) {
+              raya(gg, [[cx, cy - 18], [cx, cy + 18]], '#5b4634', 2.5);
+              raya(gg, [[cx - 14, cy], [cx + 14, cy]], '#5b4634', 2.5);
+              forma(gg, poli([[cx, cy - 22], [cx + 6, cy - 6], [cx - 6, cy - 6]]), ruta, { sombra: 0, brillo: 0, lw: 1.5 });
+            }
+          }
+        });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.puente_roto = o => {
+    const piedra = o.piedra || '#7b7874', mad = o.color || '#7c5334', agua = o.agua || '#3c7da6', cuerda = o.cuerda || '#bfa372';
+    const W = 920;
+    return {
+      ancho: W, anclas: [],
+      atras(g, e) {
+        const roto = C.clamp(e.roto ?? 1), t = e.t || 0, sw = Math.sin(t * 1.8) * 6;
+        contacto(g, 0, W * 1.02, 0.26);
+        forma(g, poli([[-320, -46], [320, -46], [360, 0], [-360, 0]]), agua, {
+          sombra: 6, brillo: 0, lw: 3.5,
+          dentro: gg => {
+            for (let i = 0; i < 6; i++) {
+              const ox = ((i * 115 + t * 48) % 620) - 310, oy = -34 + (i % 3) * 11;
+              raya(gg, [[ox, oy], [ox + 48, oy - 3, ox + 92, oy]], tono(agua, 0.42), 3.5);
+            }
+          }
+        });
+        for (const s of [-1, 1]) {
+          forma(g, poli([[s * 240, -108], [s * 450, -108], [s * 460, 0], [s * 215, 0]]), piedra, {
+            sombra: 10, brillo: 4,
+            dentro: gg => {
+              for (const y of [-74, -38]) raya(gg, [[s * 225, y], [s * 452, y]], frio(piedra, 0.34), 3);
+              for (const x of [280, 355, 415]) raya(gg, [[s * x, -106], [s * x, -74]], frio(piedra, 0.3), 2.5);
+              for (const x of [255, 325, 395]) raya(gg, [[s * x, -74], [s * x, -38]], frio(piedra, 0.3), 2.5);
+            }
+          });
+          forma(g, rr(s < 0 ? -456 : 234, -124, 222, 20, 6), tono(piedra, 0.14), { sombra: 4, brillo: 3, lw: 3.5 });
+          const px = s * 265;
+          forma(g, rr(px - 16, -248, 32, 130, 5), mad, {
+            sombra: 6, brillo: 3,
+            dentro: gg => { raya(gg, [[px - 4, -240], [px - 4, -124]], frio(mad, 0.35), 2.5); raya(gg, [[px + 6, -230], [px + 6, -135]], tono(mad, 0.18), 2); }
+          });
+          forma(g, rr(px - 20, -256, 40, 14, 4), tono(mad, -0.14), { sombra: 3, brillo: 2, lw: 3 });
+        }
+        if (roto < 0.5) {
+          forma(g, rr(-250, -124, 500, 22, 4), mad, {
+            sombra: 6, brillo: 3,
+            dentro: gg => { for (let x = -220; x <= 220; x += 36) raya(gg, [[x, -122], [x, -104]], frio(mad, 0.35), 2.5); }
+          });
+          raya(g, [[-265, -220], [0, -172, 265, -220]], cuerda, 6);
+          for (let x = -200; x <= 200; x += 50) raya(gg, [[x, -195 + (x * x) / 1400], [x, -124]], cuerda, 3);
+        } else {
+          raya(g, [[-265, -220], [-210, -155, -175 + sw, -92]], C.LINEA, 9);
+          raya(g, [[-265, -220], [-210, -155, -175 + sw, -92]], cuerda, 5);
+          raya(g, [[265, -220], [218, -162, 188 - sw * 0.8, -104]], C.LINEA, 9);
+          raya(g, [[265, -220], [218, -162, 188 - sw * 0.8, -104]], cuerda, 5);
+          forma(g, poli([[-248, -122], [-186, -110 + sw * 0.4], [-192, -92 + sw * 0.4], [-252, -104]]), mad, { sombra: 5, brillo: 2, lw: 3.5 });
+          forma(g, poli([[248, -122], [198, -114 - sw * 0.3], [202, -96 - sw * 0.3], [252, -104]]), tono(mad, -0.08), { sombra: 5, brillo: 2, lw: 3.5 });
+          raya(g, [[-250, -118], [-220, -112]], frio(mad, 0.35), 2);
+          raya(g, [[250, -118], [224, -114]], frio(mad, 0.35), 2);
+        }
+      },
+      frente() {}
+    };
+  };
+
   C.TIPOS_UTILERIA = TIPOS;
   const PROHIBIDO = ['color', 'cojin', 'maceta', 'borde', 'plazas', 'largo', 'ancho', 'alto', 'tela', 'hoja', 'tapa', 'lineas', 'titular', 'numeros', 'ala', 'chimenea', 'obra', 'marco'];
   C.utileria = (tipo, receta = {}) => {

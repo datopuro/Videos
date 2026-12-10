@@ -7,3 +7,12 @@
 
 ## Windows
 Usa `python` (no `python3`). Instala con `historias/kit/instalar.ps1`. Los scripts ya leen y escriben en UTF-8 y alinear.py baja el modelo de voz solo (650 MB, tarda varios minutos la primera vez). No hay `ln -sfn`: trabaja dentro de `historias/kit`.
+
+## Revisión antes de entregar un video (errores vistos en las demos)
+- Tercio inferior vacío o negro: el fondo debe cubrir todo el cuadro.
+- Fondo sin lo que dice la narración (río, niebla, puente): si se menciona, se ve.
+- Primeros 3 s estáticos: debe haber movimiento o peligro desde el inicio.
+- Personaje con los brazos colgando cuando sostiene algo: usar poses con la mano en el objeto.
+- Textos chicos o sobre zonas claras (sol, cielo): poner sombra o moverlos.
+- Videos con grano por cuadro: codificar con `-crf 23 -maxrate 12M -bufsize 24M` (hasta 1 min) o `-crf 24 -maxrate 8M -bufsize 16M` (más largos).
+- Siempre correr `revisa_nombres.py`, `revisa_auto.py` y mirar una hoja a 1 fps.

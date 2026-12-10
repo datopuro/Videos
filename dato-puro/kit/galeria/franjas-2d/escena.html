@@ -147,7 +147,7 @@ const calle = (r, horiz, cam, s, cx, mojado, t, meta) => {
     g.fillStyle = x === 0 ? PAL.turq : '#e8e1cf'; g.fillRect(X - bw / 2, yC - alto - bh, bw, bh);
     g.fillStyle = '#1a1f2c'; g.font = `800 ${grande ? 28 : 14}px Inter`; g.fillText(x, X, yC - alto - bh * 0.28);
   }
-  if (meta) { const X = sx(meta); g.fillStyle = PAL.nar; g.fillRect(X - 3, yC - 6, 6, hR + 6); g.font = '800 20px Inter'; g.textAlign = 'center'; g.fillText('en seco paró aquí', X, yF + 30); }
+  if (meta) { const X = sx(meta); g.fillStyle = PAL.nar; g.fillRect(X - 3, yC - 6, 6, hR + 10); g.font = '800 30px Inter'; const tw = g.measureText('en seco paró aquí').width + 28; g.fillStyle = 'rgba(10,14,22,0.82)'; g.beginPath(); g.roundRect(X - tw / 2, yF + 12, tw, 44, 12); g.fill(); g.fillStyle = PAL.nar; g.textAlign = 'center'; g.fillText('en seco paró aquí', X, yF + 44); }
   return { yC, yF, hR, sx };
 };
 
@@ -155,10 +155,10 @@ const marco = (r, t, rec) => {
   g.strokeStyle = 'rgba(244,234,210,0.85)'; g.lineWidth = 4; const e = 46, m = 26;
   [[r.x + m, r.y + m, 1, 1], [r.x + r.w - m, r.y + m, -1, 1], [r.x + m, r.y + r.h - m, 1, -1], [r.x + r.w - m, r.y + r.h - m, -1, -1]].forEach(([x, y, a, b]) => { g.beginPath(); g.moveTo(x, y + e * b); g.lineTo(x, y); g.lineTo(x + e * a, y); g.stroke(); });
   if (rec) {
-    g.font = '800 22px Inter'; g.textAlign = 'left';
-    g.fillStyle = 'rgba(10,14,22,0.6)'; g.beginPath(); g.roundRect(r.x + m + 14, r.y + m + 14, g.measureText(rec).width + 52, 36, 18); g.fill();
-    g.fillStyle = (Math.floor(t * 2) % 2) ? '#ff5a4a' : '#a0352b'; g.beginPath(); g.arc(r.x + m + 36, r.y + m + 32, 7, 0, TAU); g.fill();
-    g.fillStyle = PAL.crema; g.fillText(rec, r.x + m + 52, r.y + m + 40);
+    g.font = '800 26px Inter'; g.textAlign = 'left';
+    g.fillStyle = 'rgba(10,14,22,0.68)'; g.beginPath(); g.roundRect(r.x + m + 14, r.y + m + 14, g.measureText(rec).width + 60, 44, 22); g.fill();
+    g.fillStyle = (Math.floor(t * 2) % 2) ? '#ff5a4a' : '#a0352b'; g.beginPath(); g.arc(r.x + m + 38, r.y + m + 36, 8, 0, TAU); g.fill();
+    g.fillStyle = PAL.crema; g.fillText(rec, r.x + m + 56, r.y + m + 45);
   }
 };
 
@@ -202,9 +202,9 @@ const contador = (x, y, v, d, u, tam) => {
   g.fillStyle = '#fff'; g.font = `900 ${tam}px Inter`; g.shadowColor = 'rgba(0,0,0,0.4)'; g.shadowOffsetY = 6;
   const vs = String(Math.round(v)); g.fillText(vs, x, y);
   const w1 = g.measureText(vs).width;
-  g.shadowColor = 'transparent'; g.fillStyle = PAL.nar; g.font = `italic 400 ${tam * 0.42}px ${SERIF}`; g.fillText('km/h', x + w1 + 12, y);
+  g.shadowColor = 'rgba(0,0,0,0.45)'; g.shadowOffsetY = 4; g.fillStyle = PAL.nar; g.font = `italic 600 ${tam * 0.42}px ${SERIF}`; g.fillText('km/h', x + w1 + 14, y);
   g.fillStyle = '#fff'; g.font = `900 ${tam * 0.62}px Inter`; const ds = String(Math.round(d)); g.fillText(ds, x, y + tam * 0.78);
-  const w2 = g.measureText(ds).width; g.fillStyle = PAL.turq; g.font = `italic 400 ${tam * 0.36}px ${SERIF}`; g.fillText('metros', x + w2 + 12, y + tam * 0.78);
+  const w2 = g.measureText(ds).width; g.fillStyle = PAL.turq; g.font = `italic 600 ${tam * 0.38}px ${SERIF}`; g.fillText('metros', x + w2 + 14, y + tam * 0.78);
   g.restore();
 };
 
@@ -230,19 +230,19 @@ window.renderAt = T => {
     const ts = (t - TSPL) * VEL2 - 0.2;
     const ua = eo((t - TSPL) / 0.45);
     const s = 1000 / 156 * (1 + 0.04 * (t - TSPL) / 5), cam = 74;
-    const top = { x: 0, y: L(-900, 360, ua), w: W, h: 540 }, bot = { x: 0, y: L(2000, 930, ua), w: W, h: 540 };
-    escena(top, top.y + 360, cam, s, SECO, ts, { meta: null });
-    escena(bot, bot.y + 360, cam, s, MOJ, ts, { mojado: true, lluvia: true, meta: ts > TR + SECO.tF ? SECO.tot : null });
+    const top = { x: 0, y: L(-900, 256, ua), w: W, h: 745 }, bot = { x: 0, y: L(2000, 1018, ua), w: W, h: 745 };
+    escena(top, top.y + 490, cam, s, SECO, ts, { meta: null });
+    escena(bot, bot.y + 490, cam, s, MOJ, ts, { mojado: true, lluvia: true, meta: ts > TR + SECO.tF ? SECO.tot : null });
     marco(top, t, 'SECO'); marco(bot, t, 'MOJADO');
-    [[top, SECO], [bot, MOJ]].forEach(([r, F]) => { contador(r.x + 660, r.y + 170, F.v(ts) * 3.6, Math.max(0, F.x(ts)), ua, 80); });
-    g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = '900 64px Inter'; g.globalAlpha = ua;
-    g.fillText('MISMO COCHE,', 80, 200); g.fillStyle = PAL.nar; g.fillText('OTRO PISO', 80, 270);
-    g.fillStyle = PAL.crema; g.font = `italic 400 32px ${SERIF}`; g.fillText('cámara a ×2 · mismo tiempo de reacción', 80, 318);
+    [[top, SECO], [bot, MOJ]].forEach(([r, F]) => { contador(r.x + 76, r.y + 215, F.v(ts) * 3.6, Math.max(0, F.x(ts)), ua, 116); });
+    g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = '900 74px Inter'; g.globalAlpha = ua;
+    g.fillText('MISMO COCHE,', 64, 108); g.fillStyle = PAL.nar; g.fillText('OTRO PISO', 64, 184);
+    g.fillStyle = PAL.crema; g.font = `italic 400 38px ${SERIF}`; g.fillText('cámara a ×2 · mismo tiempo de reacción', 64, 234);
     const uf = ss(0.6 + TR + MOJ.tF, 1 + TR + MOJ.tF, ts);
-    if (uf > 0) { g.globalAlpha = uf; g.fillStyle = 'rgba(10,14,22,0.82)'; g.beginPath(); g.roundRect(80, 1495, 920, 90, 20); g.fill(); g.strokeStyle = PAL.nar; g.lineWidth = 3; g.stroke();
-      g.fillStyle = PAL.crema; g.font = '800 36px Inter'; g.fillText(`+${Math.round(MOJ.tot - SECO.tot)} m más en mojado`, 120, 1553); }
+    if (uf > 0) { g.globalAlpha = uf; g.fillStyle = 'rgba(10,14,22,0.88)'; g.beginPath(); g.roundRect(64, 1650, 952, 92, 22); g.fill(); g.strokeStyle = PAL.nar; g.lineWidth = 4; g.stroke();
+      g.fillStyle = PAL.crema; g.font = '900 46px Inter'; g.textAlign = 'center'; g.fillText(`+${Math.round(MOJ.tot - SECO.tot)} m más en mojado`, W / 2, 1712); }
     g.globalAlpha = 1;
-    g.fillStyle = 'rgba(244,234,210,0.55)'; g.font = '500 20px Inter'; g.fillText('ejemplo: reacción 1.5 s · seco 0.7 g · mojado 0.4 g', 80, 1625);
+    g.fillStyle = 'rgba(244,234,210,0.92)'; g.font = '600 34px Inter'; g.textAlign = 'center'; g.fillText('ejemplo: reacción 1.5 s · seco 0.7 g · mojado 0.4 g', W / 2, 1848);
   }
   grano(t);
 };
