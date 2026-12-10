@@ -11,7 +11,7 @@ const ref = C.personaje3({ id: 'ref', piel: '#e2c4a8', pelo: { estilo: 'corto', 
 window.renderAt = t => {
   g.limpiar(); g.fillStyle = '#e9e1d2'; g.fillRect(0, 0, C.W, C.H);
   objs.forEach((ob, i) => {
-    const cx = (i % COLS + 0.5) * CW, y0 = Math.floor(i / COLS) * CH, alto = { casa_campo: 920, reja_carcel: 600, garita: 780, mariposa: 300, casa_corte: 900, goleta: 900, vapor: 700, velero: 980, arbol: 840, avion: 520, tienda: 480, puerta: 500, avioneta: 380, avion_estrellado: 380, cabana: 640, refugio_ramas: 480, sos_nieve: 280 }[ob.tipo] || 420;
+    const cx = (i % COLS + 0.5) * CW, y0 = Math.floor(i / COLS) * CH, alto = { casa_campo: 920, reja_carcel: 600, garita: 780, mariposa: 300, casa_corte: 900, goleta: 900, vapor: 700, velero: 980, arbol: 840, avion: 520, tienda: 480, puerta: 500, avioneta: 380, avion_estrellado: 380, cabana: 640, refugio_ramas: 480, sos_nieve: 280, casa_garaje: 1000, armario: 520, tele: 520, furgoneta: 380, porton: 300 }[ob.tipo] || 420;
     const k = Math.min((CW - 150) / ob.ancho, (CH - 64) / alto, 0.5), piso = y0 + CH - 22 - (ob.tipo === 'avion' ? 160 * k : ob.tipo === 'bote' || ob.tipo === 'velero' ? 50 * k : 0);
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = (i + Math.floor(i / COLS)) % 2 ? '#e4dbc9' : '#efe8da'; g.fillRect(cx - CW / 2, y0, CW, CH);
     g.save(); g.beginPath(); g.rect(cx - CW / 2, y0, CW, CH); g.clip();
