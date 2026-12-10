@@ -1,0 +1,53 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__THREE__</script>
+<script>__KIT__</script>
+<script>__MOD:ciudad3d__</script>
+<script>
+const D = __DATA__; K.datos(D);
+const T = THREE, PI = Math.PI, TAU = PI * 2, cl = K.clamp, L = K.lerp;
+const ss = (a, b, x) => { const u = cl((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const { scene, cam, composer, renderer } = K.tres({ bloom: [0.28, 0.4, 0.92], fov: 34, fondo: 0x9fd0f0, exposicion: 1.05 });
+const CI = K.ciudad3d({ semilla: 7 });
+const CO = K.coche3d({ color: 0x2f7bff });
+const TF = 2.4, TS = 5.4, V0 = 27.78;
+const pos = t => t < TF ? V0 * t : V0 * TF + V0 * (TS - TF) * (cl((t - TF) / (TS - TF)) - cl((t - TF) / (TS - TF)) ** 2 / 2);
+const vel = t => t < TF ? V0 : V0 * (1 - cl((t - TF) / (TS - TF)));
+const OV = K.capa2D(), g = OV;
+const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+const PAL = 'Al frenar, todo ese movimiento termina como calor en el disco.'.split(' ');
+const karaoke = t => {
+  const i = Math.min(PAL.length - 1, Math.floor(cl((t - 0.2) / 5.2) * PAL.length));
+  g.save(); g.font = '800 52px Inter'; g.textBaseline = 'middle'; g.shadowColor = 'rgba(0,0,0,0.55)'; g.shadowBlur = 18;
+  const esp = 15, lineas = [[]]; let ancho = 0;
+  PAL.forEach(w => { const a = g.measureText(w).width; if (ancho + a > 860 && lineas[lineas.length - 1].length) { lineas.push([]); ancho = 0; } lineas[lineas.length - 1].push(w); ancho += a + esp; });
+  let n = 0;
+  lineas.forEach((ln, li) => { const ws = ln.map(w => g.measureText(w).width), tot = ws.reduce((a, b) => a + b, 0) + esp * (ln.length - 1); let xx = 540 - tot / 2; const y = 230 + li * 70;
+    ln.forEach((w, k) => { const idx = n++; if (idx === i) { g.save(); g.shadowBlur = 0; rr(xx - 10, y - 33, ws[k] + 20, 66, 12); g.fillStyle = '#2f6bff'; g.fill(); g.restore(); } g.fillStyle = idx <= i ? '#ffffff' : 'rgba(255,255,255,0.55)'; g.fillText(w, xx, y + 2); xx += ws[k] + esp; }); });
+  g.restore();
+};
+const v3 = (x, y, z) => new T.Vector3(x, y, z);
+window.renderAt = t => {
+  const tf = Math.round(t * K.FPS) / K.FPS, z = -pos(t), h = ss(TF, TS, t);
+  CO.g.position.set(0.9, 0, z);
+  const frena = t > TF ? 1 : 0;
+  CO.g.rotation.x = -0.035 * Math.sin(PI * cl((t - TF) / 0.8)) * frena;
+  CO.rodar(pos(t)); CO.frenar(h, t > TF);
+  const c = CO.g.position;
+  const a = ss(2.0, 3.6, t);
+  const p1 = v3(c.x + 4.8, 4.4, c.z + 12.5), m1 = v3(c.x - 0.3, 0.4, c.z - 7);
+  const rueda = CO.ruedas[0].mundo();
+  const p2 = v3(rueda.x + 3.0, 0.85, rueda.z + 1.3), m2 = rueda.clone().add(v3(0, 0.05, 0));
+  const P = p1.clone().lerp(p2, a), M = m1.clone().lerp(m2, a);
+  cam.position.copy(P); cam.lookAt(M);
+  CI.sol(c);
+  composer.render(); OV.limpiar();
+  karaoke(tf);
+  const kmh = Math.round(vel(tf) * 3.6);
+  g.save(); rr(70, 1600, 300, 150, 28); g.fillStyle = 'rgba(10,14,22,0.72)'; g.fill(); g.restore();
+  K.txt(g, kmh + ' km/h', 100, 1665, 64, kmh === 0 ? '#ffd23f' : '#ffffff', 1, 900, 'left');
+  K.txt(g, 'velocidad', 100, 1715, 24, '#9aa4b5', 1, 600, 'left');
+  if (t > 3.6) { const al = ss(3.6, 3.9, t); g.save(); g.globalAlpha = al; rr(640, 1620, 330, 70, 35); g.fillStyle = '#ff6a20'; g.fill(); K.txt(g, 'disco al rojo', 805, 1656, 36, '#fff', 1, 800); g.restore(); }
+};
+window.listo = true;
+</script></body></html>
