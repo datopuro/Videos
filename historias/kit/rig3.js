@@ -232,6 +232,7 @@ C.personaje3 = rec => {
     if (ag > 0.55) { const u = (ag - 0.55) / 0.45; pinta(g, () => { g.beginPath(); g.ellipse(sg * r * (0.86 + 0.14 * u), r * 0.2, r * 0.17, r * 0.12, sg * 0.25, 0, TAU); }, piel, { off: 0, lw: 5 }); }
     pinta(g, () => { g.beginPath(); g.ellipse(0, 0, r, r * 0.95, 0, 0, TAU); }, piel, { off: r * 0.11, k: 0.16 });
     if (orejas && ag > 0.12 && !fuera) oreja(g, xo, r);
+    if (e.espalda) { const cp = pelo.estilo === 'calvo' ? (e.rapado || frio(piel, 0.18)) : pelo.color; pinta(g, () => { g.beginPath(); g.ellipse(0, -r * 0.04, r * 1.02, r * 0.99, 0, 0, TAU); }, cp, { off: r * 0.1, k: 0.18 }); if (pelo.estilo === 'largo' || pelo.estilo === 'coleta') pinta(g, () => { g.beginPath(); g.ellipse(0, r * 0.9, r * 0.8, r * 0.6, 0, 0, TAU); }, pelo.color, { off: 0, k: 0.2 }); g.restore(); return; }
     const viv = e.vivo === false ? [0, 0] : [C.dardos(t, semilla, 1.7) * 0.07, C.dardos(t, semilla + 9, 2.3) * 0.04];
     const mr = [mira[0] + viv[0], (mira[1] || 0) + viv[1]], mx = mr[0] * r * 0.16 + gi * r * 0.4, my = mr[1] * r * 0.07;
     const bl = e.sinParpadeo ? 0 : parpadeo(t), oh = c.ojoH * (1 - bl);

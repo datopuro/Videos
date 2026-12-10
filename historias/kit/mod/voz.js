@@ -14,9 +14,10 @@
 (() => {
   const C = window.C, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const norma = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-  let PAL = null, SUBS = null;
+  let PAL = null, SUBS = null, DPAL = null;
   const cargar = () => {
-    if (PAL) return;
+    if (PAL && DPAL === C.D) return;
+    DPAL = C.D;
     PAL = []; SUBS = [];
     for (const k of Object.keys(C.D.bloques || {}).sort()) for (const s of C.D.bloques[k].subs || []) { SUBS.push(s); for (const w of s.palabras || []) { const n = norma(w.w); if (n) PAL.push({ w: n, ini: w.ini, fin: w.fin }); } }
     SUBS.sort((a, b) => a.ini - b.ini);

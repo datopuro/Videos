@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__CARICATURA__</script><script>__MOD:utileria__</script><script>__MOD:fondos__</script><script>__MOD:voz__</script>
+<script>
+const D = __DATA__; C.datos(D); const G0 = C.lienzo(); let g = G0;
+C.probarVoz();
+const W = C.W, HH = C.H, cl = C.clamp, su = C.suave, lerp = C.lerp, TAU = Math.PI * 2;
+const cuando = (f, o) => C.cuando(f, o);
+const sac = (t, t0, t1, amp) => { if (t < t0 || t > t1) return [0, 0]; const k = 1 - (t - t0) / (t1 - t0), n = Math.floor(t * 28); return [(C.hash(n * 3.1) - 0.5) * amp * k * 2, (C.hash(n * 7.7) - 0.5) * amp * k * 2]; };
+const zoom = (cx, cy, z, fn) => { g.save(); g.translate(cx, cy); g.scale(z, z); g.translate(-cx, -cy); fn(); g.restore(); };
+const texto = (s, x, y, tam, color = '#fff', o = {}) => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = o.a ?? 1; g.font = `${o.peso || 800} ${tam}px ${C.FUENTE}`; g.textAlign = o.align || 'center'; g.textBaseline = 'middle'; if (o.borde) { g.lineWidth = o.borde; g.strokeStyle = '#15131a'; g.lineJoin = 'round'; g.strokeText(s, x, y); } g.fillStyle = color; g.fillText(s, x, y); g.restore(); };
+const cartel = (s, a, o = {}) => {
+  if (a <= 0.01) return;
+  const tam = o.tam || 74, y = o.y ?? 380;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = cl(a); g.font = `800 ${tam}px ${C.FUENTE}`;
+  const pal = s.split(' '), lines = []; let cur = '';
+  for (const p of pal) { const tst = cur ? cur + ' ' + p : p; if (g.measureText(tst).width > W * 0.84 && cur) { lines.push(cur); cur = p; } else cur = tst; } lines.push(cur);
+  const lh = tam * 1.16, h = lines.length * lh + tam * 0.5, wm = Math.max(...lines.map(l => g.measureText(l).width)) + tam * 0.9, sc = 0.92 + 0.08 * C.rebote(cl(a));
+  g.translate(W / 2, y); g.scale(sc, sc); g.fillStyle = `rgba(12,13,18,${o.fondo ?? 0.74})`; g.beginPath(); g.roundRect(-wm / 2, -h / 2, wm, h, tam * 0.3); g.fill();
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = o.color || '#fff'; lines.forEach((l, i) => g.fillText(l, 0, (i - (lines.length - 1) / 2) * lh)); g.restore();
+};
+const tag = (s, a, o = {}) => {
+  if (a <= 0.01) return;
+  const tam = o.tam || 36, y = o.y ?? 300;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = cl(a); g.font = `700 ${tam}px ${C.FUENTE}`; const w = g.measureText(s).width + tam * 1.2;
+  g.fillStyle = o.fondo || 'rgba(255,255,255,0.88)'; g.beginPath(); g.roundRect(W / 2 - w / 2, y - tam * 0.85, w, tam * 1.7, tam * 0.85); g.fill();
+  g.fillStyle = o.color || '#1d1b22'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, W / 2, y + 2); g.restore();
+};
+const aparece = (u, ini, fin, rampa = 0.3) => cl((u - ini) / rampa) * cl((fin - u) / rampa);
+const fondoNegro = (c1 = '#0c0d14', c2 = '#1b1d2a') => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); const gr = g.createLinearGradient(0, 0, 0, HH); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr; g.fillRect(0, 0, W, HH); g.restore(); };
+const bob = (t, k = 1, f = 1.3) => ({ y: Math.sin(t * f) * 6 * k, rot: Math.sin(t * f + 1) * 1.2 * k });
+const luzFoco = (x, y, r = 520, fuerza = 1) => ({ x, y, r, fuerza, color: 'rgba(255,200,120,A)' });
+const SENT = { sentado: true, pi: [10, 0], pd: [10, 0] };
+const PT = '#c99a72', PT2 = '#b9875e', NEG = '#1f2128';
+const rop = (a, ab, p = '#26252c') => ({ arriba: a, abajo: ab, pies: { color: p } });
+const nino = (c, pelo = '#1d1a1c') => ({ cuerpo: { edad: 'nino', complexion: 'delgado' }, piel: PT, pelo: { estilo: 'corto', color: pelo }, ropa: rop({ tipo: 'playera', color: c }, { tipo: 'short', color: '#2e3440' }, '#e8e8ea') });
+const traje = (piel, edad) => ({ cuerpo: edad ? { edad, complexion: 'delgado' } : { complexion: 'medio' }, piel, pelo: { estilo: 'calvo', color: '#111' }, ropa: rop({ tipo: 'sudadera', color: NEG }, { tipo: 'pants', color: NEG }, '#15161a') });
+const H = C.historia({
+  personajes: {
+    entrenador: { cuerpo: { complexion: 'medio' }, piel: PT2, pelo: { estilo: 'corto', color: '#141214' }, ropa: rop({ tipo: 'playera', color: '#2f5f9a' }, { tipo: 'pantalon', color: '#2b2e38' }) },
+    asistente: { cuerpo: { complexion: 'delgado' }, piel: PT, pelo: { estilo: 'corto', color: '#141214' }, ropa: rop({ tipo: 'playera', color: '#8d9198' }, { tipo: 'short', color: '#2e3440' }, '#e8e8ea') },
+    chico1: nino('#4f6d8a'), chico2: nino('#7a5a4a'), chico3: nino('#5f7a5a'), chico4: nino('#8a6a3a'),
+    buzo: traje('#b98a66'), medico: traje('#c99a72'), chico_buzo: traje(PT, 'nino'),
+    saman_civil: { cuerpo: { complexion: 'medio' }, piel: PT2, pelo: { estilo: 'corto', color: '#141214' }, ropa: rop({ tipo: 'camisa', color: '#cfdcea' }, { tipo: 'pantalon', color: '#23252c' }) },
+    fam1: { cuerpo: { complexion: 'medio' }, piel: PT2, pelo: { estilo: 'corto', color: '#141214' }, ropa: rop({ tipo: 'chamarra', color: '#e8c33a' }, { tipo: 'pantalon', color: '#2b2e38' }) },
+    fam2: { cuerpo: { complexion: 'medio' }, piel: PT, pelo: { estilo: 'coleta', color: '#141214' }, ropa: rop({ tipo: 'chamarra', color: '#4f9a6a' }, { tipo: 'pantalon', color: '#3a3440' }) },
+    fam3: { cuerpo: { complexion: 'robusto' }, piel: PT2, pelo: { estilo: 'corto', color: '#2a2224' }, ropa: rop({ tipo: 'chamarra', color: '#3f7ab8' }, { tipo: 'pantalon', color: '#2b2e38' }) },
+    fam4: { cuerpo: { complexion: 'delgado' }, piel: PT, pelo: { estilo: 'largo', color: '#141214' }, ropa: rop({ tipo: 'chamarra', color: '#d8653a' }, { tipo: 'pantalon', color: '#2b2e38' }) },
+    monje: { cuerpo: { edad: 'nino', complexion: 'delgado' }, piel: PT, pelo: { estilo: 'calvo', color: '#111' }, ropa: rop({ tipo: 'vestido', color: '#e0892a' }, { tipo: 'falda', color: '#e0892a' }, PT) },
+    monje_ad: { cuerpo: { complexion: 'medio' }, piel: PT2, pelo: { estilo: 'calvo', color: '#111' }, ropa: rop({ tipo: 'vestido', color: '#d97f22' }, { tipo: 'falda', color: '#d97f22' }, PT2) },
+    viuda: { cuerpo: { complexion: 'delgado' }, piel: PT, pelo: { estilo: 'largo', color: '#141214' }, ropa: rop({ tipo: 'saco', color: '#24232a' }, { tipo: 'falda', color: '#24232a' }) }
+  },
+  objetos: {
+    celular: { tipo: 'celular' }, bici1: { tipo: 'bicicleta', color: '#3f6fb0' }, bici2: { tipo: 'bicicleta', color: '#b0453f' }, bici3: { tipo: 'bicicleta', color: '#3f9a6a' }, bici4: { tipo: 'bicicleta', color: '#d0a23a' },
+    cerca: { tipo: 'cerca', largo: 1300 }, mochila1: { tipo: 'mochila', color: '#c05a3a' }, mochila2: { tipo: 'mochila', color: '#3a6a9a' }, botines: { tipo: 'botines' },
+    tambor: { tipo: 'tambor' }, red: { tipo: 'red' }, linterna: { tipo: 'linterna' }, tanque: { tipo: 'tanque' }, tanque_ext: { tipo: 'tanque', color: '#e8c33a' }, tanque_saman: { tipo: 'tanque', franja: '#f08a24' },
+    casco: { tipo: 'casco' }, cuerda: { tipo: 'cuerda_guia', largo: 1500 }, bomba: { tipo: 'bomba' }, perforadora: { tipo: 'perforadora' }, camilla: { tipo: 'camilla' }, pastel: { tipo: 'pastel' },
+    foto: { tipo: 'foto' }, habito: { tipo: 'habito' }, huellas: { tipo: 'huellas' }, mesa: { tipo: 'mesa' }, tienda1: { tipo: 'tienda', color: '#3f7ab8' }, tienda2: { tipo: 'tienda', color: '#d0a23a' }, tienda3: { tipo: 'tienda', color: '#4f9a6a' },
+    lampara: { tipo: 'lampara' }, ventana: { tipo: 'ventana' }
+  }
+});
+const L = {
+  casa: C.lugar('interior', { hora: 'tarde', pared: '#d8c6a8', ventanaX: 760 }), casaN: C.lugar('interior', { hora: 'noche', pared: '#b8a888' }),
+  entT: C.lugar('cueva', { hora: 'tarde' }), entN: C.lugar('cueva', { hora: 'noche' }), entD: C.lugar('cueva', { hora: 'dia' }), entNub: C.lugar('cueva', { hora: 'nublado' }),
+  camp: C.lugar('cueva', { hora: 'noche', boca: 0.5 }), tunel: C.lugar('cueva', { parte: 'tunel' }), bajo: C.lugar('cueva', { parte: 'tunel', bajo: true }),
+  orilla: C.lugar('cueva', { parte: 'orilla' }), orillaAlta: C.lugar('cueva', { parte: 'orilla', piso: 880, aguaFrente: 800 }), orillaLej: C.lugar('cueva', { parte: 'orilla', aguaFrente: 620 }),
+  ladera: C.lugar('ladera', { hora: 'nublado' }), aero: C.lugar('aeropuerto'), hosp: C.lugar('hospital', { vidrio: true }), hospA: C.lugar('hospital'), templo: C.lugar('templo')
+};
+const SIL = document.createElement('canvas'); SIL.width = W; SIL.height = HH; const GS = SIL.getContext('2d');
+const silueta = (fn, col = '#0d0e14', borde = 0) => { const prev = g; GS.setTransform(1, 0, 0, 1, 0, 0); GS.globalCompositeOperation = 'source-over'; GS.clearRect(0, 0, W, HH); GS.setTransform(prev.getTransform()); g = GS; try { fn(); } finally { g = prev; } GS.setTransform(1, 0, 0, 1, 0, 0); GS.globalCompositeOperation = 'source-in'; GS.fillStyle = col; GS.fillRect(0, 0, W, HH); GS.globalCompositeOperation = 'source-over'; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); if (borde) { g.globalAlpha = borde; g.drawImage(SIL, -3, -3); } g.globalAlpha = 1; g.drawImage(SIL, 0, 0); g.restore(); };
+const buzo = (id, tq, x, y, k, o = {}) => {
+  const gi = o.giro ?? 0.3, t = o.t || 0;
+  g.save(); g.translate(x, y); g.rotate((o.rot || 0) * Math.PI / 180);
+  if (Math.abs(gi) > 0.2) H.obj(tq).dibujar(g, { x: -Math.sign(gi) * 50 * k, y: -120 * k, escala: k * 0.95 });
+  else H.obj(tq).dibujar(g, { x: 0, y: -125 * k, escala: k * 0.9 });
+  H.per(id).dibujar(g, { t, x: 0, y: 0, escala: k, giro: gi, pose: o.pose || {}, manoI: o.manoI, manoD: o.manoD, sombra: o.sombra ?? false, cara: 'neutral' });
+  const cy = id === 'chico_buzo' ? -268 : -291;
+  H.obj('casco').dibujar(g, { x: gi * 6 * k, y: cy * k, escala: k * (id === 'chico_buzo' ? 0.92 : 0.95), giro: gi, apagada: o.apagada });
+  g.restore();
+};
+const nadar = (t, f = 3) => ({ pi: [Math.sin(t * f) * 14, 0], pd: [-Math.sin(t * f) * 14, 0] });
+const linternaDe = (x, y, k, rot, gi = 1) => { const a = rot * Math.PI / 180, hx = gi * 30 * k, hy = -291 * k - 70 * k; return { x: x + hx * Math.cos(a) - hy * Math.sin(a), y: y + hx * Math.sin(a) + hy * Math.cos(a) }; };
+const gotasLente = (t, k) => { if (k <= 0) return; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); for (let i = 0; i < 26; i++) { const s = C.hash(i * 3.7), x = C.hash(i * 1.9) * W, y = (C.hash(i * 5.3) * HH + t * (20 + s * 60)) % HH, r = 10 + s * 26, a = cl(k * 1.6 - C.hash(i * 7.7)); if (a <= 0) continue; g.globalAlpha = a * 0.5; const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.6, 'rgba(200,220,235,0.25)'); gr.addColorStop(1, 'rgba(120,140,160,0.5)'); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, r * 0.8, r, 0, 0, TAU); g.fill(); } g.restore(); };
+const contador = (n, a, y = 520, etiqueta = '') => { if (a <= 0.01) return; texto(String(n), W / 2, y, 210, '#ffd54a', { a, borde: 14, peso: 900 }); if (etiqueta) texto(etiqueta, W / 2, y + 140, 44, '#f4efe2', { a, borde: 8, peso: 800 }); };
+const FIJO = 'Historia real · reconstrucción animada';
+
+const DM = {"bloques": {"01": {"ini": 0.07, "fin": 98.13, "segmentos": [{"texto": "A las siete de la tarde, un entrenador mira su teléfono y se encuentra con veinte llamadas perdidas.", "ini": 0.07, "fin": 6.04}, {"texto": "Todas son de padres cuyos hijos todavía no han vuelto a casa.", "ini": 6.82, "fin": 10.18}, {"texto": "Y es que doce chicos de su equipo y el entrenador asistente habían entrado a una cueva después de entrenar.", "ini": 10.86, "fin": 16.83}, {"texto": "Solo iban a quedarse una hora, y por eso dejaron las bicicletas con candado en la entrada.", "ini": 17.5, "fin": 22.31}, {"texto": "A uno de ellos lo esperaban en su casa para festejar sus dieciséis años.", "ini": 23.09, "fin": 27.15}, {"texto": "Pero esa tarde empezó a llover, y el agua entró con fuerza por la boca de la cueva.", "ini": 27.75, "fin": 32.63}, {"texto": "Ellos mismos contaron después que el agua fue subiendo por las paredes y los fue empujando cada vez más adentro.", "ini": 33.37, "fin": 40.38}, {"texto": "Mientras tanto, el entrenador principal, que no había ido con ellos, llama a un chico del equipo que no entró, y es él quien le cuenta dónde están.", "ini": 41.14, "fin": 49.89}, {"texto": "Entonces corre hasta la cueva.", "ini": 50.57, "fin": 52.19}, {"texto": "En la entrada están las bicicletas, las mochilas y los zapatos de fútbol, pero de los niños, ni uno solo.", "ini": 52.73, "fin": 59.59}, {"texto": "Según contó él, gritó, y sintió que el cuerpo se le helaba.", "ini": 60.4, "fin": 64.67}, {"texto": "Esa misma noche empieza la búsqueda.", "ini": 65.4, "fin": 67.56}, {"texto": "Afuera, los padres pasan la noche en tiendas, bajo la lluvia.", "ini": 68.31, "fin": 71.75}, {"texto": "Algunos familiares tocan tambores y sostienen redes de pesca, como para sacar de la cueva a los que se perdieron.", "ini": 72.51, "fin": 78.59}, {"texto": "Y al tercer día, por fin, aparece una señal: huellas de manos y de pies, más adentro de la cueva, que podrían ser de los chicos.", "ini": 79.35, "fin": 88.62}, {"texto": "Así que los buzos de la Marina entran con tanques de oxígeno y comida, siguiendo ese rastro.", "ini": 89.21, "fin": 94.16}, {"texto": "Pero mientras ellos avanzan, el agua sigue subiendo.", "ini": 94.96, "fin": 98.13}], "subs": [{"texto": "A las siete de la tarde,", "ini": 0.07, "fin": 1.29, "palabras": [{"w": "A", "ini": 0.07, "fin": 0.16}, {"w": "las", "ini": 0.16, "fin": 0.32}, {"w": "siete", "ini": 0.32, "fin": 0.72}, {"w": "de", "ini": 0.72, "fin": 0.8}, {"w": "la", "ini": 0.8, "fin": 0.96}, {"w": "tarde,", "ini": 0.96, "fin": 1.29}]}, {"texto": "un entrenador mira su", "ini": 1.52, "fin": 2.8, "palabras": [{"w": "un", "ini": 1.52, "fin": 1.68}, {"w": "entrenador", "ini": 1.68, "fin": 2.24}, {"w": "mira", "ini": 2.24, "fin": 2.64}, {"w": "su", "ini": 2.64, "fin": 2.8}]}, {"texto": "teléfono y se encuentra", "ini": 2.8, "fin": 4.16, "palabras": [{"w": "teléfono", "ini": 2.8, "fin": 3.36}, {"w": "y", "ini": 3.36, "fin": 3.52}, {"w": "se", "ini": 3.52, "fin": 3.68}, {"w": "encuentra", "ini": 3.68, "fin": 4.16}]}, {"texto": "con veinte llamadas perdidas.", "ini": 4.16, "fin": 6.04, "palabras": [{"w": "con", "ini": 4.16, "fin": 4.4}, {"w": "veinte", "ini": 4.4, "fin": 4.88}, {"w": "llamadas", "ini": 4.88, "fin": 5.4}, {"w": "perdidas.", "ini": 5.44, "fin": 6.04}]}, {"texto": "Todas son de padres cuyos hijos", "ini": 6.82, "fin": 8.75, "palabras": [{"w": "Todas", "ini": 6.82, "fin": 7.2}, {"w": "son", "ini": 7.2, "fin": 7.44}, {"w": "de", "ini": 7.44, "fin": 7.6}, {"w": "padres", "ini": 7.6, "fin": 8.0}, {"w": "cuyos", "ini": 8.0, "fin": 8.48}, {"w": "hijos", "ini": 8.48, "fin": 8.75}]}, {"texto": "todavía no han vuelto a casa.", "ini": 8.8, "fin": 10.18, "palabras": [{"w": "todavía", "ini": 8.8, "fin": 9.2}, {"w": "no", "ini": 9.2, "fin": 9.36}, {"w": "han", "ini": 9.36, "fin": 9.52}, {"w": "vuelto", "ini": 9.52, "fin": 9.86}, {"w": "a", "ini": 9.92, "fin": 10.08}, {"w": "casa.", "ini": 10.08, "fin": 10.18}]}, {"texto": "Y es que doce chicos de su", "ini": 10.86, "fin": 12.24, "palabras": [{"w": "Y", "ini": 10.86, "fin": 10.92}, {"w": "es", "ini": 10.88, "fin": 11.04}, {"w": "que", "ini": 11.04, "fin": 11.28}, {"w": "doce", "ini": 11.28, "fin": 11.63}, {"w": "chicos", "ini": 11.68, "fin": 12.0}, {"w": "de", "ini": 12.03, "fin": 12.09}, {"w": "su", "ini": 12.08, "fin": 12.24}]}, {"texto": "equipo y el entrenador", "ini": 12.24, "fin": 13.52, "palabras": [{"w": "equipo", "ini": 12.24, "fin": 12.64}, {"w": "y", "ini": 12.64, "fin": 12.73}, {"w": "el", "ini": 12.8, "fin": 12.96}, {"w": "entrenador", "ini": 12.96, "fin": 13.52}]}, {"texto": "asistente habían entrado a una", "ini": 13.52, "fin": 15.43, "palabras": [{"w": "asistente", "ini": 13.52, "fin": 14.14}, {"w": "habían", "ini": 14.47, "fin": 14.72}, {"w": "entrado", "ini": 14.72, "fin": 15.12}, {"w": "a", "ini": 15.12, "fin": 15.28}, {"w": "una", "ini": 15.28, "fin": 15.43}]}, {"texto": "cueva después de entrenar.", "ini": 15.55, "fin": 16.83, "palabras": [{"w": "cueva", "ini": 15.55, "fin": 15.92}, {"w": "después", "ini": 15.92, "fin": 16.24}, {"w": "de", "ini": 16.24, "fin": 16.4}, {"w": "entrenar.", "ini": 16.4, "fin": 16.83}]}, {"texto": "Solo iban a quedarse una hora,", "ini": 17.5, "fin": 19.05, "palabras": [{"w": "Solo", "ini": 17.5, "fin": 17.71}, {"w": "iban", "ini": 17.71, "fin": 18.11}, {"w": "a", "ini": 18.11, "fin": 18.19}, {"w": "quedarse", "ini": 18.19, "fin": 18.67}, {"w": "una", "ini": 18.67, "fin": 18.91}, {"w": "hora,", "ini": 18.91, "fin": 19.05}]}, {"texto": "y por eso dejaron las bicicletas", "ini": 19.54, "fin": 21.15, "palabras": [{"w": "y", "ini": 19.54, "fin": 19.6}, {"w": "por", "ini": 19.55, "fin": 19.79}, {"w": "eso", "ini": 19.79, "fin": 20.03}, {"w": "dejaron", "ini": 20.03, "fin": 20.43}, {"w": "las", "ini": 20.43, "fin": 20.59}, {"w": "bicicletas", "ini": 20.59, "fin": 21.15}]}, {"texto": "con candado en la entrada.", "ini": 21.15, "fin": 22.31, "palabras": [{"w": "con", "ini": 21.15, "fin": 21.39}, {"w": "candado", "ini": 21.39, "fin": 21.95}, {"w": "en", "ini": 21.95, "fin": 22.03}, {"w": "la", "ini": 22.03, "fin": 22.19}, {"w": "entrada.", "ini": 22.19, "fin": 22.31}]}, {"texto": "A uno de ellos lo esperaban", "ini": 23.09, "fin": 24.59, "palabras": [{"w": "A", "ini": 23.09, "fin": 23.15}, {"w": "uno", "ini": 23.15, "fin": 23.39}, {"w": "de", "ini": 23.39, "fin": 23.55}, {"w": "ellos", "ini": 23.55, "fin": 23.87}, {"w": "lo", "ini": 23.87, "fin": 24.03}, {"w": "esperaban", "ini": 24.03, "fin": 24.59}]}, {"texto": "en su casa para festejar", "ini": 24.59, "fin": 25.87, "palabras": [{"w": "en", "ini": 24.59, "fin": 24.67}, {"w": "su", "ini": 24.67, "fin": 24.83}, {"w": "casa", "ini": 24.83, "fin": 25.07}, {"w": "para", "ini": 25.07, "fin": 25.31}, {"w": "festejar", "ini": 25.31, "fin": 25.87}]}, {"texto": "sus dieciséis años.", "ini": 25.87, "fin": 27.15, "palabras": [{"w": "sus", "ini": 25.87, "fin": 26.11}, {"w": "dieciséis", "ini": 26.11, "fin": 26.83}, {"w": "años.", "ini": 26.83, "fin": 27.15}]}, {"texto": "Pero esa tarde empezó a llover,", "ini": 27.75, "fin": 29.41, "palabras": [{"w": "Pero", "ini": 27.75, "fin": 27.87}, {"w": "esa", "ini": 27.87, "fin": 28.17}, {"w": "tarde", "ini": 28.25, "fin": 28.59}, {"w": "empezó", "ini": 28.59, "fin": 28.99}, {"w": "a", "ini": 28.99, "fin": 29.07}, {"w": "llover,", "ini": 29.07, "fin": 29.41}]}, {"texto": "y el agua entró con fuerza", "ini": 30.03, "fin": 31.47, "palabras": [{"w": "y", "ini": 30.03, "fin": 30.09}, {"w": "el", "ini": 30.03, "fin": 30.19}, {"w": "agua", "ini": 30.19, "fin": 30.51}, {"w": "entró", "ini": 30.51, "fin": 30.91}, {"w": "con", "ini": 30.91, "fin": 31.0}, {"w": "fuerza", "ini": 31.12, "fin": 31.47}]}, {"texto": "por la boca de la cueva.", "ini": 31.47, "fin": 32.63, "palabras": [{"w": "por", "ini": 31.47, "fin": 31.63}, {"w": "la", "ini": 31.63, "fin": 31.79}, {"w": "boca", "ini": 31.79, "fin": 32.03}, {"w": "de", "ini": 32.03, "fin": 32.11}, {"w": "la", "ini": 32.11, "fin": 32.27}, {"w": "cueva.", "ini": 32.27, "fin": 32.63}]}, {"texto": "Ellos mismos contaron después", "ini": 33.37, "fin": 35.09, "palabras": [{"w": "Ellos", "ini": 33.37, "fin": 33.63}, {"w": "mismos", "ini": 33.63, "fin": 34.11}, {"w": "contaron", "ini": 34.11, "fin": 34.67}, {"w": "después", "ini": 34.67, "fin": 35.09}]}, {"texto": "que el agua fue subiendo", "ini": 35.45, "fin": 36.7, "palabras": [{"w": "que", "ini": 35.45, "fin": 35.51}, {"w": "el", "ini": 35.47, "fin": 35.63}, {"w": "agua", "ini": 35.63, "fin": 35.95}, {"w": "fue", "ini": 35.95, "fin": 36.19}, {"w": "subiendo", "ini": 36.19, "fin": 36.7}]}, {"texto": "por las paredes y los fue", "ini": 36.77, "fin": 38.35, "palabras": [{"w": "por", "ini": 36.77, "fin": 36.91}, {"w": "las", "ini": 36.91, "fin": 37.04}, {"w": "paredes", "ini": 37.11, "fin": 37.58}, {"w": "y", "ini": 37.9, "fin": 37.96}, {"w": "los", "ini": 37.9, "fin": 38.11}, {"w": "fue", "ini": 38.11, "fin": 38.35}]}, {"texto": "empujando cada vez más adentro.", "ini": 38.35, "fin": 40.38, "palabras": [{"w": "empujando", "ini": 38.35, "fin": 39.07}, {"w": "cada", "ini": 39.07, "fin": 39.39}, {"w": "vez", "ini": 39.39, "fin": 39.63}, {"w": "más", "ini": 39.63, "fin": 39.95}, {"w": "adentro.", "ini": 39.95, "fin": 40.38}]}, {"texto": "Mientras tanto,", "ini": 41.14, "fin": 41.97, "palabras": [{"w": "Mientras", "ini": 41.14, "fin": 41.63}, {"w": "tanto,", "ini": 41.63, "fin": 41.97}]}, {"texto": "el entrenador principal,", "ini": 42.21, "fin": 43.48, "palabras": [{"w": "el", "ini": 42.21, "fin": 42.27}, {"w": "entrenador", "ini": 42.27, "fin": 42.99}, {"w": "principal,", "ini": 42.99, "fin": 43.48}]}, {"texto": "que no había ido con ellos,", "ini": 43.66, "fin": 45.06, "palabras": [{"w": "que", "ini": 43.66, "fin": 43.79}, {"w": "no", "ini": 43.79, "fin": 44.03}, {"w": "había", "ini": 44.03, "fin": 44.27}, {"w": "ido", "ini": 44.27, "fin": 44.59}, {"w": "con", "ini": 44.59, "fin": 44.75}, {"w": "ellos,", "ini": 44.75, "fin": 45.06}]}, {"texto": "llama a un chico", "ini": 45.45, "fin": 46.19, "palabras": [{"w": "llama", "ini": 45.45, "fin": 45.55}, {"w": "a", "ini": 45.55, "fin": 45.79}, {"w": "un", "ini": 45.79, "fin": 45.95}, {"w": "chico", "ini": 45.95, "fin": 46.19}]}, {"texto": "del equipo que no entró,", "ini": 46.19, "fin": 47.38, "palabras": [{"w": "del", "ini": 46.19, "fin": 46.35}, {"w": "equipo", "ini": 46.35, "fin": 46.72}, {"w": "que", "ini": 46.77, "fin": 46.91}, {"w": "no", "ini": 46.91, "fin": 47.15}, {"w": "entró,", "ini": 47.15, "fin": 47.38}]}, {"texto": "y es él quien le cuenta dónde están.", "ini": 47.92, "fin": 49.89, "palabras": [{"w": "y", "ini": 47.92, "fin": 48.03}, {"w": "es", "ini": 48.03, "fin": 48.19}, {"w": "él", "ini": 48.19, "fin": 48.51}, {"w": "quien", "ini": 48.51, "fin": 48.75}, {"w": "le", "ini": 48.75, "fin": 48.87}, {"w": "cuenta", "ini": 48.91, "fin": 49.28}, {"w": "dónde", "ini": 49.31, "fin": 49.79}, {"w": "están.", "ini": 49.79, "fin": 49.89}]}, {"texto": "Entonces corre hasta la cueva.", "ini": 50.57, "fin": 52.19, "palabras": [{"w": "Entonces", "ini": 50.57, "fin": 51.1}, {"w": "corre", "ini": 51.1, "fin": 51.58}, {"w": "hasta", "ini": 51.58, "fin": 51.82}, {"w": "la", "ini": 51.82, "fin": 51.9}, {"w": "cueva.", "ini": 51.9, "fin": 52.19}]}, {"texto": "En la entrada están las bicicletas,", "ini": 52.73, "fin": 54.66, "palabras": [{"w": "En", "ini": 52.73, "fin": 52.79}, {"w": "la", "ini": 52.78, "fin": 52.94}, {"w": "entrada", "ini": 52.94, "fin": 53.5}, {"w": "están", "ini": 53.5, "fin": 53.66}, {"w": "las", "ini": 53.66, "fin": 53.82}, {"w": "bicicletas,", "ini": 53.82, "fin": 54.66}]}, {"texto": "las mochilas y los zapatos de fútbol,", "ini": 54.77, "fin": 56.78, "palabras": [{"w": "las", "ini": 54.77, "fin": 54.93}, {"w": "mochilas", "ini": 54.94, "fin": 55.58}, {"w": "y", "ini": 55.58, "fin": 55.66}, {"w": "los", "ini": 55.66, "fin": 55.82}, {"w": "zapatos", "ini": 55.82, "fin": 56.38}, {"w": "de", "ini": 56.38, "fin": 56.46}, {"w": "fútbol,", "ini": 56.49, "fin": 56.78}]}, {"texto": "pero de los niños,", "ini": 57.44, "fin": 58.36, "palabras": [{"w": "pero", "ini": 57.44, "fin": 57.58}, {"w": "de", "ini": 57.58, "fin": 57.82}, {"w": "los", "ini": 57.82, "fin": 57.98}, {"w": "niños,", "ini": 57.98, "fin": 58.36}]}, {"texto": "ni uno solo.", "ini": 58.77, "fin": 59.59, "palabras": [{"w": "ni", "ini": 58.77, "fin": 59.02}, {"w": "uno", "ini": 59.02, "fin": 59.5}, {"w": "solo.", "ini": 59.5, "fin": 59.59}]}, {"texto": "Según contó él, gritó,", "ini": 60.4, "fin": 62.18, "palabras": [{"w": "Según", "ini": 60.4, "fin": 60.7}, {"w": "contó", "ini": 60.7, "fin": 61.18}, {"w": "él,", "ini": 61.18, "fin": 61.39}, {"w": "gritó,", "ini": 61.66, "fin": 62.18}]}, {"texto": "y sintió que el cuerpo se le helaba.", "ini": 62.66, "fin": 64.67, "palabras": [{"w": "y", "ini": 62.66, "fin": 62.72}, {"w": "sintió", "ini": 62.7, "fin": 63.17}, {"w": "que", "ini": 63.22, "fin": 63.34}, {"w": "el", "ini": 63.34, "fin": 63.43}, {"w": "cuerpo", "ini": 63.52, "fin": 63.9}, {"w": "se", "ini": 63.9, "fin": 64.06}, {"w": "le", "ini": 64.06, "fin": 64.3}, {"w": "helaba.", "ini": 64.3, "fin": 64.67}]}, {"texto": "Esa misma noche empieza la búsqueda.", "ini": 65.4, "fin": 67.56, "palabras": [{"w": "Esa", "ini": 65.4, "fin": 65.74}, {"w": "misma", "ini": 65.74, "fin": 66.14}, {"w": "noche", "ini": 66.14, "fin": 66.52}, {"w": "empieza", "ini": 66.6, "fin": 67.1}, {"w": "la", "ini": 67.1, "fin": 67.22}, {"w": "búsqueda.", "ini": 67.26, "fin": 67.56}]}, {"texto": "Afuera,", "ini": 68.31, "fin": 68.85, "palabras": [{"w": "Afuera,", "ini": 68.31, "fin": 68.85}]}, {"texto": "los padres pasan", "ini": 69.01, "fin": 69.92, "palabras": [{"w": "los", "ini": 69.01, "fin": 69.12}, {"w": "padres", "ini": 69.12, "fin": 69.52}, {"w": "pasan", "ini": 69.52, "fin": 69.92}]}, {"texto": "la noche en tiendas,", "ini": 69.92, "fin": 71.05, "palabras": [{"w": "la", "ini": 69.92, "fin": 70.0}, {"w": "noche", "ini": 70.0, "fin": 70.32}, {"w": "en", "ini": 70.32, "fin": 70.45}, {"w": "tiendas,", "ini": 70.51, "fin": 71.05}]}, {"texto": "bajo la lluvia.", "ini": 71.19, "fin": 71.75, "palabras": [{"w": "bajo", "ini": 71.19, "fin": 71.36}, {"w": "la", "ini": 71.36, "fin": 71.52}, {"w": "lluvia.", "ini": 71.52, "fin": 71.75}]}, {"texto": "Algunos familiares tocan tambores", "ini": 72.51, "fin": 74.4, "palabras": [{"w": "Algunos", "ini": 72.51, "fin": 72.8}, {"w": "familiares", "ini": 72.8, "fin": 73.36}, {"w": "tocan", "ini": 73.36, "fin": 73.84}, {"w": "tambores", "ini": 73.84, "fin": 74.4}]}, {"texto": "y sostienen redes de pesca,", "ini": 74.4, "fin": 75.95, "palabras": [{"w": "y", "ini": 74.4, "fin": 74.56}, {"w": "sostienen", "ini": 74.56, "fin": 75.12}, {"w": "redes", "ini": 75.12, "fin": 75.5}, {"w": "de", "ini": 75.58, "fin": 75.64}, {"w": "pesca,", "ini": 75.6, "fin": 75.95}]}, {"texto": "como para sacar de la cueva", "ini": 76.34, "fin": 77.68, "palabras": [{"w": "como", "ini": 76.34, "fin": 76.48}, {"w": "para", "ini": 76.48, "fin": 76.72}, {"w": "sacar", "ini": 76.72, "fin": 77.04}, {"w": "de", "ini": 77.04, "fin": 77.2}, {"w": "la", "ini": 77.2, "fin": 77.28}, {"w": "cueva", "ini": 77.28, "fin": 77.68}]}, {"texto": "a los que se perdieron.", "ini": 77.68, "fin": 78.59, "palabras": [{"w": "a", "ini": 77.68, "fin": 77.84}, {"w": "los", "ini": 77.84, "fin": 78.0}, {"w": "que", "ini": 78.0, "fin": 78.08}, {"w": "se", "ini": 78.08, "fin": 78.24}, {"w": "perdieron.", "ini": 78.24, "fin": 78.59}]}, {"texto": "Y al tercer día,", "ini": 79.35, "fin": 80.37, "palabras": [{"w": "Y", "ini": 79.35, "fin": 79.41}, {"w": "al", "ini": 79.36, "fin": 79.6}, {"w": "tercer", "ini": 79.6, "fin": 80.04}, {"w": "día,", "ini": 80.08, "fin": 80.37}]}, {"texto": "por fin,", "ini": 80.72, "fin": 81.4, "palabras": [{"w": "por", "ini": 80.72, "fin": 81.04}, {"w": "fin,", "ini": 81.04, "fin": 81.4}]}, {"texto": "aparece una señal:", "ini": 81.76, "fin": 82.73, "palabras": [{"w": "aparece", "ini": 81.76, "fin": 82.24}, {"w": "una", "ini": 82.24, "fin": 82.4}, {"w": "señal:", "ini": 82.4, "fin": 82.73}]}, {"texto": "huellas de manos y de pies,", "ini": 83.43, "fin": 85.04, "palabras": [{"w": "huellas", "ini": 83.43, "fin": 83.87}, {"w": "de", "ini": 83.87, "fin": 84.11}, {"w": "manos", "ini": 84.11, "fin": 84.35}, {"w": "y", "ini": 84.35, "fin": 84.51}, {"w": "de", "ini": 84.51, "fin": 84.61}, {"w": "pies,", "ini": 84.7, "fin": 85.04}]}, {"texto": "más adentro de la cueva,", "ini": 85.31, "fin": 86.64, "palabras": [{"w": "más", "ini": 85.31, "fin": 85.55}, {"w": "adentro", "ini": 85.55, "fin": 86.03}, {"w": "de", "ini": 86.03, "fin": 86.11}, {"w": "la", "ini": 86.11, "fin": 86.26}, {"w": "cueva,", "ini": 86.32, "fin": 86.64}]}, {"texto": "que podrían ser de los chicos.", "ini": 87.04, "fin": 88.62, "palabras": [{"w": "que", "ini": 87.04, "fin": 87.14}, {"w": "podrían", "ini": 87.18, "fin": 87.63}, {"w": "ser", "ini": 87.63, "fin": 87.87}, {"w": "de", "ini": 87.87, "fin": 88.03}, {"w": "los", "ini": 88.03, "fin": 88.19}, {"w": "chicos.", "ini": 88.19, "fin": 88.62}]}, {"texto": "Así que los buzos de la Marina", "ini": 89.21, "fin": 90.83, "palabras": [{"w": "Así", "ini": 89.21, "fin": 89.31}, {"w": "que", "ini": 89.31, "fin": 89.47}, {"w": "los", "ini": 89.47, "fin": 89.63}, {"w": "buzos", "ini": 89.63, "fin": 90.11}, {"w": "de", "ini": 90.11, "fin": 90.19}, {"w": "la", "ini": 90.19, "fin": 90.35}, {"w": "Marina", "ini": 90.35, "fin": 90.83}]}, {"texto": "entran con tanques", "ini": 90.83, "fin": 91.79, "palabras": [{"w": "entran", "ini": 90.83, "fin": 91.23}, {"w": "con", "ini": 91.23, "fin": 91.38}, {"w": "tanques", "ini": 91.43, "fin": 91.79}]}, {"texto": "de oxígeno y comida,", "ini": 91.79, "fin": 92.88, "palabras": [{"w": "de", "ini": 91.79, "fin": 91.87}, {"w": "oxígeno", "ini": 91.87, "fin": 92.42}, {"w": "y", "ini": 92.47, "fin": 92.59}, {"w": "comida,", "ini": 92.59, "fin": 92.88}]}, {"texto": "siguiendo ese rastro.", "ini": 93.15, "fin": 94.16, "palabras": [{"w": "siguiendo", "ini": 93.15, "fin": 93.71}, {"w": "ese", "ini": 93.71, "fin": 93.95}, {"w": "rastro.", "ini": 93.95, "fin": 94.16}]}, {"texto": "Pero mientras ellos avanzan,", "ini": 94.96, "fin": 96.37, "palabras": [{"w": "Pero", "ini": 94.96, "fin": 95.07}, {"w": "mientras", "ini": 95.07, "fin": 95.47}, {"w": "ellos", "ini": 95.47, "fin": 95.79}, {"w": "avanzan,", "ini": 95.79, "fin": 96.37}]}, {"texto": "el agua sigue subiendo.", "ini": 96.81, "fin": 98.13, "palabras": [{"w": "el", "ini": 96.81, "fin": 96.91}, {"w": "agua", "ini": 96.91, "fin": 97.31}, {"w": "sigue", "ini": 97.31, "fin": 97.71}, {"w": "subiendo.", "ini": 97.71, "fin": 98.13}]}]}, "02": {"ini": 99.01, "fin": 186.53, "segmentos": [{"texto": "Los buzos que los buscan avanzan con linternas, pero el agua es tan turbia que no ven por dónde van.", "ini": 99.01, "fin": 105.14}, {"texto": "Y cada vez que logran avanzar un poco, vuelve a llover, y los túneles se llenan más rápido de lo que las bombas alcanzan a sacar el agua.", "ini": 105.71, "fin": 113.45}, {"texto": "Así que tienen que suspender el buceo, y afuera prueban otra cosa: perforan la montaña desde arriba y buscan otra entrada por donde llegar a ellos.", "ini": 114.19, "fin": 123.71}, {"texto": "Mientras tanto, adentro, los chicos no tenían comida.", "ini": 124.35, "fin": 128.07}, {"texto": "Según contaron después, habían comido antes del entrenamiento y no llevaban nada.", "ini": 128.76, "fin": 133.67}, {"texto": "Tomaban el agua que escurría de las rocas.", "ini": 134.47, "fin": 136.74}, {"texto": "Y el entrenador, que había pasado años en un monasterio, les enseñó a meditar para mantener la calma y gastar menos aire.", "ini": 137.36, "fin": 144.6}, {"texto": "Pero tampoco se quedaron quietos: intentaron cavar una salida en la pared.", "ini": 145.35, "fin": 149.52}, {"texto": "Según contó el entrenador, pensaban que cuando salieran tendrían que volver a casa en sus bicicletas, así que acordaron que los que vivían más lejos saldrían primero.", "ini": 150.22, "fin": 159.34}, {"texto": "Afuera, por fin, la lluvia da una pausa, y llegan expertos de otros países.", "ini": 160.15, "fin": 166.21}, {"texto": "Entonces, nueve días después de que entraran, dos buzos británicos salen del agua a unos cuatro kilómetros de la entrada.", "ini": 166.21, "fin": 173.7}, {"texto": "Y adentro, el entrenador manda a uno de los chicos con una linterna hasta la orilla, para que no pasen de largo.", "ini": 174.3, "fin": 180.69}, {"texto": "Y ahí están.", "ini": 181.44, "fin": 182.06}, {"texto": "Uno de los buzos los cuenta uno por uno: los trece.", "ini": 182.86, "fin": 186.53}], "subs": [{"texto": "Los buzos que los buscan", "ini": 99.01, "fin": 100.28, "palabras": [{"w": "Los", "ini": 99.01, "fin": 99.07}, {"w": "buzos", "ini": 99.04, "fin": 99.51}, {"w": "que", "ini": 99.52, "fin": 99.68}, {"w": "los", "ini": 99.68, "fin": 99.84}, {"w": "buscan", "ini": 99.84, "fin": 100.28}]}, {"texto": "avanzan con linternas,", "ini": 100.34, "fin": 101.68, "palabras": [{"w": "avanzan", "ini": 100.34, "fin": 100.88}, {"w": "con", "ini": 100.88, "fin": 101.04}, {"w": "linternas,", "ini": 101.04, "fin": 101.68}]}, {"texto": "pero el agua es tan turbia", "ini": 102.12, "fin": 103.84, "palabras": [{"w": "pero", "ini": 102.12, "fin": 102.24}, {"w": "el", "ini": 102.24, "fin": 102.4}, {"w": "agua", "ini": 102.4, "fin": 102.72}, {"w": "es", "ini": 102.72, "fin": 102.81}, {"w": "tan", "ini": 102.91, "fin": 103.12}, {"w": "turbia", "ini": 103.12, "fin": 103.84}]}, {"texto": "que no ven por dónde van.", "ini": 103.84, "fin": 105.14, "palabras": [{"w": "que", "ini": 103.84, "fin": 104.0}, {"w": "no", "ini": 104.0, "fin": 104.16}, {"w": "ven", "ini": 104.16, "fin": 104.48}, {"w": "por", "ini": 104.48, "fin": 104.61}, {"w": "dónde", "ini": 104.64, "fin": 105.04}, {"w": "van.", "ini": 105.04, "fin": 105.14}]}, {"texto": "Y cada vez que logran", "ini": 105.71, "fin": 106.88, "palabras": [{"w": "Y", "ini": 105.71, "fin": 105.81}, {"w": "cada", "ini": 105.89, "fin": 106.08}, {"w": "vez", "ini": 106.08, "fin": 106.24}, {"w": "que", "ini": 106.24, "fin": 106.48}, {"w": "logran", "ini": 106.48, "fin": 106.88}]}, {"texto": "avanzar un poco,", "ini": 106.88, "fin": 107.79, "palabras": [{"w": "avanzar", "ini": 106.88, "fin": 107.36}, {"w": "un", "ini": 107.36, "fin": 107.52}, {"w": "poco,", "ini": 107.52, "fin": 107.79}]}, {"texto": "vuelve a llover,", "ini": 108.08, "fin": 108.84, "palabras": [{"w": "vuelve", "ini": 108.08, "fin": 108.4}, {"w": "a", "ini": 108.4, "fin": 108.56}, {"w": "llover,", "ini": 108.56, "fin": 108.84}]}, {"texto": "y los túneles se llenan más", "ini": 109.36, "fin": 110.88, "palabras": [{"w": "y", "ini": 109.36, "fin": 109.42}, {"w": "los", "ini": 109.36, "fin": 109.52}, {"w": "túneles", "ini": 109.52, "fin": 110.0}, {"w": "se", "ini": 110.0, "fin": 110.16}, {"w": "llenan", "ini": 110.16, "fin": 110.72}, {"w": "más", "ini": 110.72, "fin": 110.88}]}, {"texto": "rápido de lo que las bombas", "ini": 110.88, "fin": 112.24, "palabras": [{"w": "rápido", "ini": 110.88, "fin": 111.28}, {"w": "de", "ini": 111.28, "fin": 111.44}, {"w": "lo", "ini": 111.44, "fin": 111.52}, {"w": "que", "ini": 111.52, "fin": 111.68}, {"w": "las", "ini": 111.68, "fin": 111.82}, {"w": "bombas", "ini": 111.86, "fin": 112.24}]}, {"texto": "alcanzan a sacar el agua.", "ini": 112.24, "fin": 113.45, "palabras": [{"w": "alcanzan", "ini": 112.24, "fin": 112.8}, {"w": "a", "ini": 112.8, "fin": 112.88}, {"w": "sacar", "ini": 112.88, "fin": 113.2}, {"w": "el", "ini": 113.2, "fin": 113.36}, {"w": "agua.", "ini": 113.36, "fin": 113.45}]}, {"texto": "Así que tienen", "ini": 114.19, "fin": 114.84, "palabras": [{"w": "Así", "ini": 114.19, "fin": 114.36}, {"w": "que", "ini": 114.36, "fin": 114.52}, {"w": "tienen", "ini": 114.52, "fin": 114.84}]}, {"texto": "que suspender el buceo,", "ini": 114.84, "fin": 116.09, "palabras": [{"w": "que", "ini": 114.84, "fin": 115.0}, {"w": "suspender", "ini": 115.0, "fin": 115.56}, {"w": "el", "ini": 115.56, "fin": 115.71}, {"w": "buceo,", "ini": 115.75, "fin": 116.09}]}, {"texto": "y afuera prueban otra cosa:", "ini": 116.63, "fin": 118.28, "palabras": [{"w": "y", "ini": 116.63, "fin": 116.69}, {"w": "afuera", "ini": 116.68, "fin": 117.18}, {"w": "prueban", "ini": 117.27, "fin": 117.8}, {"w": "otra", "ini": 117.8, "fin": 118.12}, {"w": "cosa:", "ini": 118.12, "fin": 118.28}]}, {"texto": "perforan la montaña desde", "ini": 118.91, "fin": 120.44, "palabras": [{"w": "perforan", "ini": 118.91, "fin": 119.56}, {"w": "la", "ini": 119.56, "fin": 119.64}, {"w": "montaña", "ini": 119.64, "fin": 120.12}, {"w": "desde", "ini": 120.12, "fin": 120.44}]}, {"texto": "arriba y buscan otra entrada", "ini": 120.44, "fin": 122.36, "palabras": [{"w": "arriba", "ini": 120.44, "fin": 120.77}, {"w": "y", "ini": 121.05, "fin": 121.11}, {"w": "buscan", "ini": 121.08, "fin": 121.53}, {"w": "otra", "ini": 121.64, "fin": 121.96}, {"w": "entrada", "ini": 121.96, "fin": 122.36}]}, {"texto": "por donde llegar a ellos.", "ini": 122.36, "fin": 123.71, "palabras": [{"w": "por", "ini": 122.36, "fin": 122.52}, {"w": "donde", "ini": 122.52, "fin": 122.84}, {"w": "llegar", "ini": 122.84, "fin": 123.24}, {"w": "a", "ini": 123.24, "fin": 123.4}, {"w": "ellos.", "ini": 123.4, "fin": 123.71}]}, {"texto": "Mientras tanto,", "ini": 124.35, "fin": 125.22, "palabras": [{"w": "Mientras", "ini": 124.35, "fin": 124.84}, {"w": "tanto,", "ini": 124.84, "fin": 125.22}]}, {"texto": "adentro,", "ini": 125.48, "fin": 126.08, "palabras": [{"w": "adentro,", "ini": 125.48, "fin": 126.08}]}, {"texto": "los chicos no tenían comida.", "ini": 126.47, "fin": 128.07, "palabras": [{"w": "los", "ini": 126.47, "fin": 126.53}, {"w": "chicos", "ini": 126.52, "fin": 126.99}, {"w": "no", "ini": 127.0, "fin": 127.2}, {"w": "tenían", "ini": 127.24, "fin": 127.72}, {"w": "comida.", "ini": 127.72, "fin": 128.07}]}, {"texto": "Según contaron después,", "ini": 128.76, "fin": 130.09, "palabras": [{"w": "Según", "ini": 128.76, "fin": 129.08}, {"w": "contaron", "ini": 129.08, "fin": 129.64}, {"w": "después,", "ini": 129.64, "fin": 130.09}]}, {"texto": "habían comido antes", "ini": 130.4, "fin": 131.4, "palabras": [{"w": "habían", "ini": 130.4, "fin": 130.68}, {"w": "comido", "ini": 130.68, "fin": 131.24}, {"w": "antes", "ini": 131.24, "fin": 131.4}]}, {"texto": "del entrenamiento", "ini": 131.4, "fin": 132.39, "palabras": [{"w": "del", "ini": 131.4, "fin": 131.64}, {"w": "entrenamiento", "ini": 131.64, "fin": 132.39}]}, {"texto": "y no llevaban nada.", "ini": 132.61, "fin": 133.67, "palabras": [{"w": "y", "ini": 132.61, "fin": 132.68}, {"w": "no", "ini": 132.68, "fin": 132.84}, {"w": "llevaban", "ini": 132.84, "fin": 133.56}, {"w": "nada.", "ini": 133.56, "fin": 133.67}]}, {"texto": "Tomaban el agua", "ini": 134.47, "fin": 135.26, "palabras": [{"w": "Tomaban", "ini": 134.47, "fin": 134.86}, {"w": "el", "ini": 134.86, "fin": 135.02}, {"w": "agua", "ini": 135.02, "fin": 135.26}]}, {"texto": "que escurría de las rocas.", "ini": 135.26, "fin": 136.74, "palabras": [{"w": "que", "ini": 135.26, "fin": 135.42}, {"w": "escurría", "ini": 135.42, "fin": 136.06}, {"w": "de", "ini": 136.06, "fin": 136.22}, {"w": "las", "ini": 136.22, "fin": 136.38}, {"w": "rocas.", "ini": 136.38, "fin": 136.74}]}, {"texto": "Y el entrenador,", "ini": 137.36, "fin": 138.22, "palabras": [{"w": "Y", "ini": 137.36, "fin": 137.42}, {"w": "el", "ini": 137.36, "fin": 137.5}, {"w": "entrenador,", "ini": 137.5, "fin": 138.22}]}, {"texto": "que había pasado años", "ini": 138.45, "fin": 139.5, "palabras": [{"w": "que", "ini": 138.45, "fin": 138.51}, {"w": "había", "ini": 138.46, "fin": 138.78}, {"w": "pasado", "ini": 138.78, "fin": 139.26}, {"w": "años", "ini": 139.26, "fin": 139.5}]}, {"texto": "en un monasterio,", "ini": 139.5, "fin": 140.54, "palabras": [{"w": "en", "ini": 139.5, "fin": 139.74}, {"w": "un", "ini": 139.74, "fin": 139.9}, {"w": "monasterio,", "ini": 139.9, "fin": 140.54}]}, {"texto": "les enseñó a meditar", "ini": 140.89, "fin": 142.06, "palabras": [{"w": "les", "ini": 140.89, "fin": 141.02}, {"w": "enseñó", "ini": 141.02, "fin": 141.5}, {"w": "a", "ini": 141.5, "fin": 141.58}, {"w": "meditar", "ini": 141.58, "fin": 142.06}]}, {"texto": "para mantener la calma", "ini": 142.28, "fin": 143.42, "palabras": [{"w": "para", "ini": 142.28, "fin": 142.46}, {"w": "mantener", "ini": 142.46, "fin": 142.94}, {"w": "la", "ini": 142.94, "fin": 143.02}, {"w": "calma", "ini": 143.08, "fin": 143.42}]}, {"texto": "y gastar menos aire.", "ini": 143.42, "fin": 144.6, "palabras": [{"w": "y", "ini": 143.42, "fin": 143.58}, {"w": "gastar", "ini": 143.58, "fin": 144.14}, {"w": "menos", "ini": 144.14, "fin": 144.46}, {"w": "aire.", "ini": 144.46, "fin": 144.6}]}, {"texto": "Pero tampoco se quedaron quietos:", "ini": 145.35, "fin": 147.02, "palabras": [{"w": "Pero", "ini": 145.35, "fin": 145.5}, {"w": "tampoco", "ini": 145.5, "fin": 145.88}, {"w": "se", "ini": 145.9, "fin": 146.06}, {"w": "quedaron", "ini": 146.06, "fin": 146.51}, {"w": "quietos:", "ini": 146.54, "fin": 147.02}]}, {"texto": "intentaron cavar una", "ini": 147.45, "fin": 148.62, "palabras": [{"w": "intentaron", "ini": 147.45, "fin": 148.06}, {"w": "cavar", "ini": 148.06, "fin": 148.46}, {"w": "una", "ini": 148.46, "fin": 148.62}]}, {"texto": "salida en la pared.", "ini": 148.62, "fin": 149.52, "palabras": [{"w": "salida", "ini": 148.62, "fin": 149.02}, {"w": "en", "ini": 149.02, "fin": 149.18}, {"w": "la", "ini": 149.18, "fin": 149.34}, {"w": "pared.", "ini": 149.34, "fin": 149.52}]}, {"texto": "Según contó el entrenador,", "ini": 150.22, "fin": 151.58, "palabras": [{"w": "Según", "ini": 150.22, "fin": 150.5}, {"w": "contó", "ini": 150.5, "fin": 150.9}, {"w": "el", "ini": 150.9, "fin": 151.06}, {"w": "entrenador,", "ini": 151.06, "fin": 151.58}]}, {"texto": "pensaban que cuando", "ini": 151.93, "fin": 152.74, "palabras": [{"w": "pensaban", "ini": 151.93, "fin": 152.34}, {"w": "que", "ini": 152.34, "fin": 152.48}, {"w": "cuando", "ini": 152.53, "fin": 152.74}]}, {"texto": "salieran tendrían que volver", "ini": 152.74, "fin": 154.34, "palabras": [{"w": "salieran", "ini": 152.74, "fin": 153.36}, {"w": "tendrían", "ini": 153.42, "fin": 153.86}, {"w": "que", "ini": 153.86, "fin": 154.02}, {"w": "volver", "ini": 154.02, "fin": 154.34}]}, {"texto": "a casa en sus bicicletas,", "ini": 154.41, "fin": 155.62, "palabras": [{"w": "a", "ini": 154.41, "fin": 154.47}, {"w": "casa", "ini": 154.42, "fin": 154.66}, {"w": "en", "ini": 154.66, "fin": 154.74}, {"w": "sus", "ini": 154.74, "fin": 154.9}, {"w": "bicicletas,", "ini": 154.9, "fin": 155.62}]}, {"texto": "así que acordaron", "ini": 156.08, "fin": 156.9, "palabras": [{"w": "así", "ini": 156.08, "fin": 156.18}, {"w": "que", "ini": 156.18, "fin": 156.34}, {"w": "acordaron", "ini": 156.34, "fin": 156.9}]}, {"texto": "que los que vivían más", "ini": 156.9, "fin": 158.02, "palabras": [{"w": "que", "ini": 156.9, "fin": 157.06}, {"w": "los", "ini": 157.06, "fin": 157.22}, {"w": "que", "ini": 157.22, "fin": 157.3}, {"w": "vivían", "ini": 157.3, "fin": 157.78}, {"w": "más", "ini": 157.78, "fin": 158.02}]}, {"texto": "lejos saldrían primero.", "ini": 158.02, "fin": 159.34, "palabras": [{"w": "lejos", "ini": 158.02, "fin": 158.41}, {"w": "saldrían", "ini": 158.54, "fin": 159.14}, {"w": "primero.", "ini": 159.14, "fin": 159.34}]}, {"texto": "Afuera,", "ini": 160.15, "fin": 160.72, "palabras": [{"w": "Afuera,", "ini": 160.15, "fin": 160.72}]}, {"texto": "por fin,", "ini": 161.0, "fin": 161.63, "palabras": [{"w": "por", "ini": 161.0, "fin": 161.3}, {"w": "fin,", "ini": 161.3, "fin": 161.63}]}, {"texto": "la lluvia da una pausa,", "ini": 162.03, "fin": 163.31, "palabras": [{"w": "la", "ini": 162.03, "fin": 162.09}, {"w": "lluvia", "ini": 162.03, "fin": 162.56}, {"w": "da", "ini": 162.6, "fin": 162.82}, {"w": "una", "ini": 162.82, "fin": 162.92}, {"w": "pausa,", "ini": 162.98, "fin": 163.31}]}, {"texto": "y llegan expertos de otros países.", "ini": 163.86, "fin": 166.21, "palabras": [{"w": "y", "ini": 163.86, "fin": 163.92}, {"w": "llegan", "ini": 163.89, "fin": 164.37}, {"w": "expertos", "ini": 164.37, "fin": 164.9}, {"w": "de", "ini": 164.93, "fin": 165.09}, {"w": "otros", "ini": 165.09, "fin": 165.41}, {"w": "países.", "ini": 165.41, "fin": 166.21}]}, {"texto": "Entonces,", "ini": 166.21, "fin": 166.91, "palabras": [{"w": "Entonces,", "ini": 166.21, "fin": 166.91}]}, {"texto": "nueve días después de que entraran,", "ini": 167.09, "fin": 169.0, "palabras": [{"w": "nueve", "ini": 167.09, "fin": 167.49}, {"w": "días", "ini": 167.49, "fin": 167.8}, {"w": "después", "ini": 167.84, "fin": 168.13}, {"w": "de", "ini": 168.13, "fin": 168.29}, {"w": "que", "ini": 168.29, "fin": 168.45}, {"w": "entraran,", "ini": 168.45, "fin": 169.0}]}, {"texto": "dos buzos británicos salen", "ini": 169.34, "fin": 171.09, "palabras": [{"w": "dos", "ini": 169.34, "fin": 169.49}, {"w": "buzos", "ini": 169.49, "fin": 170.05}, {"w": "británicos", "ini": 170.05, "fin": 170.69}, {"w": "salen", "ini": 170.69, "fin": 171.09}]}, {"texto": "del agua a unos cuatro", "ini": 171.09, "fin": 172.53, "palabras": [{"w": "del", "ini": 171.09, "fin": 171.25}, {"w": "agua", "ini": 171.25, "fin": 171.65}, {"w": "a", "ini": 171.65, "fin": 171.81}, {"w": "unos", "ini": 171.81, "fin": 172.06}, {"w": "cuatro", "ini": 172.19, "fin": 172.53}]}, {"texto": "kilómetros de la entrada.", "ini": 172.58, "fin": 173.7, "palabras": [{"w": "kilómetros", "ini": 172.58, "fin": 173.09}, {"w": "de", "ini": 173.09, "fin": 173.25}, {"w": "la", "ini": 173.25, "fin": 173.39}, {"w": "entrada.", "ini": 173.41, "fin": 173.7}]}, {"texto": "Y adentro,", "ini": 174.3, "fin": 174.91, "palabras": [{"w": "Y", "ini": 174.3, "fin": 174.37}, {"w": "adentro,", "ini": 174.37, "fin": 174.91}]}, {"texto": "el entrenador manda a uno", "ini": 175.28, "fin": 176.69, "palabras": [{"w": "el", "ini": 175.28, "fin": 175.34}, {"w": "entrenador", "ini": 175.33, "fin": 175.97}, {"w": "manda", "ini": 175.97, "fin": 176.37}, {"w": "a", "ini": 176.37, "fin": 176.53}, {"w": "uno", "ini": 176.53, "fin": 176.69}]}, {"texto": "de los chicos con una", "ini": 176.69, "fin": 177.73, "palabras": [{"w": "de", "ini": 176.69, "fin": 176.77}, {"w": "los", "ini": 176.77, "fin": 176.93}, {"w": "chicos", "ini": 176.93, "fin": 177.33}, {"w": "con", "ini": 177.33, "fin": 177.49}, {"w": "una", "ini": 177.49, "fin": 177.73}]}, {"texto": "linterna hasta la orilla,", "ini": 177.73, "fin": 179.0, "palabras": [{"w": "linterna", "ini": 177.73, "fin": 178.29}, {"w": "hasta", "ini": 178.29, "fin": 178.53}, {"w": "la", "ini": 178.53, "fin": 178.69}, {"w": "orilla,", "ini": 178.69, "fin": 179.0}]}, {"texto": "para que no pasen de largo.", "ini": 179.37, "fin": 180.69, "palabras": [{"w": "para", "ini": 179.37, "fin": 179.53}, {"w": "que", "ini": 179.57, "fin": 179.73}, {"w": "no", "ini": 179.73, "fin": 179.89}, {"w": "pasen", "ini": 179.89, "fin": 180.29}, {"w": "de", "ini": 180.29, "fin": 180.53}, {"w": "largo.", "ini": 180.53, "fin": 180.69}]}, {"texto": "Y ahí están.", "ini": 181.44, "fin": 182.06, "palabras": [{"w": "Y", "ini": 181.44, "fin": 181.5}, {"w": "ahí", "ini": 181.49, "fin": 181.97}, {"w": "están.", "ini": 181.97, "fin": 182.06}]}, {"texto": "Uno de los buzos", "ini": 182.86, "fin": 183.89, "palabras": [{"w": "Uno", "ini": 182.86, "fin": 183.01}, {"w": "de", "ini": 183.01, "fin": 183.09}, {"w": "los", "ini": 183.09, "fin": 183.33}, {"w": "buzos", "ini": 183.33, "fin": 183.89}]}, {"texto": "los cuenta uno por uno:", "ini": 183.89, "fin": 185.27, "palabras": [{"w": "los", "ini": 183.89, "fin": 184.05}, {"w": "cuenta", "ini": 184.05, "fin": 184.61}, {"w": "uno", "ini": 184.61, "fin": 184.86}, {"w": "por", "ini": 184.93, "fin": 185.17}, {"w": "uno:", "ini": 185.17, "fin": 185.27}]}, {"texto": "los trece.", "ini": 185.89, "fin": 186.53, "palabras": [{"w": "los", "ini": 185.89, "fin": 186.13}, {"w": "trece.", "ini": 186.13, "fin": 186.53}]}]}, "03": {"ini": 187.43, "fin": 270.16, "segmentos": [{"texto": "Después de nueve días, por fin hay una respuesta: están vivos.", "ini": 187.43, "fin": 192.44}, {"texto": "Y afuera, las familias reciben la noticia que llevaban días esperando.", "ini": 192.93, "fin": 197.28}, {"texto": "Pero ahora viene la pregunta más difícil: cómo sacarlos de ahí.", "ini": 198.17, "fin": 202.69}, {"texto": "Porque para llegar a la salida hay que atravesar kilómetros de túneles llenos de agua, oscuros, y con el techo tan bajo que los buzos llevan casco para no golpearse.", "ini": 203.48, "fin": 213.94}, {"texto": "La Marina llegó a plantear que tendrían que quedarse ahí hasta que terminara la temporada de lluvias: unos cuatro meses.", "ini": 214.84, "fin": 221.7}, {"texto": "Así que, mientras decidían, un médico del ejército se quedó a vivir con ellos ahí adentro, y los buzos empezaron a llevarles comida y tanques de aire.", "ini": 222.4, "fin": 231.51}, {"texto": "Uno de esos buzos se llamaba Saman.", "ini": 232.41, "fin": 234.44}, {"texto": "Había dejado la Marina y trabajaba como guardia de seguridad en un aeropuerto.", "ini": 235.06, "fin": 239.0}, {"texto": "Pero cuando supo de los chicos, volvió como voluntario.", "ini": 239.77, "fin": 242.58}, {"texto": "Su tarea era llevar tanques de aire hacia adentro de la cueva, y lo logró: los dejó donde tenían que estar.", "ini": 243.44, "fin": 249.88}, {"texto": "Pero en el camino de regreso, bajo el agua y en la oscuridad, se quedó sin aire.", "ini": 250.64, "fin": 255.23}, {"texto": "Su compañero lo encontró inconsciente.", "ini": 256.14, "fin": 257.89}, {"texto": "Trató de reanimarlo.", "ini": 258.68, "fin": 259.63}, {"texto": "Pero no pudo.", "ini": 260.58, "fin": 261.11}, {"texto": "Y entonces la pregunta fue otra: si un buzo entrenado no había logrado salir, ¿cómo iban a salir doce chicos?", "ini": 262.02, "fin": 270.16}], "subs": [{"texto": "Después de nueve días,", "ini": 187.43, "fin": 188.88, "palabras": [{"w": "Después", "ini": 187.43, "fin": 187.81}, {"w": "de", "ini": 187.81, "fin": 188.05}, {"w": "nueve", "ini": 188.05, "fin": 188.45}, {"w": "días,", "ini": 188.45, "fin": 188.88}]}, {"texto": "por fin hay una respuesta:", "ini": 189.23, "fin": 190.78, "palabras": [{"w": "por", "ini": 189.23, "fin": 189.48}, {"w": "fin", "ini": 189.49, "fin": 189.81}, {"w": "hay", "ini": 189.81, "fin": 190.05}, {"w": "una", "ini": 190.05, "fin": 190.29}, {"w": "respuesta:", "ini": 190.29, "fin": 190.78}]}, {"texto": "están vivos.", "ini": 191.28, "fin": 192.44, "palabras": [{"w": "están", "ini": 191.28, "fin": 191.81}, {"w": "vivos.", "ini": 191.81, "fin": 192.44}]}, {"texto": "Y afuera,", "ini": 192.93, "fin": 193.51, "palabras": [{"w": "Y", "ini": 192.93, "fin": 193.01}, {"w": "afuera,", "ini": 193.01, "fin": 193.51}]}, {"texto": "las familias reciben la noticia", "ini": 193.82, "fin": 195.57, "palabras": [{"w": "las", "ini": 193.82, "fin": 193.97}, {"w": "familias", "ini": 193.97, "fin": 194.45}, {"w": "reciben", "ini": 194.45, "fin": 195.01}, {"w": "la", "ini": 195.01, "fin": 195.17}, {"w": "noticia", "ini": 195.17, "fin": 195.57}]}, {"texto": "que llevaban días esperando.", "ini": 195.57, "fin": 197.28, "palabras": [{"w": "que", "ini": 195.57, "fin": 195.73}, {"w": "llevaban", "ini": 195.73, "fin": 196.35}, {"w": "días", "ini": 196.37, "fin": 196.85}, {"w": "esperando.", "ini": 196.85, "fin": 197.28}]}, {"texto": "Pero ahora viene", "ini": 198.17, "fin": 199.15, "palabras": [{"w": "Pero", "ini": 198.17, "fin": 198.27}, {"w": "ahora", "ini": 198.27, "fin": 198.74}, {"w": "viene", "ini": 198.81, "fin": 199.15}]}, {"texto": "la pregunta más difícil:", "ini": 199.15, "fin": 200.59, "palabras": [{"w": "la", "ini": 199.15, "fin": 199.31}, {"w": "pregunta", "ini": 199.31, "fin": 199.87}, {"w": "más", "ini": 199.87, "fin": 200.14}, {"w": "difícil:", "ini": 200.19, "fin": 200.59}]}, {"texto": "cómo sacarlos de ahí.", "ini": 201.38, "fin": 202.69, "palabras": [{"w": "cómo", "ini": 201.38, "fin": 201.71}, {"w": "sacarlos", "ini": 201.71, "fin": 202.38}, {"w": "de", "ini": 202.43, "fin": 202.59}, {"w": "ahí.", "ini": 202.59, "fin": 202.69}]}, {"texto": "Porque para llegar a la salida", "ini": 203.48, "fin": 204.97, "palabras": [{"w": "Porque", "ini": 203.48, "fin": 203.71}, {"w": "para", "ini": 203.71, "fin": 203.87}, {"w": "llegar", "ini": 203.87, "fin": 204.27}, {"w": "a", "ini": 204.27, "fin": 204.35}, {"w": "la", "ini": 204.35, "fin": 204.51}, {"w": "salida", "ini": 204.51, "fin": 204.97}]}, {"texto": "hay que atravesar kilómetros", "ini": 205.05, "fin": 206.67, "palabras": [{"w": "hay", "ini": 205.05, "fin": 205.15}, {"w": "que", "ini": 205.15, "fin": 205.31}, {"w": "atravesar", "ini": 205.31, "fin": 205.83}, {"w": "kilómetros", "ini": 205.98, "fin": 206.67}]}, {"texto": "de túneles llenos de agua,", "ini": 206.67, "fin": 208.45, "palabras": [{"w": "de", "ini": 206.67, "fin": 206.82}, {"w": "túneles", "ini": 206.89, "fin": 207.29}, {"w": "llenos", "ini": 207.43, "fin": 207.95}, {"w": "de", "ini": 207.95, "fin": 208.11}, {"w": "agua,", "ini": 208.11, "fin": 208.45}]}, {"texto": "oscuros,", "ini": 208.81, "fin": 209.52, "palabras": [{"w": "oscuros,", "ini": 208.81, "fin": 209.52}]}, {"texto": "y con el techo tan bajo", "ini": 209.91, "fin": 211.43, "palabras": [{"w": "y", "ini": 209.91, "fin": 209.97}, {"w": "con", "ini": 209.95, "fin": 210.11}, {"w": "el", "ini": 210.11, "fin": 210.27}, {"w": "techo", "ini": 210.27, "fin": 210.61}, {"w": "tan", "ini": 210.75, "fin": 210.99}, {"w": "bajo", "ini": 210.99, "fin": 211.43}]}, {"texto": "que los buzos llevan", "ini": 211.71, "fin": 212.67, "palabras": [{"w": "que", "ini": 211.71, "fin": 211.77}, {"w": "los", "ini": 211.71, "fin": 211.87}, {"w": "buzos", "ini": 211.87, "fin": 212.34}, {"w": "llevan", "ini": 212.37, "fin": 212.67}]}, {"texto": "casco para no golpearse.", "ini": 212.67, "fin": 213.94, "palabras": [{"w": "casco", "ini": 212.67, "fin": 213.15}, {"w": "para", "ini": 213.15, "fin": 213.31}, {"w": "no", "ini": 213.31, "fin": 213.47}, {"w": "golpearse.", "ini": 213.47, "fin": 213.94}]}, {"texto": "La Marina llegó a plantear", "ini": 214.84, "fin": 216.29, "palabras": [{"w": "La", "ini": 214.84, "fin": 214.9}, {"w": "Marina", "ini": 214.86, "fin": 215.34}, {"w": "llegó", "ini": 215.34, "fin": 215.66}, {"w": "a", "ini": 215.66, "fin": 215.82}, {"w": "plantear", "ini": 215.82, "fin": 216.29}]}, {"texto": "que tendrían que quedarse", "ini": 216.33, "fin": 217.5, "palabras": [{"w": "que", "ini": 216.33, "fin": 216.43}, {"w": "tendrían", "ini": 216.46, "fin": 216.94}, {"w": "que", "ini": 216.94, "fin": 217.1}, {"w": "quedarse", "ini": 217.1, "fin": 217.5}]}, {"texto": "ahí hasta que terminara", "ini": 217.5, "fin": 218.7, "palabras": [{"w": "ahí", "ini": 217.5, "fin": 217.74}, {"w": "hasta", "ini": 217.74, "fin": 217.98}, {"w": "que", "ini": 217.98, "fin": 218.11}, {"w": "terminara", "ini": 218.14, "fin": 218.7}]}, {"texto": "la temporada de lluvias:", "ini": 218.7, "fin": 219.93, "palabras": [{"w": "la", "ini": 218.7, "fin": 218.86}, {"w": "temporada", "ini": 218.86, "fin": 219.26}, {"w": "de", "ini": 219.26, "fin": 219.42}, {"w": "lluvias:", "ini": 219.42, "fin": 219.93}]}, {"texto": "unos cuatro meses.", "ini": 220.3, "fin": 221.7, "palabras": [{"w": "unos", "ini": 220.3, "fin": 220.78}, {"w": "cuatro", "ini": 220.78, "fin": 221.26}, {"w": "meses.", "ini": 221.26, "fin": 221.7}]}, {"texto": "Así que, mientras decidían,", "ini": 222.4, "fin": 224.1, "palabras": [{"w": "Así", "ini": 222.4, "fin": 222.62}, {"w": "que,", "ini": 222.62, "fin": 222.97}, {"w": "mientras", "ini": 223.1, "fin": 223.47}, {"w": "decidían,", "ini": 223.5, "fin": 224.1}]}, {"texto": "un médico del ejército se quedó", "ini": 224.49, "fin": 226.3, "palabras": [{"w": "un", "ini": 224.49, "fin": 224.62}, {"w": "médico", "ini": 224.62, "fin": 225.02}, {"w": "del", "ini": 225.02, "fin": 225.18}, {"w": "ejército", "ini": 225.18, "fin": 225.74}, {"w": "se", "ini": 225.74, "fin": 225.9}, {"w": "quedó", "ini": 225.9, "fin": 226.3}]}, {"texto": "a vivir con ellos ahí adentro,", "ini": 226.3, "fin": 227.77, "palabras": [{"w": "a", "ini": 226.3, "fin": 226.38}, {"w": "vivir", "ini": 226.38, "fin": 226.7}, {"w": "con", "ini": 226.7, "fin": 226.86}, {"w": "ellos", "ini": 226.86, "fin": 227.18}, {"w": "ahí", "ini": 227.18, "fin": 227.42}, {"w": "adentro,", "ini": 227.42, "fin": 227.77}]}, {"texto": "y los buzos empezaron a llevarles", "ini": 228.25, "fin": 230.22, "palabras": [{"w": "y", "ini": 228.25, "fin": 228.31}, {"w": "los", "ini": 228.25, "fin": 228.46}, {"w": "buzos", "ini": 228.46, "fin": 229.1}, {"w": "empezaron", "ini": 229.1, "fin": 229.58}, {"w": "a", "ini": 229.58, "fin": 229.66}, {"w": "llevarles", "ini": 229.66, "fin": 230.22}]}, {"texto": "comida y tanques de aire.", "ini": 230.22, "fin": 231.51, "palabras": [{"w": "comida", "ini": 230.22, "fin": 230.62}, {"w": "y", "ini": 230.62, "fin": 230.78}, {"w": "tanques", "ini": 230.78, "fin": 231.21}, {"w": "de", "ini": 231.26, "fin": 231.42}, {"w": "aire.", "ini": 231.42, "fin": 231.51}]}, {"texto": "Uno de esos buzos se llamaba Saman.", "ini": 232.41, "fin": 234.44, "palabras": [{"w": "Uno", "ini": 232.41, "fin": 232.5}, {"w": "de", "ini": 232.5, "fin": 232.66}, {"w": "esos", "ini": 232.66, "fin": 232.98}, {"w": "buzos", "ini": 232.98, "fin": 233.54}, {"w": "se", "ini": 233.54, "fin": 233.62}, {"w": "llamaba", "ini": 233.62, "fin": 234.02}, {"w": "Saman.", "ini": 234.02, "fin": 234.44}]}, {"texto": "Había dejado la Marina", "ini": 235.06, "fin": 236.42, "palabras": [{"w": "Había", "ini": 235.06, "fin": 235.3}, {"w": "dejado", "ini": 235.3, "fin": 235.78}, {"w": "la", "ini": 235.78, "fin": 235.94}, {"w": "Marina", "ini": 235.94, "fin": 236.42}]}, {"texto": "y trabajaba como guardia", "ini": 236.42, "fin": 237.7, "palabras": [{"w": "y", "ini": 236.42, "fin": 236.58}, {"w": "trabajaba", "ini": 236.58, "fin": 237.03}, {"w": "como", "ini": 237.06, "fin": 237.22}, {"w": "guardia", "ini": 237.22, "fin": 237.7}]}, {"texto": "de seguridad en un aeropuerto.", "ini": 237.7, "fin": 239.0, "palabras": [{"w": "de", "ini": 237.7, "fin": 237.86}, {"w": "seguridad", "ini": 237.86, "fin": 238.34}, {"w": "en", "ini": 238.34, "fin": 238.5}, {"w": "un", "ini": 238.5, "fin": 238.66}, {"w": "aeropuerto.", "ini": 238.66, "fin": 239.0}]}, {"texto": "Pero cuando supo de los chicos,", "ini": 239.77, "fin": 241.24, "palabras": [{"w": "Pero", "ini": 239.77, "fin": 239.83}, {"w": "cuando", "ini": 239.78, "fin": 240.1}, {"w": "supo", "ini": 240.1, "fin": 240.58}, {"w": "de", "ini": 240.58, "fin": 240.74}, {"w": "los", "ini": 240.74, "fin": 240.9}, {"w": "chicos,", "ini": 240.9, "fin": 241.24}]}, {"texto": "volvió como voluntario.", "ini": 241.4, "fin": 242.58, "palabras": [{"w": "volvió", "ini": 241.4, "fin": 241.94}, {"w": "como", "ini": 241.94, "fin": 242.18}, {"w": "voluntario.", "ini": 242.18, "fin": 242.58}]}, {"texto": "Su tarea era llevar", "ini": 243.44, "fin": 244.65, "palabras": [{"w": "Su", "ini": 243.44, "fin": 243.54}, {"w": "tarea", "ini": 243.54, "fin": 244.02}, {"w": "era", "ini": 244.02, "fin": 244.26}, {"w": "llevar", "ini": 244.26, "fin": 244.65}]}, {"texto": "tanques de aire hacia", "ini": 244.75, "fin": 245.94, "palabras": [{"w": "tanques", "ini": 244.75, "fin": 245.1}, {"w": "de", "ini": 245.16, "fin": 245.22}, {"w": "aire", "ini": 245.22, "fin": 245.62}, {"w": "hacia", "ini": 245.62, "fin": 245.94}]}, {"texto": "adentro de la cueva,", "ini": 245.94, "fin": 246.63, "palabras": [{"w": "adentro", "ini": 245.94, "fin": 246.18}, {"w": "de", "ini": 246.18, "fin": 246.26}, {"w": "la", "ini": 246.26, "fin": 246.4}, {"w": "cueva,", "ini": 246.5, "fin": 246.63}]}, {"texto": "y lo logró:", "ini": 247.13, "fin": 247.68, "palabras": [{"w": "y", "ini": 247.13, "fin": 247.22}, {"w": "lo", "ini": 247.22, "fin": 247.38}, {"w": "logró:", "ini": 247.38, "fin": 247.68}]}, {"texto": "los dejó donde tenían que estar.", "ini": 248.2, "fin": 249.88, "palabras": [{"w": "los", "ini": 248.2, "fin": 248.34}, {"w": "dejó", "ini": 248.34, "fin": 248.74}, {"w": "donde", "ini": 248.74, "fin": 249.0}, {"w": "tenían", "ini": 249.06, "fin": 249.54}, {"w": "que", "ini": 249.54, "fin": 249.78}, {"w": "estar.", "ini": 249.78, "fin": 249.88}]}, {"texto": "Pero en el camino de regreso,", "ini": 250.64, "fin": 251.95, "palabras": [{"w": "Pero", "ini": 250.64, "fin": 250.72}, {"w": "en", "ini": 250.72, "fin": 250.88}, {"w": "el", "ini": 250.88, "fin": 250.96}, {"w": "camino", "ini": 250.96, "fin": 251.36}, {"w": "de", "ini": 251.36, "fin": 251.52}, {"w": "regreso,", "ini": 251.52, "fin": 251.95}]}, {"texto": "bajo el agua y en la oscuridad,", "ini": 252.31, "fin": 253.92, "palabras": [{"w": "bajo", "ini": 252.31, "fin": 252.56}, {"w": "el", "ini": 252.56, "fin": 252.72}, {"w": "agua", "ini": 252.72, "fin": 253.04}, {"w": "y", "ini": 253.04, "fin": 253.2}, {"w": "en", "ini": 253.2, "fin": 253.28}, {"w": "la", "ini": 253.28, "fin": 253.36}, {"w": "oscuridad,", "ini": 253.36, "fin": 253.92}]}, {"texto": "se quedó sin aire.", "ini": 254.46, "fin": 255.23, "palabras": [{"w": "se", "ini": 254.46, "fin": 254.52}, {"w": "quedó", "ini": 254.46, "fin": 254.88}, {"w": "sin", "ini": 254.88, "fin": 255.12}, {"w": "aire.", "ini": 255.12, "fin": 255.23}]}, {"texto": "Su compañero lo encontró", "ini": 256.14, "fin": 257.44, "palabras": [{"w": "Su", "ini": 256.14, "fin": 256.24}, {"w": "compañero", "ini": 256.24, "fin": 256.8}, {"w": "lo", "ini": 256.8, "fin": 256.96}, {"w": "encontró", "ini": 256.96, "fin": 257.44}]}, {"texto": "inconsciente.", "ini": 257.44, "fin": 257.89, "palabras": [{"w": "inconsciente.", "ini": 257.44, "fin": 257.89}]}, {"texto": "Trató de reanimarlo.", "ini": 258.68, "fin": 259.63, "palabras": [{"w": "Trató", "ini": 258.68, "fin": 258.96}, {"w": "de", "ini": 258.96, "fin": 259.12}, {"w": "reanimarlo.", "ini": 259.12, "fin": 259.63}]}, {"texto": "Pero no pudo.", "ini": 260.58, "fin": 261.11, "palabras": [{"w": "Pero", "ini": 260.58, "fin": 260.72}, {"w": "no", "ini": 260.72, "fin": 260.89}, {"w": "pudo.", "ini": 261.01, "fin": 261.11}]}, {"texto": "Y entonces la pregunta fue otra:", "ini": 262.02, "fin": 264.04, "palabras": [{"w": "Y", "ini": 262.02, "fin": 262.08}, {"w": "entonces", "ini": 262.08, "fin": 262.72}, {"w": "la", "ini": 262.72, "fin": 262.96}, {"w": "pregunta", "ini": 262.96, "fin": 263.44}, {"w": "fue", "ini": 263.44, "fin": 263.76}, {"w": "otra:", "ini": 263.76, "fin": 264.04}]}, {"texto": "si un buzo entrenado", "ini": 264.64, "fin": 266.08, "palabras": [{"w": "si", "ini": 264.64, "fin": 264.8}, {"w": "un", "ini": 264.8, "fin": 264.96}, {"w": "buzo", "ini": 264.96, "fin": 265.44}, {"w": "entrenado", "ini": 265.44, "fin": 266.08}]}, {"texto": "no había logrado salir,", "ini": 266.08, "fin": 267.43, "palabras": [{"w": "no", "ini": 266.08, "fin": 266.32}, {"w": "había", "ini": 266.32, "fin": 266.64}, {"w": "logrado", "ini": 266.64, "fin": 267.12}, {"w": "salir,", "ini": 267.12, "fin": 267.43}]}, {"texto": "¿cómo iban a salir doce chicos?", "ini": 268.03, "fin": 270.16, "palabras": [{"w": "¿cómo", "ini": 268.03, "fin": 268.24}, {"w": "iban", "ini": 268.24, "fin": 268.64}, {"w": "a", "ini": 268.64, "fin": 268.72}, {"w": "salir", "ini": 268.72, "fin": 269.18}, {"w": "doce", "ini": 269.2, "fin": 269.55}, {"w": "chicos?", "ini": 269.6, "fin": 270.16}]}]}, "04": {"ini": 270.89, "fin": 340.89, "segmentos": [{"texto": "El cielo no iba a esperar: se venían más lluvias, y el agua podía volver a subir.", "ini": 270.89, "fin": 276.1}, {"texto": "Así que decidieron sacarlos ya.", "ini": 276.73, "fin": 278.61}, {"texto": "La operación duró tres días.", "ini": 279.34, "fin": 281.18}, {"texto": "Uno por uno, cada chico salió acompañado por buzos, agarrados de una cuerda guía, a través del agua turbia y de los túneles donde había muerto Saman.", "ini": 281.68, "fin": 291.11}, {"texto": "El último salió el diez de julio.", "ini": 291.91, "fin": 293.88}, {"texto": "Pero sus familias todavía no podían abrazarlos, porque los aislaron en el hospital por miedo a infecciones.", "ini": 294.72, "fin": 300.68}, {"texto": "Y después de varios días, por fin, los dejaron verse.", "ini": 301.34, "fin": 305.12}, {"texto": "Mientras duraba el rescate, las familias habían hecho una promesa: si sus hijos volvían, se harían monjes por un tiempo, en memoria de Saman.", "ini": 305.94, "fin": 314.87}, {"texto": "Y la cumplieron.", "ini": 315.68, "fin": 316.42}, {"texto": "Semanas después, casi todos los chicos y su entrenador se raparon la cabeza y se vistieron de monjes en un templo.", "ini": 317.07, "fin": 323.67}, {"texto": "En su tradición budista, hacerse monje y ofrecer ese mérito a otra persona es uno de los mayores honores que se le pueden dar.", "ini": 324.43, "fin": 332.05}, {"texto": "Antes de ponerse los hábitos, los dejaron sobre una mesa, frente a una foto grande de Saman.", "ini": 332.78, "fin": 338.17}, {"texto": "Y entre los invitados estaba su esposa.", "ini": 338.59, "fin": 340.89}], "subs": [{"texto": "El cielo no iba a esperar:", "ini": 270.89, "fin": 272.33, "palabras": [{"w": "El", "ini": 270.89, "fin": 270.99}, {"w": "cielo", "ini": 270.99, "fin": 271.39}, {"w": "no", "ini": 271.39, "fin": 271.63}, {"w": "iba", "ini": 271.63, "fin": 271.95}, {"w": "a", "ini": 271.95, "fin": 272.03}, {"w": "esperar:", "ini": 272.08, "fin": 272.33}]}, {"texto": "se venían más lluvias,", "ini": 272.8, "fin": 274.24, "palabras": [{"w": "se", "ini": 272.8, "fin": 272.91}, {"w": "venían", "ini": 272.91, "fin": 273.39}, {"w": "más", "ini": 273.39, "fin": 273.63}, {"w": "lluvias,", "ini": 273.63, "fin": 274.24}]}, {"texto": "y el agua podía volver a subir.", "ini": 274.5, "fin": 276.1, "palabras": [{"w": "y", "ini": 274.5, "fin": 274.56}, {"w": "el", "ini": 274.51, "fin": 274.67}, {"w": "agua", "ini": 274.67, "fin": 275.07}, {"w": "podía", "ini": 275.07, "fin": 275.39}, {"w": "volver", "ini": 275.39, "fin": 275.79}, {"w": "a", "ini": 275.79, "fin": 275.95}, {"w": "subir.", "ini": 275.95, "fin": 276.1}]}, {"texto": "Así que decidieron sacarlos ya.", "ini": 276.73, "fin": 278.61, "palabras": [{"w": "Así", "ini": 276.73, "fin": 276.91}, {"w": "que", "ini": 276.91, "fin": 277.15}, {"w": "decidieron", "ini": 277.15, "fin": 277.79}, {"w": "sacarlos", "ini": 277.79, "fin": 278.43}, {"w": "ya.", "ini": 278.43, "fin": 278.61}]}, {"texto": "La operación duró tres días.", "ini": 279.34, "fin": 281.18, "palabras": [{"w": "La", "ini": 279.34, "fin": 279.4}, {"w": "operación", "ini": 279.39, "fin": 279.95}, {"w": "duró", "ini": 279.95, "fin": 280.31}, {"w": "tres", "ini": 280.43, "fin": 280.83}, {"w": "días.", "ini": 280.83, "fin": 281.18}]}, {"texto": "Uno por uno,", "ini": 281.68, "fin": 282.48, "palabras": [{"w": "Uno", "ini": 281.68, "fin": 281.98}, {"w": "por", "ini": 282.03, "fin": 282.19}, {"w": "uno,", "ini": 282.19, "fin": 282.48}]}, {"texto": "cada chico salió", "ini": 282.9, "fin": 283.93, "palabras": [{"w": "cada", "ini": 282.9, "fin": 283.07}, {"w": "chico", "ini": 283.07, "fin": 283.47}, {"w": "salió", "ini": 283.47, "fin": 283.93}]}, {"texto": "acompañado por buzos,", "ini": 283.97, "fin": 285.21, "palabras": [{"w": "acompañado", "ini": 283.97, "fin": 284.51}, {"w": "por", "ini": 284.51, "fin": 284.72}, {"w": "buzos,", "ini": 284.77, "fin": 285.21}]}, {"texto": "agarrados de una cuerda guía,", "ini": 285.48, "fin": 286.99, "palabras": [{"w": "agarrados", "ini": 285.48, "fin": 285.95}, {"w": "de", "ini": 285.95, "fin": 286.11}, {"w": "una", "ini": 286.11, "fin": 286.27}, {"w": "cuerda", "ini": 286.27, "fin": 286.74}, {"w": "guía,", "ini": 286.77, "fin": 286.99}]}, {"texto": "a través del agua turbia", "ini": 287.44, "fin": 288.96, "palabras": [{"w": "a", "ini": 287.44, "fin": 287.52}, {"w": "través", "ini": 287.52, "fin": 287.76}, {"w": "del", "ini": 287.76, "fin": 288.0}, {"w": "agua", "ini": 288.0, "fin": 288.28}, {"w": "turbia", "ini": 288.41, "fin": 288.96}]}, {"texto": "y de los túneles donde", "ini": 288.96, "fin": 290.08, "palabras": [{"w": "y", "ini": 288.96, "fin": 289.04}, {"w": "de", "ini": 289.04, "fin": 289.2}, {"w": "los", "ini": 289.2, "fin": 289.32}, {"w": "túneles", "ini": 289.42, "fin": 289.83}, {"w": "donde", "ini": 289.88, "fin": 290.08}]}, {"texto": "había muerto Saman.", "ini": 290.08, "fin": 291.11, "palabras": [{"w": "había", "ini": 290.08, "fin": 290.4}, {"w": "muerto", "ini": 290.4, "fin": 290.8}, {"w": "Saman.", "ini": 290.8, "fin": 291.11}]}, {"texto": "El último salió el diez de julio.", "ini": 291.91, "fin": 293.88, "palabras": [{"w": "El", "ini": 291.91, "fin": 292.0}, {"w": "último", "ini": 292.0, "fin": 292.48}, {"w": "salió", "ini": 292.48, "fin": 292.96}, {"w": "el", "ini": 292.96, "fin": 293.11}, {"w": "diez", "ini": 293.21, "fin": 293.46}, {"w": "de", "ini": 293.52, "fin": 293.61}, {"w": "julio.", "ini": 293.72, "fin": 293.88}]}, {"texto": "Pero sus familias todavía", "ini": 294.72, "fin": 296.16, "palabras": [{"w": "Pero", "ini": 294.72, "fin": 294.88}, {"w": "sus", "ini": 294.88, "fin": 295.08}, {"w": "familias", "ini": 295.12, "fin": 295.61}, {"w": "todavía", "ini": 295.68, "fin": 296.16}]}, {"texto": "no podían abrazarlos,", "ini": 296.16, "fin": 297.47, "palabras": [{"w": "no", "ini": 296.16, "fin": 296.28}, {"w": "podían", "ini": 296.35, "fin": 296.72}, {"w": "abrazarlos,", "ini": 296.72, "fin": 297.47}]}, {"texto": "porque los aislaron en el hospital", "ini": 297.85, "fin": 299.48, "palabras": [{"w": "porque", "ini": 297.85, "fin": 298.0}, {"w": "los", "ini": 298.0, "fin": 298.16}, {"w": "aislaron", "ini": 298.16, "fin": 298.8}, {"w": "en", "ini": 298.8, "fin": 298.88}, {"w": "el", "ini": 298.88, "fin": 299.04}, {"w": "hospital", "ini": 299.04, "fin": 299.48}]}, {"texto": "por miedo a infecciones.", "ini": 299.56, "fin": 300.68, "palabras": [{"w": "por", "ini": 299.56, "fin": 299.68}, {"w": "miedo", "ini": 299.68, "fin": 299.92}, {"w": "a", "ini": 299.92, "fin": 300.08}, {"w": "infecciones.", "ini": 300.13, "fin": 300.68}]}, {"texto": "Y después de varios días,", "ini": 301.34, "fin": 302.91, "palabras": [{"w": "Y", "ini": 301.34, "fin": 301.44}, {"w": "después", "ini": 301.44, "fin": 301.82}, {"w": "de", "ini": 301.86, "fin": 302.0}, {"w": "varios", "ini": 302.0, "fin": 302.46}, {"w": "días,", "ini": 302.53, "fin": 302.91}]}, {"texto": "por fin,", "ini": 303.3, "fin": 303.92, "palabras": [{"w": "por", "ini": 303.3, "fin": 303.47}, {"w": "fin,", "ini": 303.67, "fin": 303.92}]}, {"texto": "los dejaron verse.", "ini": 303.92, "fin": 305.12, "palabras": [{"w": "los", "ini": 303.92, "fin": 304.24}, {"w": "dejaron", "ini": 304.24, "fin": 304.8}, {"w": "verse.", "ini": 304.8, "fin": 305.12}]}, {"texto": "Mientras duraba el rescate,", "ini": 305.94, "fin": 307.52, "palabras": [{"w": "Mientras", "ini": 305.94, "fin": 306.16}, {"w": "duraba", "ini": 306.16, "fin": 306.72}, {"w": "el", "ini": 306.72, "fin": 306.8}, {"w": "rescate,", "ini": 306.8, "fin": 307.52}]}, {"texto": "las familias habían", "ini": 307.52, "fin": 308.56, "palabras": [{"w": "las", "ini": 307.52, "fin": 307.66}, {"w": "familias", "ini": 307.7, "fin": 308.24}, {"w": "habían", "ini": 308.24, "fin": 308.56}]}, {"texto": "hecho una promesa:", "ini": 308.56, "fin": 309.62, "palabras": [{"w": "hecho", "ini": 308.56, "fin": 308.96}, {"w": "una", "ini": 308.96, "fin": 309.17}, {"w": "promesa:", "ini": 309.2, "fin": 309.62}]}, {"texto": "si sus hijos volvían,", "ini": 310.25, "fin": 311.55, "palabras": [{"w": "si", "ini": 310.25, "fin": 310.4}, {"w": "sus", "ini": 310.4, "fin": 310.56}, {"w": "hijos", "ini": 310.56, "fin": 310.94}, {"w": "volvían,", "ini": 310.96, "fin": 311.55}]}, {"texto": "se harían monjes por un tiempo,", "ini": 311.81, "fin": 313.33, "palabras": [{"w": "se", "ini": 311.81, "fin": 311.92}, {"w": "harían", "ini": 311.92, "fin": 312.4}, {"w": "monjes", "ini": 312.4, "fin": 312.88}, {"w": "por", "ini": 312.88, "fin": 313.04}, {"w": "un", "ini": 313.04, "fin": 313.2}, {"w": "tiempo,", "ini": 313.2, "fin": 313.33}]}, {"texto": "en memoria de Saman.", "ini": 313.83, "fin": 314.87, "palabras": [{"w": "en", "ini": 313.83, "fin": 313.89}, {"w": "memoria", "ini": 313.84, "fin": 314.32}, {"w": "de", "ini": 314.32, "fin": 314.48}, {"w": "Saman.", "ini": 314.48, "fin": 314.87}]}, {"texto": "Y la cumplieron.", "ini": 315.68, "fin": 316.42, "palabras": [{"w": "Y", "ini": 315.68, "fin": 315.74}, {"w": "la", "ini": 315.68, "fin": 315.84}, {"w": "cumplieron.", "ini": 315.84, "fin": 316.42}]}, {"texto": "Semanas después,", "ini": 317.07, "fin": 318.12, "palabras": [{"w": "Semanas", "ini": 317.07, "fin": 317.57}, {"w": "después,", "ini": 317.6, "fin": 318.12}]}, {"texto": "casi todos los chicos", "ini": 318.42, "fin": 319.6, "palabras": [{"w": "casi", "ini": 318.42, "fin": 318.7}, {"w": "todos", "ini": 318.84, "fin": 319.04}, {"w": "los", "ini": 319.04, "fin": 319.2}, {"w": "chicos", "ini": 319.2, "fin": 319.6}]}, {"texto": "y su entrenador se raparon", "ini": 319.6, "fin": 321.28, "palabras": [{"w": "y", "ini": 319.6, "fin": 319.76}, {"w": "su", "ini": 319.76, "fin": 319.92}, {"w": "entrenador", "ini": 319.92, "fin": 320.56}, {"w": "se", "ini": 320.56, "fin": 320.72}, {"w": "raparon", "ini": 320.72, "fin": 321.28}]}, {"texto": "la cabeza y se vistieron", "ini": 321.28, "fin": 322.64, "palabras": [{"w": "la", "ini": 321.28, "fin": 321.36}, {"w": "cabeza", "ini": 321.36, "fin": 321.76}, {"w": "y", "ini": 321.76, "fin": 321.92}, {"w": "se", "ini": 321.92, "fin": 322.08}, {"w": "vistieron", "ini": 322.08, "fin": 322.64}]}, {"texto": "de monjes en un templo.", "ini": 322.64, "fin": 323.67, "palabras": [{"w": "de", "ini": 322.64, "fin": 322.8}, {"w": "monjes", "ini": 322.8, "fin": 323.2}, {"w": "en", "ini": 323.2, "fin": 323.36}, {"w": "un", "ini": 323.36, "fin": 323.52}, {"w": "templo.", "ini": 323.52, "fin": 323.67}]}, {"texto": "En su tradición budista,", "ini": 324.43, "fin": 325.76, "palabras": [{"w": "En", "ini": 324.43, "fin": 324.49}, {"w": "su", "ini": 324.44, "fin": 324.68}, {"w": "tradición", "ini": 324.68, "fin": 325.16}, {"w": "budista,", "ini": 325.16, "fin": 325.76}]}, {"texto": "hacerse monje y ofrecer ese", "ini": 326.08, "fin": 327.8, "palabras": [{"w": "hacerse", "ini": 326.08, "fin": 326.52}, {"w": "monje", "ini": 326.52, "fin": 326.83}, {"w": "y", "ini": 326.92, "fin": 327.08}, {"w": "ofrecer", "ini": 327.08, "fin": 327.56}, {"w": "ese", "ini": 327.56, "fin": 327.8}]}, {"texto": "mérito a otra persona es", "ini": 327.8, "fin": 329.48, "palabras": [{"w": "mérito", "ini": 327.8, "fin": 328.2}, {"w": "a", "ini": 328.2, "fin": 328.36}, {"w": "otra", "ini": 328.36, "fin": 328.68}, {"w": "persona", "ini": 328.68, "fin": 329.01}, {"w": "es", "ini": 329.33, "fin": 329.48}]}, {"texto": "uno de los mayores honores", "ini": 329.48, "fin": 331.08, "palabras": [{"w": "uno", "ini": 329.48, "fin": 329.72}, {"w": "de", "ini": 329.72, "fin": 329.88}, {"w": "los", "ini": 329.88, "fin": 330.12}, {"w": "mayores", "ini": 330.12, "fin": 330.6}, {"w": "honores", "ini": 330.6, "fin": 331.08}]}, {"texto": "que se le pueden dar.", "ini": 331.08, "fin": 332.05, "palabras": [{"w": "que", "ini": 331.08, "fin": 331.24}, {"w": "se", "ini": 331.24, "fin": 331.4}, {"w": "le", "ini": 331.4, "fin": 331.49}, {"w": "pueden", "ini": 331.56, "fin": 331.96}, {"w": "dar.", "ini": 331.96, "fin": 332.05}]}, {"texto": "Antes de ponerse los hábitos,", "ini": 332.78, "fin": 334.34, "palabras": [{"w": "Antes", "ini": 332.78, "fin": 332.92}, {"w": "de", "ini": 332.92, "fin": 333.16}, {"w": "ponerse", "ini": 333.16, "fin": 333.64}, {"w": "los", "ini": 333.64, "fin": 333.8}, {"w": "hábitos,", "ini": 333.8, "fin": 334.34}]}, {"texto": "los dejaron sobre una mesa,", "ini": 334.61, "fin": 335.99, "palabras": [{"w": "los", "ini": 334.61, "fin": 334.76}, {"w": "dejaron", "ini": 334.76, "fin": 335.24}, {"w": "sobre", "ini": 335.24, "fin": 335.56}, {"w": "una", "ini": 335.56, "fin": 335.8}, {"w": "mesa,", "ini": 335.8, "fin": 335.99}]}, {"texto": "frente a una foto grande de Saman.", "ini": 336.44, "fin": 338.17, "palabras": [{"w": "frente", "ini": 336.44, "fin": 336.68}, {"w": "a", "ini": 336.68, "fin": 336.76}, {"w": "una", "ini": 336.76, "fin": 337.0}, {"w": "foto", "ini": 337.09, "fin": 337.32}, {"w": "grande", "ini": 337.32, "fin": 337.64}, {"w": "de", "ini": 337.64, "fin": 337.78}, {"w": "Saman.", "ini": 337.8, "fin": 338.17}]}, {"texto": "Y entre los invitados", "ini": 338.59, "fin": 339.88, "palabras": [{"w": "Y", "ini": 338.59, "fin": 338.76}, {"w": "entre", "ini": 338.76, "fin": 339.0}, {"w": "los", "ini": 339.0, "fin": 339.16}, {"w": "invitados", "ini": 339.16, "fin": 339.88}]}, {"texto": "estaba su esposa.", "ini": 339.88, "fin": 340.89, "palabras": [{"w": "estaba", "ini": 339.88, "fin": 340.28}, {"w": "su", "ini": 340.28, "fin": 340.52}, {"w": "esposa.", "ini": 340.52, "fin": 340.89}]}]}}, "total": 341.75673469387755};
+C.datos(DM);
+const T = {
+  todas: cuando('Todas son de padres'), doce: cuando('Y es que doce chicos'), solo: cuando('Solo iban a quedarse'), porEso: cuando('y por eso dejaron'), uno: cuando('A uno de ellos lo esperaban'),
+  llover: cuando('Pero esa tarde empezó a llover'), contaron: cuando('Ellos mismos contaron'), mientras: cuando('Mientras tanto, el entrenador principal'), corre: cuando('Entonces corre hasta la cueva'), ni: cuando('pero de los niños'), grito: cuando('Según contó él'),
+  noche: cuando('Esa misma noche empieza'), tambores: cuando('Algunos familiares tocan'), tercer: cuando('Y al tercer día'), buzos: cuando('Así que los buzos de la Marina'), avanzan: cuando('Pero mientras ellos avanzan'),
+  p2: cuando('Los buzos que los buscan'), cadaVez: cuando('Y cada vez que logran'), suspender: cuando('Así que tienen que suspender'), adentro: cuando('Mientras tanto, adentro'), monasterio: cuando('Y el entrenador, que había pasado'),
+  quietos: cuando('Pero tampoco se quedaron quietos'), segunEnt: cuando('Según contó el entrenador'), pausa: cuando('Afuera, por fin, la lluvia'), expertos: cuando('y llegan expertos'), nueve: cuando('Entonces, nueve días después'), manda: cuando('Y adentro, el entrenador manda'),
+  ahi: cuando('Y ahí están'), cuenta: cuando('Uno de los buzos los cuenta'), trece: cuando('los trece', { fin: true }),
+  p3: cuando('Después de nueve días'), pregunta: cuando('Pero ahora viene la pregunta'), techo: cuando('y con el techo tan bajo'), marina: cuando('La Marina llegó a plantear'), llevarles: cuando('y los buzos empezaron a llevarles'),
+  saman: cuando('Uno de esos buzos se llamaba Saman'), supo: cuando('Pero cuando supo de los chicos'), tarea: cuando('Su tarea era llevar'), logro: cuando('y lo logró'), regreso: cuando('Pero en el camino de regreso'),
+  companero: cuando('Su compañero lo encontró'), noPudo: cuando('Pero no pudo', { fin: true }), otra: cuando('Y entonces la pregunta fue otra'),
+  p4: cuando('El cielo no iba a esperar'), operacion: cuando('La operación duró tres días'), ultimo: cuando('El último salió'), aislaron: cuando('porque los aislaron'), verse: cuando('Y después de varios días'), familias: cuando('Pero sus familias todavía'),
+  promesa: cuando('Mientras duraba el rescate'), semanas: cuando('Semanas después'), habitos: cuando('Antes de ponerse los hábitos'), esposa: cuando('Y entre los invitados')
+};
+T.fin = D.total;
+
+const KIDS = ['chico1', 'chico2', 'chico3', 'chico4'];
+const SUELO = { suelo: true };
+const bicis = (t, y, k, x0 = 120, paso = 260, candado = true) => ['bici1', 'bici2', 'bici3', 'bici4'].forEach((b, i) => H.obj(b).dibujar(g, { x: x0 + i * paso, y: y + (i % 2) * 14, escala: k, t, candado }));
+const lluvia = (t, k, n = 260) => C.lluvia(g, t, { k: k * 1.8, n, vel: 1700, ang: 10, grosor: 3 });
+const sentados = (t, piso, k, xs, o = {}) => xs.forEach((x, i) => { const id = KIDS[i % 4]; H.per(id).dibujar(g, { t: t + i, x, y: piso + (i % 3) * 8, escala: k * (0.92 + (i % 3) * 0.05), giro: (i % 2 ? 0.2 : -0.2), pose: { ...SUELO, cab: 4 }, cara: 'tranquila', vivo: false, sombra: false }); });
+const familia = (t, piso, k, lista) => lista.forEach(([id, x, extra]) => H.per(id).dibujar(g, { t, x, y: piso, escala: k, espalda: true, ...(extra || {}) }));
+
+const A01 = (t, u) => {
+  if (t < T.todas) {
+    L.casa.dibujar(g, { t, x: 0 });
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = 'rgba(12,10,16,0.55)'; g.fillRect(0, 0, W, HH); g.restore();
+    const n = Math.max(1, Math.round(1 + 19 * su(cl(u / 2))));
+    H.obj('celular').dibujar(g, { x: 540, y: 1260, escala: 2.35, rot: -4 + Math.sin(t * 1.5) * 0.6, t, n });
+    L.casa.luz(g, { t, x: 0 });
+  } else {
+    const y = L.casa.piso + 360, k = 1.95, n = 20;
+    L.casa.dibujar(g, { t, x: 20 });
+    H.obj('lampara').dibujar(g, { x: 900, y: L.casa.piso + 60, escala: 1.0, t });
+    H.per('entrenador').dibujar(g, { t, x: 430, y, escala: k, giro: 0.35, cara: 'triste', mira: [0.6, 0.9], manoD: [70, -205], manoI: [10, -190], pose: { cab: 7 } });
+    H.obj('celular').dibujar(g, { x: 430 + 92 * k, y: y - 180 * k, escala: 0.38, rot: -12, t, n });
+    L.casa.luz(g, { t, x: 20, focos: [luzFoco(900, L.casa.piso - 260, 520, 0.8)] });
+  }
+  cartel('20 llamadas perdidas. Ningún niño volvió.', 1 - su(cl((u - 3.4) / 0.4)), { y: 360, tam: 64 });
+  tag('23 DE JUNIO DE 2018 · TAILANDIA', su(cl((u - 3.6) / 0.3)), { y: 300 });
+  tag(FIJO, aparece(u, 3.6, 7.5, 0.3) * 0.9, { y: 380, tam: 28 });
+};
+
+const A02 = (t, u) => {
+  const L1 = L.entT, piso = L1.piso, cam = u * 6;
+  L1.dibujar(g, { t, x: cam });
+  H.obj('cerca').dibujar(g, { x: 260 - cam, y: piso + 40, escala: 0.62, t });
+  bicis(t, piso + 70, 0.55, 60 - cam, 140, false);
+  for (let i = 0; i < 7; i++) {
+    const s = cl((u - i * 0.35) / 4.6), p = su(s), x0 = 300 + (i % 4) * 160 + (i > 3 ? 70 : 0), y0 = 1340 + (i % 2) * 20;
+    const x = lerp(x0, 540 + (i - 3) * 28, p) - cam, y = lerp(y0, piso + 4, p), k = lerp(0.8, 0.36, p);
+    const a = 1 - cl((s - 0.86) / 0.14);
+    if (a <= 0) continue;
+    g.save(); g.globalAlpha = a; H.per(KIDS[i % 4]).dibujar(g, { t: t * 1.3 + i, x, y: y + Math.abs(Math.sin(t * 6 + i)) * -8 * k, escala: k, espalda: true, pose: { pi: [Math.sin(t * 6 + i) * 10, 0], pd: [-Math.sin(t * 6 + i) * 10, 0] } }); g.restore();
+  }
+  L1.frente(g, { t, x: cam }); L1.luz(g, { t, x: cam });
+  tag('Solo iban a quedarse una hora', aparece(t - T.solo, 0, 3.4, 0.3), { y: 330 });
+};
+
+const A03 = (t, u) => {
+  const L1 = L.entT, piso = L1.piso;
+  L1.dibujar(g, { t, x: 60 });
+  H.obj('cerca').dibujar(g, { x: 540, y: piso + 110, escala: 0.95, t });
+  bicis(t, piso + 210, 1.0, 150, 260, true);
+  L1.frente(g, { t, x: 60 }); L1.luz(g, { t, x: 60 });
+  tag('Con candado', su(u / 0.3), { y: 330 });
+};
+
+const A04 = (t, u) => {
+  const L1 = L.casa, piso = L1.piso, k = 1.45, my = piso + 300;
+  L1.dibujar(g, { t, x: u * 8 });
+  H.obj('ventana').dibujar(g, { x: 760 - u * 7, y: piso - 260, escala: 1.15, t });
+  H.obj('mesa').dibujar(g, { x: 540, y: my, escala: k, t });
+  H.obj('pastel').dibujar(g, { x: 540, y: my - 150 * k, escala: 1.15, t });
+  L1.luz(g, { t, x: u * 8 });
+  tag('Iba a cumplir 16 años', su(u / 0.3), { y: 330 });
+};
+
+const A05 = (t, u) => {
+  const L1 = L.entNub, piso = L1.piso, ll = su(cl(u / 3)), ag = su(cl((u - 1.5) / 5));
+  const [sx, sy] = [Math.sin(t * 2.1) * 2, 0];
+  L1.dibujar(g, { t, x: sx, agua: ag * 0.9 });
+  H.obj('cerca').dibujar(g, { x: 140, y: piso + 60, escala: 0.6, t });
+  bicis(t, piso + 90, 0.5, -40, 120, true);
+  L1.frente(g, { t, x: sx }); L1.luz(g, { t, x: sx });
+  lluvia(t, 0.5 + ll, 380);
+};
+
+const A06 = (t, u) => {
+  const L1 = L.tunel, nv = lerp(1520, 960, su(cl(u / 7)));
+  L1.dibujar(g, { t, x: u * 4, nivel: nv });
+  for (let k = 0; k < 6; k++) { const ph = ((t * 0.9 + k / 6) % 1); g.save(); g.globalAlpha = (1 - ph) * 0.6; g.strokeStyle = '#efe4c8'; g.lineWidth = 4; g.beginPath(); g.ellipse(200 + k * 140, nv, 30 + ph * 60, 6 + ph * 8, 0, 0, TAU); g.stroke(); g.restore(); }
+  L1.frente(g, { t, x: u * 4 }); L1.luz(g, { t, x: u * 4, oscuro: 0.62, claros: [{ x: 980, y: 420, r: 700, fuerza: 0.9 }, { x: 540, y: nv, r: 620, fuerza: 0.7 }] });
+  tag('Según contaron ellos', su(u / 0.3), { y: 330 });
+};
+
+const A07 = (t, u) => {
+  const L1 = L.casaN, y = L1.piso + 360, k = 1.95;
+  L1.dibujar(g, { t, x: 0 });
+  H.obj('lampara').dibujar(g, { x: 170, y: L1.piso + 60, escala: 1.0, t });
+  H.per('entrenador').dibujar(g, { t, x: 560, y, escala: k, giro: -0.35, cara: 'triste', mira: [-0.4, 0.1], manoI: [-50, -310], pose: { cab: -4 } });
+  H.obj('celular').dibujar(g, { x: 560 - 78 * k, y: y - 268 * k, escala: 0.32, rot: 14, t, n: 20 });
+  L1.luz(g, { t, x: 0, focos: [luzFoco(170, L1.piso - 260, 560, 0.9)] });
+};
+
+const A08 = (t, u) => {
+  const L1 = L.entN, piso = L1.piso, v = t - T.ni, para = v > 0;
+  L1.dibujar(g, { t, x: 0 });
+  H.obj('cerca').dibujar(g, { x: 540, y: piso + 90, escala: 0.85, t });
+  bicis(t, piso + 180, 0.8, 170, 250, true);
+  H.obj('mochila1').dibujar(g, { x: 220, y: piso + 250, escala: 0.9, t }); H.obj('mochila2').dibujar(g, { x: 870, y: piso + 245, escala: 0.9, t, espejo: true }); H.obj('botines').dibujar(g, { x: 700, y: piso + 262, escala: 0.8, t });
+  const x = para ? 540 : lerp(-180, 540, su(cl(u / Math.max(1, T.ni - T.corre)))), k = 1.25;
+  H.per('entrenador').dibujar(g, { t, x, y: piso + 270, escala: k, giro: para ? Math.sin(v * 1.6) * 0.6 : 1, pose: para ? {} : C.caminar(t * 1.9, { dir: 1, amp: 1.4 }), cara: para ? 'miedo' : 'apretada', mira: para ? [Math.sin(v * 1.6), 0] : [1, 0] });
+  L1.frente(g, { t, x: 0 }); L1.luz(g, { t, x: 0 });
+};
+
+const A09 = (t, u) => {
+  const L1 = L.entN, piso = L1.piso, z = 1 + 0.05 * u;
+  zoom(540, piso, z, () => { L1.dibujar(g, { t, x: 0 }); H.per('entrenador').dibujar(g, { t, x: 540, y: piso + 230, escala: 0.95, espalda: true, manoI: [-60, -300], manoD: [60, -300] }); L1.frente(g, { t, x: 0 }); });
+  L1.luz(g, { t, x: 0 });
+  tag('Según contó él', su(u / 0.3), { y: 330 });
+};
+
+const A10 = (t, u) => {
+  const L1 = L.camp, piso = L1.piso, cerca = t > T.tambores, z = cerca ? 1 + 0.25 * su(cl((t - T.tambores) / 1.2)) : 1;
+  zoom(540, piso + 200, z, () => {
+    L1.dibujar(g, { t, x: 0 });
+    H.obj('tienda1').dibujar(g, { x: 150, y: piso + 120, escala: 0.9, t }); H.obj('tienda2').dibujar(g, { x: 930, y: piso + 140, escala: 0.95, t }); H.obj('tienda3').dibujar(g, { x: 760, y: piso + 60, escala: 0.6, t });
+    H.obj('tambor').dibujar(g, { x: 640, y: piso + 250, escala: 0.95, t, toca: true });
+    familia(t, piso + 262, 1.05, [['fam3', 760, { manoI: [-60, -150], manoD: [-20, -150 + Math.max(0, Math.sin(t * 9)) * -30] }], ['fam1', 310, { manoD: [70, -230] }], ['fam2', 470, { manoI: [-60, -240] }]]);
+    H.obj('red').dibujar(g, { x: 310 + 66 * 1.05, y: piso + 262 - 230 * 1.05, escala: 1.0, t }); H.obj('red').dibujar(g, { x: 470 - 60 * 1.05, y: piso + 262 - 240 * 1.05, escala: 0.95, t: t + 1, espejo: true });
+    L1.frente(g, { t, x: 0 });
+  });
+  L1.luz(g, { t, x: 0, focos: [luzFoco(150, piso + 40, 360, 0.8), luzFoco(930, piso + 60, 380, 0.8), luzFoco(760, piso + 20, 220, 0.6)] });
+  lluvia(t, 0.75, 300);
+};
+
+const A11 = (t, u) => {
+  const L1 = L.tunel, entra = t > T.buzos, nv = t > T.avanzan ? lerp(1260, 1060, su(cl((t - T.avanzan) / 3))) : 1260;
+  L1.dibujar(g, { t, x: u * 6, nivel: nv });
+  H.obj('huellas').dibujar(g, { x: 560, y: 980, escala: 1.15, t, aparece: su(cl(u / 1.2)) });
+  const lins = [];
+  if (!entra) lins.push({ x: 1000, y: 300, ang: 140 - 20 * Math.sin(u * 0.8), largo: 1100, ancho: 16 });
+  else {
+    const bx = lerp(-200, 420, su(cl((t - T.buzos) / 3.5))), by = nv + 250, k = 1.25;
+    buzo('buzo', 'tanque', bx, by, k, { t, giro: 0.8, pose: C.caminar(t * 0.7, { dir: 1 }) });
+    const p = linternaDe(bx, by, k, 0, 0.8); lins.push({ x: p.x, y: p.y, ang: -8, largo: 1100, ancho: 16 });
+    g.save(); g.fillStyle = 'rgba(138,118,80,0.85)'; g.fillRect(0, nv, W, HH - nv); g.restore();
+  }
+  L1.frente(g, { t, x: u * 6 }); L1.luz(g, { t, x: u * 6, nivel: nv, linternas: lins, oscuro: 0.66, claros: [{ x: 560, y: 900, r: 560, fuerza: 0.6 }] });
+  tag('25 DE JUNIO · DÍA 3', su(u / 0.3), { y: 330 });
+};
+
+const B01 = (t, u) => {
+  const L1 = L.bajo, k = 1.6, x = lerp(60, 300, u / 6), y = 1000 + Math.sin(t * 1.2) * 14;
+  L1.dibujar(g, { t, x: u * 20 });
+  buzo('buzo', 'tanque', x, y, k, { t, rot: 90, giro: 1, pose: nadar(t, 2.2), manoD: [120, -330], manoI: [100, -300] });
+  const p = linternaDe(x, y, k, 90, 1);
+  L1.frente(g, { t, x: u * 20 }); L1.luz(g, { t, x: u * 20, bajo: true, oscuro: 0.74, claros: [{ x: x + 280, y: y - 20, r: 420, fuerza: 0.55 }], linternas: [{ x: p.x, y: p.y, ang: 2, largo: 420, ancho: 22 }] });
+  cartel('No veían por dónde iban.', 1 - su(cl((u - 3.2) / 0.4)), { y: 360, tam: 72 });
+  tag('27 DE JUNIO · DÍA 5', su(cl((u - 3.4) / 0.3)), { y: 300 });
+};
+
+const B02 = (t, u) => {
+  const L1 = L.entNub, piso = L1.piso;
+  L1.dibujar(g, { t, x: 0, agua: 1 });
+  H.obj('bomba').dibujar(g, { x: 230, y: piso + 230, escala: 1.25, t });
+  L1.frente(g, { t, x: 0 }); L1.luz(g, { t, x: 0 });
+  lluvia(t, 1.4, 420);
+};
+
+const B03 = (t, u) => {
+  const L1 = L.ladera, piso = L1.piso;
+  L1.dibujar(g, { t, x: u * 6 });
+  H.obj('perforadora').dibujar(g, { x: 620 - u * 6, y: piso + 140, escala: 1.4, t });
+  H.obj('bomba').dibujar(g, { x: 230 - u * 6, y: piso + 120, escala: 0.8, t });
+  L1.frente(g, { t, x: u * 6 }); L1.luz(g, { t, x: u * 6 });
+  tag('28 DE JUNIO · DÍA 6', su(u / 0.3), { y: 330 });
+};
+
+const B04 = (t, u) => {
+  const L1 = L.orilla, piso = L1.piso, med = t > T.monasterio, z = med ? 1 + 0.45 * su(cl((t - T.monasterio) / 1.4)) : 1;
+  zoom(560, piso + 40, z, () => {
+    L1.dibujar(g, { t, x: 0 });
+    silueta(() => sentados(t, piso + 70, 0.95, [120, 250, 380, 760, 880, 1000]));
+    H.per('asistente').dibujar(g, { t, x: 560, y: piso + 80, escala: 1.05, giro: 0, pose: { ...SUELO }, manoI: [-40, -120], manoD: [40, -120], cara: 'dormida', sombra: false });
+    silueta(() => sentados(t, piso + 110, 1.0, [330, 790]));
+    L1.frente(g, { t, x: 0 });
+  });
+  L1.luz(g, { t, x: 0, claros: [{ x: 560, y: piso - 120, r: 520, fuerza: 0.95 }, { x: 200, y: 200, r: 420, fuerza: 0.5 }] });
+  tag('Según contaron después', su(u / 0.3) * cl((T.monasterio - 0.3 - t) / 0.3), { y: 330 });
+  tag('Meditaban para gastar menos aire', su((t - T.monasterio - 0.6) / 0.3), { y: 330 });
+};
+
+const B05 = (t, u) => {
+  const L1 = L.orilla, piso = L1.piso + 300, ras = Math.sin(t * 7);
+  L1.dibujar(g, { t, x: 160 });
+  g.save(); g.strokeStyle = 'rgba(40,28,16,0.75)'; g.lineWidth = 6; g.lineCap = 'round'; const n = Math.floor(4 + u * 3); for (let i = 0; i < n; i++) { const x = 420 + (C.hash(i * 3.3) - 0.5) * 300, y = 640 + C.hash(i * 7.1) * 260; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 30, y + 70); g.stroke(); } g.restore();
+  H.per('chico2').dibujar(g, { t, x: 380, y: piso + 160, escala: 1.9, espalda: true, manoD: [70 + ras * 20, -330 + ras * 26], manoI: [-60, -300] });
+  H.per('chico3').dibujar(g, { t, x: 760, y: piso + 190, escala: 1.95, espalda: true, manoI: [-80 + ras * 16, -320 - ras * 20], manoD: [60, -250] });
+  L1.luz(g, { t, x: 160, oscuro: 0.62, claros: [{ x: 540, y: 760, r: 700, fuerza: 0.95 }] });
+};
+
+const B06 = (t, u) => {
+  const L1 = L.entN, piso = L1.piso;
+  L1.dibujar(g, { t, x: u * 10 });
+  H.obj('cerca').dibujar(g, { x: 540, y: piso + 110, escala: 0.95, t });
+  bicis(t, piso + 210, 1.0, 150, 260, true);
+  L1.frente(g, { t, x: u * 10 }); L1.luz(g, { t, x: u * 10 });
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'color'; g.fillStyle = '#7a6a50'; g.globalAlpha = 0.55; g.fillRect(0, 0, W, HH); g.restore();
+  C.vineta(g, 0.6);
+  tag('Según el entrenador', su(u / 0.3), { y: 330 });
+};
+
+const B07 = (t, u) => {
+  const L1 = L.camp, piso = L1.piso, exp = t > T.expertos;
+  L1.dibujar(g, { t, x: 0 });
+  H.obj('tienda1').dibujar(g, { x: 150, y: piso + 120, escala: 0.9, t }); H.obj('tienda2').dibujar(g, { x: 930, y: piso + 140, escala: 0.95, t });
+  if (exp) { const a = su(cl((t - T.expertos) / 0.6)); g.save(); g.globalAlpha = a; buzo('buzo', 'tanque_ext', 420, piso + 260, 1.25, { t, giro: 0.15, sombra: true }); buzo('buzo', 'tanque_ext', 680, piso + 270, 1.25, { t, giro: -0.15, sombra: true }); g.restore(); }
+  L1.frente(g, { t, x: 0 }); L1.luz(g, { t, x: 0, focos: [luzFoco(150, piso + 40, 360, 0.8), luzFoco(930, piso + 60, 380, 0.8)] });
+  if (exp) tag('Llegan buzos de otros países', su((t - T.expertos) / 0.3), { y: 330 });
+};
+
+const B08 = (t, u) => {
+  const L1 = L.tunel, nv = 1080;
+  L1.dibujar(g, { t, x: u * 12, nivel: nv });
+  H.obj('cuerda').dibujar(g, { x: -200, y: nv - 20, escala: 1, t, comba: 30 });
+  const lins = [];
+  [[0, 0.9], [1, 0.8]].forEach(([i, k]) => { const x = lerp(-300 - i * 260, 520 - i * 300, su(cl(u / 5))), y = nv + 60 + i * 50 + Math.sin(t * 1.4 + i) * 8; buzo('buzo', 'tanque_ext', x, y, k, { t: t + i, rot: 90, giro: 1, pose: nadar(t + i), manoD: [120, -330], manoI: [100, -300] }); const p = linternaDe(x, y, k, 90, 1); lins.push({ x: p.x, y: p.y, ang: -4, largo: 1000, ancho: 16 }); });
+  g.save(); g.fillStyle = 'rgba(138,118,80,0.55)'; g.fillRect(0, nv + 30, W, HH - nv); g.restore();
+  L1.frente(g, { t, x: u * 12 }); L1.luz(g, { t, x: u * 12, linternas: lins, oscuro: 0.62, claros: [{ x: 380, y: 900, r: 600, fuerza: 0.6 }] });
+  tag('2 DE JULIO · 9 DÍAS DESPUÉS', su((t - T.nueve) / 0.3), { y: 330 });
+};
+
+const B09 = (t, u) => {
+  const L1 = L.orilla, piso = L1.piso, p = su(cl(u / 3.5)), x = lerp(820, 520, p), y = lerp(piso + 40, piso + 330, p), k = 1.2;
+  L1.dibujar(g, { t, x: 0 });
+  silueta(() => { sentados(t, piso + 50, 0.85, [150, 280, 900, 1010]); H.per('chico4').dibujar(g, { t, x, y, escala: k, giro: -0.6, pose: p < 1 ? C.caminar(t * 0.8, { dir: -1 }) : {}, manoI: [-110, -170] }); });
+  const lx = x - 110 * k - 10, ly = y - 170 * k;
+  H.obj('linterna').dibujar(g, { x: lx, y: ly, escala: 0.8, rot: 150, t });
+  L1.frente(g, { t, x: 0 }); L1.luz(g, { t, x: 0, linternas: [{ x: lx - 30, y: ly + 10, ang: 120, largo: 900, ancho: 18 }] });
+};
+
+const B10 = (t, u) => {
+  const L1 = L.orillaAlta, piso = L1.piso, s = su(cl(u / 1.6)), hy = lerp(1300, 1140, s);
+  const xs = [110, 200, 290, 380, 470, 560, 650, 740, 830, 920, 1010], n = t < T.cuenta ? 0 : Math.min(13, Math.max(1, Math.ceil(13 * cl((t - T.cuenta) / Math.max(0.5, T.trece - T.cuenta - 0.5)))));
+  L1.dibujar(g, { t, x: 0 });
+  silueta(() => { sentados(t, piso + 40, 0.75, xs); H.per('asistente').dibujar(g, { t, x: 540, y: piso + 120, escala: 0.82, pose: SUELO, sombra: false }); H.per('chico1').dibujar(g, { t, x: 860, y: piso + 140, escala: 0.8, pose: SUELO, sombra: false }); });
+  L1.frente(g, { t, x: 0 });
+  const barre = n ? 140 + (n / 13) * 800 : 540;
+  [[360, 0], [720, 1]].forEach(([x, i]) => { g.save(); g.translate(x, hy + Math.sin(t * 1.3 + i) * 10); H.obj('casco').dibujar(g, { x: 0, y: 0, escala: 1.2, giro: 0 }); g.restore(); });
+  L1.luz(g, { t, x: 0, linternas: [{ x: 360, y: hy - 100, ang: Math.atan2(piso - hy, barre - 360) * 180 / Math.PI, largo: 1000, ancho: 16 }, { x: 720, y: hy - 100, ang: Math.atan2(piso - hy, barre - 720 + 60) * 180 / Math.PI, largo: 1000, ancho: 16 }] });
+  contador(n, n ? 1 : 0, 470, n === 13 ? 'los trece' : '');
+};
+
+const C01 = (t, u) => {
+  const L1 = L.camp, piso = L1.piso, k = 1.5;
+  L1.dibujar(g, { t, x: 0 });
+  H.obj('tienda1').dibujar(g, { x: 150, y: piso + 120, escala: 0.9, t }); H.obj('tienda2').dibujar(g, { x: 930, y: piso + 140, escala: 0.95, t });
+  familia(t, piso + 290, k, [['fam2', 260, { pose: { cab: -6 } }], ['fam1', 540, { manoD: [50, -400] }], ['fam4', 820, { manoI: [-60, -230] }]]);
+  H.obj('celular').dibujar(g, { x: 540 + 50 * k, y: piso + 290 - 380 * k, escala: 0.34, t, n: 0 });
+  L1.frente(g, { t, x: 0 }); L1.luz(g, { t, x: 0, focos: [luzFoco(150, piso + 40, 460, 1.1), luzFoco(930, piso + 60, 480, 1.1), luzFoco(560, piso - 300, 380, 0.5)] });
+  cartel('Los encontraron vivos. Faltaba sacarlos.', 1 - su(cl((u - 3.4) / 0.4)), { y: 360, tam: 64 });
+};
+
+const C02 = (t, u) => {
+  if (t < T.techo) {
+    fondoNegro('#0e1220', '#1b2234');
+    const p = su(cl(u / 3)), y0 = 820;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = '#4a5a48'; g.beginPath(); g.moveTo(-20, y0 + 40); g.quadraticCurveTo(300, y0 - 420, 560, y0 - 380); g.quadraticCurveTo(820, y0 - 340, 1100, y0 + 40); g.lineTo(1100, 1250); g.lineTo(-20, 1250); g.closePath(); g.fill();
+    const pts = [[80, 980], [200, 1010], [330, 970], [460, 1030], [600, 990], [740, 1040], [880, 1000], [990, 1020]];
+    g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#2a2620'; g.lineWidth = 64; g.beginPath(); pts.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke();
+    const seg = Math.floor(p * (pts.length - 1));
+    for (let i = 0; i < pts.length - 1; i++) { if (i > seg) break; if (i === 0 || i === 7) continue; g.strokeStyle = '#8a7650'; g.lineWidth = 44; g.beginPath(); g.moveTo(pts[i][0], pts[i][1]); g.lineTo(pts[i + 1][0], pts[i + 1][1]); g.stroke(); }
+    g.fillStyle = '#ffd54a'; g.beginPath(); g.arc(80, 980, 18, 0, TAU); g.fill(); g.fillStyle = '#ff6b6b'; g.beginPath(); g.arc(990, 1020, 18, 0, TAU); g.fill();
+    g.restore();
+    texto('Entrada', 110, 1100, 40, '#ffd54a', { a: p, peso: 800, borde: 6 }); texto('Chicos', 960, 1110, 40, '#ff8b8b', { a: p, peso: 800, borde: 6 });
+    texto('~4 km', 540, 880, 72, '#f4efe2', { a: su(cl((u - 1) / 0.5)), peso: 900, borde: 10 }); texto('tramos bajo el agua', 540, 1180, 40, '#cdb98a', { a: su(cl((u - 1.6) / 0.5)), peso: 700, borde: 6 });
+    return;
+  }
+  const L1 = L.bajo, k = 1.9, x = lerp(-100, 260, su(cl((t - T.techo) / 4))), y = 640 + Math.sin(t * 1.4) * 8;
+  L1.dibujar(g, { t, x: u * 16 });
+  g.save(); g.fillStyle = '#3a3226'; g.beginPath(); g.moveTo(0, 0); for (let i = 0; i <= 12; i++) g.lineTo(i * 100, 330 + C.hash(i * 3.1 + Math.floor(u * 16 / 100)) * 70); g.lineTo(W, 0); g.closePath(); g.fill(); g.restore();
+  buzo('buzo', 'tanque', x, y, k, { t, rot: 90, giro: 1, pose: nadar(t, 2), manoD: [120, -330], manoI: [100, -300] });
+  const q = linternaDe(x, y, k, 90, 1);
+  L1.luz(g, { t, x: u * 16, bajo: true, oscuro: 0.8, linternas: [{ x: q.x, y: q.y, ang: 0, largo: 700, ancho: 18 }] });
+};
+
+const C03 = (t, u) => {
+  const L1 = L.orilla, piso = L1.piso, lleg = t > T.llevarles;
+  L1.dibujar(g, { t, x: 0 });
+  silueta(() => sentados(t, piso + 60, 0.9, [130, 260, 820, 950]));
+  buzo('medico', 'tanque', 520, piso + 110, 1.0, { t, giro: 0.2, pose: SUELO });
+  if (lleg) { const p = su(cl((t - T.llevarles) / 2)); H.obj('tanque').dibujar(g, { x: 700, y: piso + 140, escala: 0.6, rot: 82, t }); H.obj('mochila2').dibujar(g, { x: 380, y: piso + 150, escala: 0.75, t }); g.save(); g.globalAlpha = p; buzo('buzo', 'tanque', lerp(1200, 900, p), piso + 330, 1.15, { t, giro: -0.5 }); g.restore(); }
+  L1.frente(g, { t, x: 0 });
+  const p = { x: 520 + 6, y: piso + 110 - 291 - 70 };
+  L1.luz(g, { t, x: 0, claros: [{ x: 540, y: piso - 40, r: 560, fuerza: 0.95 }], linternas: [{ x: p.x, y: p.y, ang: 60, largo: 600, ancho: 26, fuerza: 0.6 }] });
+  texto('4 MESES', 540, 520, 120, '#ffd54a', { a: aparece(u, 0.6, T.llevarles - T.marina, 0.3), borde: 12, peso: 900 });
+  tag('Hasta que terminaran las lluvias', aparece(u, 1.0, T.llevarles - T.marina, 0.3), { y: 330 });
+};
+
+const C04 = (t, u) => {
+  if (t < T.supo) {
+    const L1 = L.aero, piso = L1.piso;
+    L1.dibujar(g, { t, x: u * 6 });
+    H.per('saman_civil').dibujar(g, { t, x: 560, y: piso + 160, escala: 1.65, espalda: true, manoI: [-50, -120], manoD: [50, -120] });
+    L1.luz(g, { t, x: u * 6 });
+    tag('Saman', su(u / 0.3), { y: 330, tam: 44 });
+    tag('Exbuzo de la Marina', su((u - 0.6) / 0.3), { y: 420, tam: 30 });
+    return;
+  }
+  const L1 = L.tunel, nv = 1000, v = t - T.supo, x = lerp(200, 560, su(cl(v / 2.5))), y = nv + 200 + su(cl(v / 2.5)) * 160;
+  L1.dibujar(g, { t, x: v * 6, nivel: nv });
+  buzo('buzo', 'tanque_saman', x, y, 1.3, { t, giro: 1, pose: C.caminar(t * 0.6, { dir: 1 }) });
+  g.save(); g.fillStyle = 'rgba(138,118,80,0.85)'; g.fillRect(0, nv, W, HH - nv); g.restore();
+  const q = linternaDe(x, y, 1.3, 0, 1);
+  L1.frente(g, { t, x: v * 6 }); L1.luz(g, { t, x: v * 6, nivel: nv, linternas: [{ x: q.x, y: q.y, ang: 0, largo: 900, ancho: 16 }] });
+  tag('Volvió como voluntario', su(v / 0.3), { y: 330 });
+};
+
+const C05 = (t, u) => {
+  const L1 = L.bajo, vuelta = t > T.regreso, dej = t > T.logro;
+  L1.dibujar(g, { t, x: u * 10 });
+  const lins = [];
+  if (dej) H.obj('tanque').dibujar(g, { x: 760, y: 1180, escala: 0.8, rot: 84, t });
+  if (!vuelta) {
+    const x = lerp(-100, 380, su(cl(u / 3.5))), y = 1000 + Math.sin(t * 1.3) * 10, k = 1.7;
+    if (!dej) H.obj('tanque').dibujar(g, { x: x + 230 * k, y: y + 60, escala: 0.75, rot: 84, t });
+    buzo('buzo', 'tanque_saman', x, y, k, { t, rot: 90, giro: 1, pose: nadar(t, 2), manoD: [110, -280], manoI: [90, -300] });
+    const q = linternaDe(x, y, k, 90, 1); lins.push({ x: q.x, y: q.y, ang: 0, largo: 700, ancho: 18 });
+  } else {
+    const v = t - T.regreso, p = su(cl(v / 4.5)), k = lerp(1.5, 0.35, p), x = lerp(520, 140, p), y = lerp(1000, 620, p);
+    const a = 1 - cl((v - 3.2) / 1.4);
+    if (a > 0) { g.save(); g.globalAlpha = a; buzo('buzo', 'tanque_saman', x, y, k, { t, rot: -90, giro: -1, pose: nadar(t, 2), manoD: [-110, -280], manoI: [-90, -300] }); g.restore(); const q = linternaDe(x, y, k, -90, -1); lins.push({ x: q.x, y: q.y, ang: 180 + 12 * p, largo: 600 * a, ancho: 16, fuerza: a }); }
+  }
+  L1.luz(g, { t, x: u * 10, bajo: true, oscuro: 0.84, linternas: lins });
+  tag('Saman', su(u / 0.3) * cl((T.regreso - 0.3 - t) / 0.3), { y: 330, tam: 44 });
+};
+
+const C06 = (t, u) => {
+  const L1 = L.tunel, nv = 1060, osc = su(cl((t - (T.noPudo - 1.6)) / 1.6));
+  L1.dibujar(g, { t, x: 0, nivel: nv });
+  L1.frente(g, { t, x: 0 }); L1.luz(g, { t, x: 0, nivel: nv, linternas: [{ x: 120, y: 520, ang: 52, largo: 1000, ancho: 14, fuerza: 0.9 }] });
+  if (osc > 0) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = osc; g.fillStyle = '#000'; g.fillRect(0, 0, W, HH); g.restore(); }
+};
+
+const C07 = (t, u) => {
+  if (t < T.noPudo + 1.0) { fondoNegro('#000', '#000'); return; }
+  const L1 = L.orillaLej, piso = L1.piso - 200, a = su(cl((t - T.noPudo - 1.0) / 0.8));
+  L1.dibujar(g, { t, x: 0 });
+  silueta(() => sentados(t, piso + 40, 0.5, [300, 370, 440, 510, 580, 650, 720, 790]));
+  L1.frente(g, { t, x: 0 }); L1.luz(g, { t, x: 0, claros: [{ x: 540, y: piso - 60, r: 420, fuerza: 0.8 }] });
+  if (a < 1) { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1 - a; g.fillStyle = '#000'; g.fillRect(0, 0, W, HH); g.restore(); }
+};
+
+const D01 = (t, u) => {
+  const L1 = L.ladera, piso = L1.piso;
+  L1.dibujar(g, { t, x: u * 4 });
+  L1.frente(g, { t, x: u * 4 }); L1.luz(g, { t, x: u * 4 });
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#6a7080'; g.globalAlpha = 0.45; g.fillRect(0, 0, W, HH); g.restore();
+  lluvia(t, 0.4 + 0.6 * su(cl(u / 4)), 300); gotasLente(t, su(cl(u / 3)));
+  cartel('Sacarlos, uno por uno.', 1 - su(cl((u - 3.2) / 0.4)), { y: 360, tam: 72 });
+};
+
+const D02 = (t, u) => {
+  const L1 = L.bajo, dur = T.ultimo - T.operacion, ry = 900;
+  L1.dibujar(g, { t, x: u * 14 });
+  H.obj('cuerda').dibujar(g, { x: -200, y: ry, escala: 1, t, comba: 25 });
+  const lins = [], ciclo = dur / 3, c = Math.min(2, Math.floor(u / ciclo)), v = (u - c * ciclo) / ciclo;
+  const base = lerp(-700, 1500, v), y = ry + 120;
+  [['buzo', 'tanque', 0, 1.05], ['chico_buzo', 'tanque', -360, 0.85], ['buzo', 'tanque', -720, 1.05]].forEach(([id, tq, dx, k], i) => {
+    const x = base + dx, yy = y + Math.sin(t * 1.4 + i) * 10 + (id === 'chico_buzo' ? 20 : 0);
+    buzo(id, tq, x, yy, k, { t: t + i, rot: 90, giro: 1, pose: nadar(t + i, 2), manoD: [100, -300 + (i === 1 ? 0 : -20)], manoI: [120, -330] });
+    const q = linternaDe(x, yy, k, 90, 1); lins.push({ x: q.x, y: q.y, ang: 0, largo: 520, ancho: 18, fuerza: 0.8 });
+  });
+  L1.luz(g, { t, x: u * 14, bajo: true, oscuro: 0.68, claros: [{ x: 540, y: ry + 60, r: 700, fuerza: 0.5 }], linternas: lins });
+  const n = Math.min(13, Math.round(13 * cl(u / (dur - 0.5))));
+  contador(n, n ? 1 : 0, 500, 'de 13');
+  tag('8 DE JULIO', su(u / 0.3), { y: 300 });
+};
+
+const D03 = (t, u) => {
+  const L1 = L.entD, piso = L1.piso;
+  zoom(540, piso - 200, 1.08 - 0.06 * su(cl(u / 4)), () => { L1.dibujar(g, { t, x: 0 }); L1.frente(g, { t, x: 0 }); });
+  L1.luz(g, { t, x: 0 });
+  tag('10 DE JULIO', su(u / 0.3), { y: 330 });
+};
+
+const D04 = (t, u) => {
+  const verse = t > T.verse;
+  if (!verse) {
+    const L1 = L.hosp, piso = L1.piso;
+    L1.dibujar(g, { t, x: 0 });
+    [[230, 0.9], [560, 0.95], [890, 0.9]].forEach(([x, k]) => H.obj('camilla').dibujar(g, { x, y: piso + 140, escala: k, t, ocupada: true }));
+    L1.frente(g, { t, x: 0 });
+    familia(t, 1720, 1.35, [['fam2', 220, {}], ['fam3', 560, {}], ['fam4', 880, { manoD: [60, -330] }]]);
+    L1.luz(g, { t, x: 0 });
+    tag('Aislados en el hospital', su((t - T.aislaron) / 0.3), { y: 300 });
+    return;
+  }
+  const L1 = L.hospA, piso = L1.piso, v = t - T.verse, p = su(cl(v / 3));
+  L1.dibujar(g, { t, x: 0 });
+  [[230, 0.9], [560, 0.95], [890, 0.9]].forEach(([x, k]) => H.obj('camilla').dibujar(g, { x, y: piso + 140, escala: k, t, ocupada: true }));
+  familia(t, lerp(1720, 1420, p), lerp(1.35, 1.1, p), [['fam2', 240, {}], ['fam3', 560, {}], ['fam4', 870, {}]]);
+  L1.luz(g, { t, x: 0 });
+};
+
+const D05 = (t, u) => {
+  const L1 = L.camp, piso = L1.piso;
+  L1.dibujar(g, { t, x: 0 });
+  H.obj('tienda1').dibujar(g, { x: 150, y: piso + 120, escala: 0.9, t });
+  familia(t, piso + 280, 1.45, [['fam2', 330, { pose: { cab: 8 } }], ['fam4', 640, { pose: { cab: 8 } }], ['fam1', 900, { pose: { cab: 6 } }]]);
+  L1.frente(g, { t, x: 0 }); L1.luz(g, { t, x: 0, focos: [luzFoco(150, piso + 40, 420, 0.9)] });
+  tag('Una promesa', su((t - T.promesa) / 0.3), { y: 330 });
+};
+
+const D06 = (t, u) => {
+  const L1 = L.templo, piso = L1.piso;
+  L1.dibujar(g, { t, x: u * 5 });
+  for (let r = 0; r < 2; r++) for (let i = 0; i < 5; i++) { const id = r === 0 && i === 2 ? 'monje_ad' : 'monje', x = 160 + i * 190 + r * 60 - u * 5, y = piso + 40 + r * 170; H.per(id).dibujar(g, { t: t + i + r * 5, x, y, escala: 0.85 + r * 0.2, espalda: true, pose: SUELO, manoI: [-20, -120], manoD: [20, -120], sombra: false }); }
+  L1.frente(g, { t, x: u * 5 }); L1.luz(g, { t, x: u * 5 });
+};
+
+const D07 = (t, u) => {
+  const L1 = L.templo, piso = L1.piso, k = 1.4, my = piso + 160;
+  L1.dibujar(g, { t, x: 0 });
+  H.obj('mesa').dibujar(g, { x: 470, y: my, escala: k, t });
+  H.obj('foto').dibujar(g, { x: 400, y: my - 150 * k, escala: 1.05, t });
+  H.obj('habito').dibujar(g, { x: 600, y: my - 150 * k, escala: 0.9, t });
+  if (t > T.esposa) { const a = su(cl((t - T.esposa) / 0.8)); g.save(); g.globalAlpha = a; H.per('viuda').dibujar(g, { t, x: 870, y: piso + 300, escala: 1.4, espalda: true, manoI: [-14, -200], manoD: [14, -200] }); g.restore(); }
+  L1.frente(g, { t, x: 0 }); L1.luz(g, { t, x: 0 });
+  tag('En memoria de Saman', su(u / 0.3), { y: 330 });
+};
+
+const TOMAS = [[0, A01], [T.doce, A02], [T.porEso, A03], [T.uno, A04], [T.llover, A05], [T.contaron, A06], [T.mientras, A07], [T.corre, A08], [T.grito, A09], [T.noche, A10], [T.tercer, A11],
+  [T.p2, B01], [T.cadaVez, B02], [T.suspender, B03], [T.adentro, B04], [T.quietos, B05], [T.segunEnt, B06], [T.pausa, B07], [T.nueve, B08], [T.manda, B09], [T.ahi, B10],
+  [T.p3, C01], [T.pregunta, C02], [T.marina, C03], [T.saman, C04], [T.tarea, C05], [T.companero, C06], [T.otra, C07],
+  [T.p4, D01], [T.operacion, D02], [T.ultimo, D03], [T.familias, D04], [T.promesa, D05], [T.semanas, D06], [T.habitos, D07]];
+const tomaEn = t => { let k = 0; for (let i = 0; i < TOMAS.length; i++) if (TOMAS[i][0] <= t + 1e-6) k = i; return k; };
+window.renderAt = t => {
+  g.limpiar(); const k = tomaEn(t);
+  TOMAS[k][1](t, t - TOMAS[k][0]);
+  C.subtitulos(g, t, {});
+};
+window.listo = true;
+
+C.datos(D);
+const X = { c1: cuando('Las huellas llevan'), q1: cuando('Entonces, ¿quién llega primero'), e2: cuando('Doce chicos de un equipo'), e2b: cuando('Llovió, y el agua'), c2: cuando('Están vivos, pero a cuatro'), q2: cuando('¿Cómo se saca'),
+  e3: cuando('En Tailandia, doce chicos y su entrenador llevan'), e3b: cuando('Acaban de encontrarlos'), c3: cuando('Con más lluvias en camino'), e4: cuando('En Tailandia, doce chicos y su entrenador están'), e4b: cuando('Un buzo acaba de morir') };
+const pregunta = (t, t0, y = 620) => { const k = su(cl((t - t0) / 0.4)); if (k > 0.01) texto('?', W / 2, y, 300 * k, '#ffd54a', { borde: 18, a: k, peso: 900 }); };
+const sinTag = fn => { const tg = tag; return fn; };
+const EX = [
+  [X.c1, (t, u) => { A11(T.buzos + 1 + u * 0.9, 2 + u * 0.9); pregunta(t, X.q1, 600); }],
+  [X.e2, (t, u) => A02(T.doce + 0.5 + u, 0.5 + u)],
+  [X.e2b, (t, u) => A05(T.llover + 2 + u, 2 + u)],
+  [X.c2, (t, u) => { B10(T.trece + u, T.trece - T.ahi + u); pregunta(t, X.q2, 760); }],
+  [X.e3, (t, u) => B04(T.adentro + 1 + u, 1 + u)],
+  [X.e3b, (t, u) => B10(T.cuenta + u * 1.2, T.cuenta - T.ahi + u * 1.2)],
+  [X.c3, (t, u) => { C07(T.otra + 1.5 + u, 1.5 + u); pregunta(t, X.c3 + 2.2, 640); }],
+  [X.e4, (t, u) => B04(T.adentro + 1 + u, 1 + u)],
+  [X.e4b, (t, u) => C06(T.companero + u * 0.5, u * 0.5)]
+];
+const SIG = n => {
+  fondoNegro('#0b1224', '#1c2a4a');
+  const s = n === 1000 ? ['Sígueme para no', 'perderte las siguientes', 'partes y nuevas historias'] : ['Sígueme para no', 'perderte nuevas', 'historias'];
+  s.forEach((l, i) => texto(l, 540, 760 + i * 110, 70, i === 0 ? '#ffd54a' : '#f4efe2', { peso: 800, borde: 8 }));
+  texto('➜', 540, 1160, 200, '#ffd54a', { borde: 10 });
+};
+const titulo = (ls, y0, tam) => ls.forEach((l, i) => texto(l, W / 2, y0 + i * tam * 1.12, tam, i === 0 ? '#ffd54a' : '#f4efe2', { peso: 900, borde: Math.round(tam * 0.13) }));
+const pie = s => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = 'rgba(8,8,14,0.72)'; g.fillRect(0, HH - 250, W, 250); g.restore(); texto('CUEVA THAM LUANG', W / 2, HH - 165, 60, '#ffd54a', { peso: 900 }); texto(s, W / 2, HH - 85, 38, '#f4efe2', { peso: 700 }); };
+const PORT = n => {
+  if (n === 1) {
+    L.entNub.dibujar(g, { t: 3, x: 0, agua: 0.6 }); L.entNub.luz(g, { t: 3, x: 0 });
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.filter = 'blur(10px)'; g.drawImage(g.canvas, 0, 0); g.filter = 'none'; g.fillStyle = 'rgba(10,10,16,0.45)'; g.fillRect(0, 0, W, HH); g.restore();
+    H.obj('celular').dibujar(g, { x: 540, y: 1520, escala: 2.7, rot: -5, t: 0.9, n: 20 });
+    gotasLente(4, 0.9);
+    titulo(['20 LLAMADAS PERDIDAS', 'NINGÚN NIÑO VOLVIÓ'], 230, 84); pie('Historia real · Parte 1');
+  }
+  if (n === 2) {
+    L.bajo.dibujar(g, { t: 2, x: 0 });
+    g.save(); g.translate(540, 1050); H.obj('casco').dibujar(g, { x: 0, y: 0, escala: 3.6, giro: 0.35 }); g.restore();
+    L.bajo.luz(g, { t: 2, x: 0, bajo: true, oscuro: 0.5, claros: [{ x: 540, y: 1050, r: 600, fuerza: 0.8 }], linternas: [{ x: 600, y: 790, ang: -30, largo: 700, ancho: 18 }] });
+    titulo(['BUSCABAN', 'A CIEGAS'], 250, 120); pie('Parte 2 · Día 5');
+  }
+  if (n === 3) {
+    L.tunel.dibujar(g, { t: 2, x: 0, nivel: 1450 });
+    buzo('buzo', 'tanque_saman', 470, 1520, 2.3, { t: 2, giro: 1, manoD: [120, -170] });
+    H.obj('tanque_saman').dibujar(g, { x: 470 + 140 * 2.3, y: 1520 - 60 * 2.3, escala: 1.3, rot: 0 });
+    L.tunel.luz(g, { t: 2, x: 0, nivel: 1450, oscuro: 0.55, claros: [{ x: 520, y: 1000, r: 700, fuerza: 0.9 }] });
+    titulo(['EL BUZO', 'QUE VOLVIÓ'], 250, 120); pie('Parte 3 · Saman');
+  }
+  if (n === 4) {
+    L.bajo.dibujar(g, { t: 2, x: 0 });
+    H.obj('cuerda').dibujar(g, { x: -200, y: 940, escala: 1, t: 2, comba: 25 });
+    const lins = [];
+    [['buzo', 'tanque', 540, 1.45], ['chico_buzo', 'tanque', 50, 1.25]].forEach(([id, tq, x, k], i) => { const y = 1100 + (i ? 30 : 0); buzo(id, tq, x, y, k, { t: 2 + i, rot: 90, giro: 1, pose: nadar(2 + i, 2), manoD: [110, -300], manoI: [120, -330] }); const q = linternaDe(x, y, k, 90, 1); lins.push({ x: q.x, y: q.y, ang: 0, largo: 600, ancho: 18 }); });
+    L.bajo.luz(g, { t: 2, x: 0, bajo: true, oscuro: 0.62, claros: [{ x: 540, y: 1000, r: 700, fuerza: 0.6 }], linternas: lins });
+    titulo(['UNO', 'POR UNO'], 250, 130); pie('Parte 4 · El rescate');
+  }
+};
+const YT = () => {
+  const w = W, h = HH;
+  const LY = C.lugar('cueva', { hora: 'nublado', piso: 640, boca: 0.8 }); LY.dibujar(g, { t: 3, x: 260, agua: 0.6 }); LY.frente(g, { t: 3, x: 260 }); LY.luz(g, { t: 3, x: 260 }); C.lluvia(g, 3, { k: 1.5, n: 200 });
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.filter = 'blur(6px)'; g.drawImage(g.canvas, 0, 0); g.filter = 'none'; g.fillStyle = 'rgba(10,10,16,0.5)'; g.fillRect(0, 0, w, h); g.restore();
+  H.obj('celular').dibujar(g, { x: w * 0.76, y: h * 0.97, escala: 2.0, rot: -7, t: 0.9, n: 20 });
+  gotasLente(4, 0.8);
+  texto('20 LLAMADAS', w * 0.34, h * 0.3, 104, '#ffd54a', { peso: 900, borde: 14 });
+  texto('PERDIDAS', w * 0.34, h * 0.47, 104, '#ffd54a', { peso: 900, borde: 14 });
+  texto('NINGÚN NIÑO VOLVIÓ', w * 0.34, h * 0.68, 64, '#f4efe2', { peso: 900, borde: 10 });
+  texto('Historia real · Tailandia, 2018', w * 0.34, h * 0.84, 34, '#cfd2dc', { peso: 700, borde: 6 });
+};
+window.renderAt = t => {
+  g.limpiar();
+  if (t >= 3000) { YT(); return; }
+  if (t >= 2000) { PORT(Math.round(t - 2000)); return; }
+  if (t >= 1000) { SIG(t < 1000.5 ? 1000 : 1001); return; }
+  let k = 0; for (let i = 0; i < EX.length; i++) if (EX[i][0] <= t + 1e-6) k = i;
+  C.datos(DM); EX[k][1](t, t - EX[k][0]); C.datos(D);
+  C.subtitulos(g, t, {});
+};
+window.listo = true;
+
+</script></body></html>
