@@ -1,0 +1,158 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__KIT__</script>
+<script>
+const D = __DATA__; K.datos(D);
+const g = K.capa2D(), PI = Math.PI, TAU = PI * 2, cl = K.clamp, L = K.lerp;
+window.DESENFOQUE = [{ desde: 0, hasta: 2.6, muestras: 5, obturador: 0.6 }];
+const ss = (a, b, x) => { const u = cl((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const TF = 1.2, TS = 4.6;
+const u = t => cl((t - TF) / (TS - TF));
+const vel = t => t < TF ? 100 : 100 * (1 - u(t));
+const dist = t => t < TF ? 41.7 * t / TF : 41.7 + 56.3 * (1 - (1 - u(t)) ** 2);
+const ang = t => { const w0 = 7.5; return t < TF ? w0 * t : w0 * (TF + (TS - TF) * (u(t) - u(t) ** 2 / 2)); };
+const calor = t => ss(TF, TS, t) * (1 - 0.35 * ss(TS + 0.2, 5.4, t));
+const pinza = t => ss(TF - 0.05, TF + 0.18, t);
+
+const metal = (x0, y0, x1, y1, tonos) => { const gr = g.createLinearGradient(x0, y0, x1, y1); tonos.forEach((c, i) => gr.addColorStop(i / (tonos.length - 1), c)); return gr; };
+const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+
+const fondo = t => {
+  g.fillStyle = '#07090d'; g.fillRect(0, 0, K.W, K.H);
+  const f = g.createRadialGradient(540, 820, 60, 540, 900, 900); f.addColorStop(0, '#2b3342'); f.addColorStop(0.55, '#121620'); f.addColorStop(1, '#07090d');
+  g.fillStyle = f; g.fillRect(0, 0, K.W, K.H);
+  g.save(); g.globalCompositeOperation = 'lighter';
+  const cono = g.createLinearGradient(540, 0, 540, 1300); cono.addColorStop(0, 'rgba(160,190,255,0.10)'); cono.addColorStop(1, 'rgba(160,190,255,0)');
+  g.fillStyle = cono; g.beginPath(); g.moveTo(430, -20); g.lineTo(650, -20); g.lineTo(1000, 1300); g.lineTo(80, 1300); g.closePath(); g.fill();
+  for (let i = 0; i < 40; i++) { const h = K.rnd ? 0 : 0, x = (i * 97.3 + t * 9 * ((i % 3) + 1)) % 1080, y = (i * 211.7 - t * 14 * ((i % 4) + 1) + 4000) % 1300; g.fillStyle = `rgba(200,220,255,${0.04 + (i % 5) * 0.015})`; g.beginPath(); g.arc(x, y, 1.5 + (i % 3), 0, TAU); g.fill(); }
+  g.restore();
+  const piso = g.createRadialGradient(540, 1330, 10, 540, 1330, 520); piso.addColorStop(0, 'rgba(0,0,0,0.55)'); piso.addColorStop(1, 'rgba(0,0,0,0)');
+  g.save(); g.scale(1, 0.18); g.fillStyle = piso; g.beginPath(); g.arc(540, 1330 / 0.18, 520, 0, TAU); g.fill(); g.restore();
+};
+
+const disco = (cx, cy, R, a, h) => {
+  g.save(); g.translate(cx, cy);
+  g.fillStyle = '#16181c'; g.beginPath(); g.arc(0, 0, R * 1.32, 0, TAU); g.fill();
+  const llanta = g.createRadialGradient(0, 0, R * 1.05, 0, 0, R * 1.32); llanta.addColorStop(0, '#2a2d33'); llanta.addColorStop(0.5, '#1b1d21'); llanta.addColorStop(1, '#0d0e10');
+  g.fillStyle = llanta; g.beginPath(); g.arc(0, 0, R * 1.32, 0, TAU); g.arc(0, 0, R * 1.06, 0, TAU, true); g.fill();
+  g.save(); g.rotate(a * 0.98);
+  g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = 10; for (let i = 0; i < 28; i++) { g.rotate(TAU / 28); g.beginPath(); g.moveTo(R * 1.12, -8); g.lineTo(R * 1.28, 8); g.stroke(); }
+  g.restore();
+  g.rotate(a);
+  const c = g.createConicGradient(0, 0, 0);
+  ['#9aa1ab', '#d9dee5', '#7b828c', '#c4cad2', '#868d97', '#e4e8ee', '#8a919b', '#cfd4db', '#9aa1ab'].forEach((col, i, arr) => c.addColorStop(i / (arr.length - 1), col));
+  g.fillStyle = c; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,0.06)'; g.lineWidth = 1.2; for (let r = R * 0.5; r < R; r += 7) { g.beginPath(); g.arc(0, 0, r, 0, TAU); g.stroke(); }
+  for (let k = 0; k < 6; k++) for (let i = 0; i < 12; i++) {
+    const aa = i * TAU / 12 + k * 0.09, rr2 = R * (0.6 + k * 0.065);
+    const x = Math.cos(aa) * rr2, y = Math.sin(aa) * rr2;
+    g.fillStyle = '#2a2e35'; g.beginPath(); g.arc(x, y, R * 0.022, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.arc(x - 1.5, y - 1.5, R * 0.008, 0, TAU); g.fill();
+  }
+  if (h > 0.01) {
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const q = g.createRadialGradient(0, 0, R * 0.55, 0, 0, R); q.addColorStop(0, 'rgba(255,90,20,0)'); q.addColorStop(0.75, `rgba(255,100,25,${0.4 * h})`); q.addColorStop(1, `rgba(255,170,60,${0.6 * h})`);
+    g.fillStyle = q; g.beginPath(); g.arc(0, 0, R, 0, TAU); g.arc(0, 0, R * 0.5, 0, TAU, true); g.fill(); g.restore();
+  }
+  const hub = g.createRadialGradient(-R * 0.1, -R * 0.12, R * 0.05, 0, 0, R * 0.48); hub.addColorStop(0, '#6c727b'); hub.addColorStop(1, '#2b2f35');
+  g.fillStyle = hub; g.beginPath(); g.arc(0, 0, R * 0.48, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = 6; g.stroke();
+  for (let i = 0; i < 5; i++) {
+    const aa = i * TAU / 5, x = Math.cos(aa) * R * 0.3, y = Math.sin(aa) * R * 0.3;
+    g.fillStyle = metal(x - 18, y - 18, x + 18, y + 18, ['#f1f3f6', '#8c939c', '#4a4f56']);
+    g.beginPath(); for (let j = 0; j < 6; j++) { const b = j * TAU / 6; g.lineTo(x + Math.cos(b) * R * 0.06, y + Math.sin(b) * R * 0.06); } g.closePath(); g.fill();
+  }
+  g.fillStyle = metal(-30, -30, 30, 30, ['#d0d4da', '#3a3f46']); g.beginPath(); g.arc(0, 0, R * 0.1, 0, TAU); g.fill();
+  g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter';
+  const brillo = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R); brillo.addColorStop(0.3, 'rgba(255,255,255,0)'); brillo.addColorStop(0.42, 'rgba(255,255,255,0.14)'); brillo.addColorStop(0.55, 'rgba(255,255,255,0)');
+  g.fillStyle = brillo; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill(); g.restore();
+};
+
+const caliper = (cx, cy, R, p, h) => {
+  g.save(); g.translate(cx, cy);
+  const a0 = -1.12, a1 = -0.28, r0 = R * 0.7, r1 = R * 1.12, am = (a0 + a1) / 2;
+  const forma = () => { g.beginPath(); g.arc(0, 0, r1, a0, a1); g.arc(Math.cos(a1) * (r0 + r1) / 2, Math.sin(a1) * (r0 + r1) / 2, (r1 - r0) / 2, a1, a1 + PI); g.arc(0, 0, r0, a1, a0, true); g.arc(Math.cos(a0) * (r0 + r1) / 2, Math.sin(a0) * (r0 + r1) / 2, (r1 - r0) / 2, a0 + PI, a0); g.closePath(); };
+  g.save(); g.shadowColor = 'rgba(0,0,0,0.65)'; g.shadowBlur = 40; g.shadowOffsetY = 20;
+  forma(); const gr = g.createLinearGradient(Math.cos(am) * r0, Math.sin(am) * r0 - 120, Math.cos(am) * r1, Math.sin(am) * r1 + 120); gr.addColorStop(0, '#ff6a58'); gr.addColorStop(0.45, '#d42c1f'); gr.addColorStop(1, '#6e120b'); g.fillStyle = gr; g.fill(); g.restore();
+  forma(); g.lineWidth = 3; g.strokeStyle = 'rgba(255,210,200,0.45)'; g.stroke();
+  g.save(); forma(); g.clip(); g.globalCompositeOperation = 'lighter'; g.lineWidth = 26; g.strokeStyle = 'rgba(255,255,255,0.16)'; g.beginPath(); g.arc(0, 0, r1 - 26, a0 + 0.08, a1 - 0.08); g.stroke(); g.restore();
+  [a0 + 0.12, a1 - 0.12].forEach(b => { const x = Math.cos(b) * (r0 + r1) / 2, y = Math.sin(b) * (r0 + r1) / 2; g.fillStyle = metal(x - 14, y - 14, x + 14, y + 14, ['#f4f6f8', '#7c838c', '#3c4046']); g.beginPath(); g.arc(x, y, 16, 0, TAU); g.fill(); g.fillStyle = '#2a2d32'; g.beginPath(); g.arc(x, y, 6, 0, TAU); g.fill(); });
+  g.save(); g.translate(Math.cos(am) * (r0 + r1) / 2, Math.sin(am) * (r0 + r1) / 2); g.rotate(am + PI / 2); g.font = '900 30px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillText('PINZA', 0, 0); g.restore();
+  if (h > 0.05) { g.save(); g.globalCompositeOperation = 'lighter'; const x = Math.cos(am) * (r0 + r1) / 2, y = Math.sin(am) * (r0 + r1) / 2; const q = g.createRadialGradient(x, y, 5, x, y, 260); q.addColorStop(0, `rgba(255,140,40,${0.35 * h * p})`); q.addColorStop(1, 'rgba(255,140,40,0)'); g.fillStyle = q; g.fillRect(x - 300, y - 300, 600, 600); g.restore(); }
+  g.restore();
+};
+
+const corte = (x, y, w, h, t) => {
+  const p = pinza(t), hc = calor(t);
+  g.save(); g.shadowColor = 'rgba(0,0,0,0.7)'; g.shadowBlur = 30; rr(x, y, w, h, 34); g.fillStyle = 'rgba(14,17,24,0.92)'; g.fill(); g.restore();
+  rr(x, y, w, h, 34); g.lineWidth = 2; g.strokeStyle = 'rgba(79,209,255,0.35)'; g.stroke();
+  K.txt(g, 'EN CORTE', x + 34, y + 44, 26, '#4fd1ff', 1, 800, 'left');
+  const cx = x + w / 2, cy = y + h / 2 + 22, gap = L(16, 0, p);
+  const dw = 34, dh = h * 0.62;
+  rr(cx - dw / 2, cy - dh / 2, dw, dh, 6); g.fillStyle = metal(cx - dw / 2, 0, cx + dw / 2, 0, ['#7f868f', '#e1e5ea', '#7f868f']); g.fill();
+  if (hc > 0.02) { g.save(); g.globalCompositeOperation = 'lighter'; rr(cx - dw / 2, cy - dh * 0.28, dw, dh * 0.56, 6); g.fillStyle = `rgba(255,${Math.round(L(140, 90, hc))},30,${0.8 * hc})`; g.fill(); g.restore(); }
+  [-1, 1].forEach(s => {
+    const px = cx + s * (dw / 2 + gap), pw = 26, ph = dh * 0.5;
+    const fx = s < 0 ? px - pw : px;
+    rr(fx, cy - ph / 2, pw, ph, 5); g.fillStyle = '#4a3a2e'; g.fill();
+    const bx = s < 0 ? fx - 12 : fx + pw; rr(bx, cy - ph / 2 - 6, 12, ph + 12, 3); g.fillStyle = metal(bx, 0, bx + 12, 0, ['#c9ced5', '#6d737c']); g.fill();
+    const pxs = s < 0 ? bx - 48 : bx + 12; rr(pxs, cy - ph * 0.32, 48, ph * 0.64, 10); g.fillStyle = metal(0, cy - ph * 0.32, 0, cy + ph * 0.32, ['#eef1f4', '#9aa1ab', '#5e646d']); g.fill();
+    const cxb = s < 0 ? x + 40 : x + w - 40 - 30; rr(cxb, cy - dh * 0.42, 30, dh * 0.84, 10); g.fillStyle = metal(cxb, 0, cxb + 30, 0, ['#ff5a4a', '#8a1a10']); g.fill();
+    if (p > 0.5) { g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(255,210,80,${(p - 0.5) * 1.6})`; g.lineWidth = 4; const ax = s < 0 ? pxs - 10 : pxs + 58; for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(ax + s * 26, cy + k * 26); g.lineTo(ax, cy + k * 26); g.lineTo(ax + s * 10, cy + k * 26 - 8); g.moveTo(ax, cy + k * 26); g.lineTo(ax + s * 10, cy + k * 26 + 8); g.stroke(); } g.restore(); }
+  });
+  K.txt(g, 'pastilla', cx - 120, cy + dh / 2 + 36, 22, '#c8b8a8', 1, 700);
+  K.txt(g, 'disco', cx, cy + dh / 2 + 36, 22, '#dfe4ea', 1, 700);
+  K.txt(g, 'pastilla', cx + 120, cy + dh / 2 + 36, 22, '#c8b8a8', 1, 700);
+};
+
+const tablero = (x, y, w, t) => {
+  const tf = Math.round(t * K.FPS) / K.FPS, v = vel(tf), d = dist(tf);
+  K.txt(g, Math.round(v) + ' km/h', x, y, 64, '#ffffff', 1, 900, 'left');
+  K.txt(g, 'velocidad', x, y + 46, 24, '#8b95a7', 1, 600, 'left');
+  K.txt(g, d.toFixed(0) + ' m', x, y + 150, 96, d > 97.5 ? '#ffd23f' : '#4fd1ff', 1, 900, 'left');
+  K.txt(g, 'recorridos', x, y + 196, 24, '#8b95a7', 1, 600, 'left');
+  const bx = x, by = y + 236, bw = w, bh = 26, esc = bw / 100;
+  rr(bx, by, bw, bh, 13); g.fillStyle = 'rgba(255,255,255,0.08)'; g.fill();
+  const r = Math.min(d, 41.7); rr(bx, by, r * esc, bh, 13); g.fillStyle = '#8b95a7'; g.fill();
+  if (d > 41.7) { rr(bx + 41.7 * esc, by, (d - 41.7) * esc, bh, 13); g.fillStyle = '#4fd1ff'; g.fill(); }
+  K.txt(g, 'reacción', bx, by + 56, 22, '#8b95a7', 1, 700, 'left');
+  K.txt(g, 'frenada', bx + 41.7 * esc + 10, by + 56, 22, '#4fd1ff', 1, 700, 'left');
+};
+
+const PAL = 'A cien por hora, tus frenos convierten todo ese movimiento en calor.'.split(' ');
+const karaoke = t => {
+  const i = Math.min(PAL.length - 1, Math.floor(cl((t - 0.15) / 4.4) * PAL.length));
+  g.save(); g.font = '800 52px Inter'; g.textBaseline = 'middle';
+  const esp = 15, lineas = [[]]; let ancho = 0;
+  PAL.forEach(w => { const a = g.measureText(w).width; if (ancho + a > 860 && lineas[lineas.length - 1].length) { lineas.push([]); ancho = 0; } lineas[lineas.length - 1].push(w); ancho += a + esp; });
+  let n = 0;
+  lineas.forEach((ln, li) => {
+    const ws = ln.map(w => g.measureText(w).width), tot = ws.reduce((a, b) => a + b, 0) + esp * (ln.length - 1);
+    let xx = 540 - tot / 2; const y = 220 + li * 70;
+    ln.forEach((w, k) => {
+      const idx = n++;
+      if (idx === i) { rr(xx - 10, y - 33, ws[k] + 20, 66, 12); g.fillStyle = '#2f6bff'; g.fill(); }
+      g.fillStyle = idx <= i ? '#ffffff' : 'rgba(255,255,255,0.32)'; g.fillText(w, xx, y + 2); xx += ws[k] + esp;
+    });
+  });
+  g.restore();
+};
+
+window.renderAt = t => {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const zoom = K.zoomParejo ? K.zoomParejo(1, 1.06, t / 5.4) : 1 + 0.06 * t / 5.4;
+  fondo(t);
+  g.save(); g.translate(540, 860); g.scale(zoom, zoom); g.translate(-540, -860);
+  const h = calor(t), sh = (t > TF && t < TF + 0.35) ? Math.sin(t * 90) * 4 * (1 - (t - TF) / 0.35) : 0;
+  g.translate(sh, 0);
+  disco(540, 860, 330, ang(t), h);
+  caliper(540, 860, 330, pinza(t), h);
+  g.restore();
+  corte(70, 1330, 450, 420, t);
+  tablero(580, 1390, 430, t);
+  karaoke(Math.round(t * K.FPS) / K.FPS);
+  if (t > TS) { const a = ss(TS, TS + 0.3, t); g.save(); g.globalAlpha = a; K.txt(g, 'casi 100 metros para detenerte', 540, 1270, 40, '#ffd23f', 1, 800); g.restore(); }
+};
+window.listo = true;
+</script></body></html>

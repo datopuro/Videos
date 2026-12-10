@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__THREE__</script>
+<script>__KIT__</script>
+<script>__MOD:motor__</script>
+<script>
+const D = __DATA__; K.datos(D);
+const { scene, composer, bloom } = K.tres({ bloom: [0.35, 0.45, 0.85], fov: 34, fondo: 0x14181f });
+scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x3a3020, 0.35));
+const l1 = new THREE.DirectionalLight(0xffffff, 2.2); l1.position.set(6, 10, 12); scene.add(l1);
+const l2 = new THREE.DirectionalLight(0x9cc8ff, 1.2); l2.position.set(-10, 4, -6); scene.add(l2);
+const OV = K.capa2D();
+const A = K.motorCorte({ semilla: 3 }), B = K.motorCorte({ semilla: 5, turbo: true });
+const ETQ = ['1 admisión', '2 compresión', '3 explosión', '4 escape'];
+window.renderAt = t => {
+  const turbo = t > K.total / 2; A.g.visible = !turbo; B.g.visible = turbo;
+  const th = t * 4 * PI / 2.4;
+  const r = turbo ? B.upd(th, 0.49 + 0.37 * K.clamp(t / K.total * 2 - 1), t, { boost: 1, giro: t * 8, vel: t * 2 }) : A.upd(th, 1, t);
+  K.orbita(turbo ? [1.0, 2.9, 0] : [0, 1.7, 0], turbo ? 0.2 : 0.3, 0.1, turbo ? 35.5 : 25.5);
+  composer.render(); OV.limpiar();
+  K.txt(OV, 'mod/motor.js · ' + ETQ[r.car], 540, 200, 44, '#fff', 1, 800);
+};
+const PI = Math.PI;
+window.listo = true;
+</script></body></html>

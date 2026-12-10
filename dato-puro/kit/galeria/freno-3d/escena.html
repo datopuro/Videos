@@ -1,0 +1,102 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__THREE__</script>
+<script>__KIT__</script>
+<script>
+const D = __DATA__; K.datos(D);
+const T = THREE, PI = Math.PI, TAU = PI * 2, cl = K.clamp, L = K.lerp;
+const ss = (a, b, x) => { const u = cl((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const TF = 1.2, TS = 4.6;
+const u = t => cl((t - TF) / (TS - TF));
+const vel = t => t < TF ? 100 : 100 * (1 - u(t));
+const dist = t => t < TF ? 41.7 * t / TF : 41.7 + 56.3 * (1 - (1 - u(t)) ** 2);
+const ang = t => { const w0 = 7.5; return t < TF ? w0 * t : w0 * (TF + (TS - TF) * (u(t) - u(t) ** 2 / 2)); };
+const calor = t => ss(TF, TS, t) * (1 - 0.35 * ss(TS + 0.2, 5.4, t));
+const pinza = t => ss(TF - 0.05, TF + 0.18, t);
+const { scene, cam, composer, renderer } = K.tres({ bloom: [0.32, 0.4, 0.9], fov: 30, fondo: 0x07090d, exposicion: 1.0 });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+scene.add(new T.HemisphereLight(0x9fb4ff, 0x1a1410, 0.35));
+const foco = new T.SpotLight(0xffffff, 160, 0, 0.45, 0.7, 1.6); foco.position.set(3, 6, 6); foco.castShadow = true; foco.shadow.mapSize.set(2048, 2048); scene.add(foco);
+const borde = new T.DirectionalLight(0x6fb6ff, 2.2); borde.position.set(-5, 2, -4); scene.add(borde);
+const suelo = new T.Mesh(new T.CircleGeometry(12, 64), new T.MeshStandardMaterial({ color: 0x14171d, roughness: 0.85 })); suelo.rotation.x = -PI / 2; suelo.position.y = -1.45; suelo.receiveShadow = true; scene.add(suelo);
+
+const rueda = new T.Group(); scene.add(rueda);
+const perfil = [[0.98, -0.34], [1.18, -0.37], [1.36, -0.35], [1.43, -0.27], [1.45, -0.15], [1.45, 0.15], [1.43, 0.27], [1.36, 0.35], [1.18, 0.37], [0.98, 0.34]].map(([r, y]) => new T.Vector2(r, y));
+const dib = K.lienzo(2048, 128), dg = dib.getContext('2d'); dg.fillStyle = '#121214'; dg.fillRect(0, 0, 2048, 128);
+for (let i = 0; i < 96; i++) { dg.fillStyle = '#060607'; dg.fillRect(i * 2048 / 96, 44, 9, 40); dg.fillRect(i * 2048 / 96 + 10, 30, 4, 68); }
+dg.fillStyle = '#1c1c1f'; dg.fillRect(0, 0, 2048, 22); dg.fillRect(0, 106, 2048, 22);
+const texLl = K.texDe(dib);
+const llanta = new T.Mesh(new T.LatheGeometry(perfil, 128), new T.MeshStandardMaterial({ map: texLl, roughness: 0.82, metalness: 0 }));
+llanta.rotation.x = PI / 2; llanta.castShadow = true; rueda.add(llanta);
+const rin = new T.Mesh(new T.TorusGeometry(0.97, 0.045, 16, 128), new T.MeshStandardMaterial({ color: 0xc9ced6, metalness: 1, roughness: 0.22 })); rin.position.z = 0.3; rueda.add(rin);
+const rinAtras = new T.Mesh(new T.CylinderGeometry(0.96, 0.96, 0.62, 96, 1, true), new T.MeshStandardMaterial({ color: 0x2a2d33, metalness: 0.6, roughness: 0.5, side: T.DoubleSide })); rinAtras.rotation.x = PI / 2; rueda.add(rinAtras);
+const giro = new T.Group(); rueda.add(giro);
+const tex = K.lienzo(1024, 1024), tg = tex.getContext('2d');
+const cg = tg.createConicGradient(0, 512, 512); ['#9aa1ab','#dfe3e9','#7c838d','#c9ced5','#8a919b','#e6e9ee','#9aa1ab'].forEach((c, i, a) => cg.addColorStop(i / (a.length - 1), c));
+tg.fillStyle = cg; tg.fillRect(0, 0, 1024, 1024);
+tg.strokeStyle = 'rgba(0,0,0,0.06)'; for (let r = 250; r < 512; r += 6) { tg.beginPath(); tg.arc(512, 512, r, 0, TAU); tg.stroke(); }
+for (let k = 0; k < 6; k++) for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + k * 0.09, r = 512 * (0.6 + k * 0.065); tg.fillStyle = '#25282e'; tg.beginPath(); tg.arc(512 + Math.cos(a) * r, 512 + Math.sin(a) * r, 11, 0, TAU); tg.fill(); }
+const mapa = K.texDe(tex);
+const emi = K.lienzo(512, 512), eg = emi.getContext('2d'); const rg = eg.createRadialGradient(256, 256, 120, 256, 256, 256); rg.addColorStop(0, '#000'); rg.addColorStop(0.55, '#000'); rg.addColorStop(0.8, '#ff5a14'); rg.addColorStop(1, '#ffb040'); eg.fillStyle = rg; eg.fillRect(0, 0, 512, 512);
+const matDisco = new T.MeshPhysicalMaterial({ map: mapa, metalness: 0.85, roughness: 0.32, emissiveMap: K.texDe(emi), emissive: new T.Color(0xffffff), emissiveIntensity: 0 });
+const disco = new T.Mesh(new T.CylinderGeometry(0.82, 0.82, 0.12, 96), [new T.MeshStandardMaterial({ color: 0x8a9099, metalness: 0.9, roughness: 0.35 }), matDisco, matDisco]);
+disco.rotation.x = PI / 2; disco.castShadow = true; giro.add(disco);
+const hub = new T.Mesh(new T.CylinderGeometry(0.4, 0.42, 0.3, 64), new T.MeshStandardMaterial({ color: 0x3d4248, metalness: 0.7, roughness: 0.4 })); hub.rotation.x = PI / 2; hub.position.z = 0.12; giro.add(hub);
+for (let i = 0; i < 5; i++) { const a = i * TAU / 5; const n = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.12, 6), new T.MeshStandardMaterial({ color: 0xd9dde3, metalness: 1, roughness: 0.25 })); n.rotation.x = PI / 2; n.position.set(Math.cos(a) * 0.25, Math.sin(a) * 0.25, 0.3); giro.add(n); }
+const rojo = new T.MeshPhysicalMaterial({ color: 0xd42c1f, metalness: 0.2, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.15 });
+const pinzaG = new T.Group(); rueda.add(pinzaG); pinzaG.rotation.z = 0.68;
+const cuerpo = new T.Mesh(new T.TorusGeometry(0.92, 0.17, 24, 48, 0.85), rojo); cuerpo.scale.z = 2.2; cuerpo.position.z = 0.02; cuerpo.rotation.z = -0.42; cuerpo.castShadow = true; pinzaG.add(cuerpo);
+[-1, 1].forEach(s => { const b = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.08, 24), new T.MeshStandardMaterial({ color: 0xeeeeee, metalness: 1, roughness: 0.2 })); b.rotation.x = PI / 2; const a = s * 0.3; b.position.set(Math.cos(a) * 0.92, Math.sin(a) * 0.92, 0.33); pinzaG.add(b); });
+const brasa = new T.PointLight(0xff6a20, 0, 3, 2); brasa.position.set(0.55, 0.55, 0.5); rueda.add(brasa);
+
+const OV = K.capa2D(), g = OV;
+const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+const tablero = (x, y, w, t) => {
+  const tf = Math.round(t * K.FPS) / K.FPS, v = vel(tf), d = dist(tf);
+  K.txt(g, Math.round(v) + ' km/h', x, y, 64, '#ffffff', 1, 900, 'left');
+  K.txt(g, 'velocidad', x, y + 46, 24, '#8b95a7', 1, 600, 'left');
+  K.txt(g, d.toFixed(0) + ' m', x, y + 150, 96, d > 97.5 ? '#ffd23f' : '#4fd1ff', 1, 900, 'left');
+  K.txt(g, 'recorridos', x, y + 196, 24, '#8b95a7', 1, 600, 'left');
+  const bx = x, by = y + 236, bw = w, bh = 26, esc = bw / 100;
+  rr(bx, by, bw, bh, 13); g.fillStyle = 'rgba(255,255,255,0.08)'; g.fill();
+  const r = Math.min(d, 41.7); rr(bx, by, r * esc, bh, 13); g.fillStyle = '#8b95a7'; g.fill();
+  if (d > 41.7) { rr(bx + 41.7 * esc, by, (d - 41.7) * esc, bh, 13); g.fillStyle = '#4fd1ff'; g.fill(); }
+  K.txt(g, 'reacción', bx, by + 56, 22, '#8b95a7', 1, 700, 'left');
+  K.txt(g, 'frenada', bx + 41.7 * esc + 10, by + 56, 22, '#4fd1ff', 1, 700, 'left');
+};
+
+const PAL = 'A cien por hora, tus frenos convierten todo ese movimiento en calor.'.split(' ');
+const karaoke = t => {
+  const i = Math.min(PAL.length - 1, Math.floor(cl((t - 0.15) / 4.4) * PAL.length));
+  g.save(); g.font = '800 52px Inter'; g.textBaseline = 'middle';
+  const esp = 15, lineas = [[]]; let ancho = 0;
+  PAL.forEach(w => { const a = g.measureText(w).width; if (ancho + a > 860 && lineas[lineas.length - 1].length) { lineas.push([]); ancho = 0; } lineas[lineas.length - 1].push(w); ancho += a + esp; });
+  let n = 0;
+  lineas.forEach((ln, li) => {
+    const ws = ln.map(w => g.measureText(w).width), tot = ws.reduce((a, b) => a + b, 0) + esp * (ln.length - 1);
+    let xx = 540 - tot / 2; const y = 220 + li * 70;
+    ln.forEach((w, k) => {
+      const idx = n++;
+      if (idx === i) { rr(xx - 10, y - 33, ws[k] + 20, 66, 12); g.fillStyle = '#2f6bff'; g.fill(); }
+      g.fillStyle = idx <= i ? '#ffffff' : 'rgba(255,255,255,0.32)'; g.fillText(w, xx, y + 2); xx += ws[k] + esp;
+    });
+  });
+  g.restore();
+};
+
+
+window.renderAt = t => {
+  const tf = Math.round(t * K.FPS) / K.FPS, h = calor(t);
+  giro.rotation.z = -ang(t); llanta.rotation.y = -ang(t);
+  matDisco.emissiveIntensity = 1.4 * h; brasa.intensity = 6 * h * pinza(t);
+  const sh = (t > TF && t < TF + 0.35) ? Math.sin(t * 90) * 0.012 * (1 - (t - TF) / 0.35) : 0;
+  const a = L(0.6, 0.2, ss(0, 5.4, t)), d = L(12.5, 11.2, ss(0, 5.4, t));
+  cam.position.set(Math.sin(a) * d + sh, 0.9 + 0.25 * Math.sin(t * 0.4), Math.cos(a) * d); cam.lookAt(0.05, -0.75, 0);
+  rueda.position.y = 0.2;
+  composer.render(); OV.limpiar();
+  tablero(330, 1390, 430, t);
+  karaoke(tf);
+  if (t > TS) { const al = ss(TS, TS + 0.3, t); g.save(); g.globalAlpha = al; K.txt(g, 'casi 100 metros para detenerte', 540, 1290, 40, '#ffd23f', 1, 800); g.restore(); }
+};
+window.listo = true;
+</script></body></html>

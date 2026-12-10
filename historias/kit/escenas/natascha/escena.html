@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__CARICATURA__</script>
+<script>__MOD:utileria__</script>
+<script>__MOD:fondos__</script>
+<script>__MOD:actuar__</script>
+<script>__MOD:evidencia__</script>
+<script>__MOD:voz__</script>
+<script>__MOD:efectos__</script>
+<script>
+const D = __DATA__; C.datos(D); const g = C.lienzo();
+const W = C.W, HH = C.H, cl = C.clamp, lerp = C.lerp, sv = C.suave;
+const piel = '#f0cfb4', peloN = '#7a5234';
+const H = C.historia({
+  personajes: {
+    nina: { cuerpo: { complexion: 'delgada', edad: 'nino' }, piel, pelo: { estilo: 'largo', color: peloN }, ropa: { arriba: { tipo: 'chamarra', color: '#c0443a' }, abajo: { tipo: 'pantalon', color: '#3f4a6a' }, pies: { color: '#3b2a20' } } },
+    nata: { cuerpo: { complexion: 'delgada' }, piel, pelo: { estilo: 'largo', color: peloN }, ropa: { arriba: { tipo: 'sudadera', color: '#5f8a7a' }, abajo: { tipo: 'pantalon', color: '#4a4a56' }, pies: { color: '#3b2a20' } } },
+    mama: { cuerpo: { complexion: 'media' }, piel: '#eccab0', pelo: { estilo: 'corto', color: '#c9a46a' }, ropa: { arriba: { tipo: 'saco', color: '#8a4a5a' }, abajo: { tipo: 'falda', color: '#4a3a46' }, pies: { color: '#2a2024' } } },
+    hombre: { cuerpo: { complexion: 'media' }, piel: '#e3bfa0', pelo: { estilo: 'corto', color: '#3a2e26' }, ropa: { arriba: { tipo: 'camisa', color: '#4a5060' }, abajo: { tipo: 'pantalon', color: '#2f3038' }, pies: { color: '#1f1d22' } } },
+    poli: { cuerpo: { complexion: 'robusto' }, piel: '#d9ad8c', pelo: { estilo: 'corto', color: '#4a3a2a' }, gorra: '#2f3e58', bigote: '#4a3a2a', ropa: { arriba: { tipo: 'uniforme', color: '#3f5a7a' }, abajo: { tipo: 'pantalon', color: '#2f3e58' }, pies: { color: '#1f1d22' } } },
+    testigo: { cuerpo: { complexion: 'delgada', edad: 'nino' }, piel: '#c99a78', pelo: { estilo: 'trenza', color: '#2a1a12' }, lazo: '#3a7ac0', ropa: { arriba: { tipo: 'chamarra', color: '#e0b84a' }, abajo: { tipo: 'pantalon', color: '#5a4a6a' }, pies: { color: '#3b2a20' } } },
+    vecina: { cuerpo: { complexion: 'media' }, piel: '#eed2bc', pelo: { estilo: 'chongo', color: '#dedede' }, ropa: { arriba: { tipo: 'saco', color: '#6a7a9a' }, abajo: { tipo: 'falda', color: '#5a5a66' }, pies: { color: '#2a2024' } } },
+    gente1: { cuerpo: { complexion: 'robusto' }, piel: '#d7a98a', pelo: { estilo: 'calvo', color: '#5a3a22' }, ropa: { arriba: { tipo: 'abrigo', color: '#6b5a3a' }, abajo: { tipo: 'pantalon', color: '#3a3a40' }, pies: { color: '#1f1d22' } } },
+    gente2: { cuerpo: { complexion: 'delgada' }, piel: '#f0d0b8', pelo: { estilo: 'melena', color: '#2a2a2a' }, ropa: { arriba: { tipo: 'abrigo', color: '#9a3a4a' }, abajo: { tipo: 'pantalon', color: '#3a3a40' }, pies: { color: '#1f1d22' } } }
+  },
+  objetos: {
+    van: { tipo: 'furgoneta', color: '#eceeea' },
+    van2: { tipo: 'furgoneta', color: '#e4e6e2' },
+    casa: { tipo: 'casa_garaje', color: '#e8dcc2', techo: '#a8483a' },
+    casaV: { tipo: 'casa_garaje', color: '#d9e0d4', techo: '#6e4a3a', porton: '#9aa4a0' },
+    armario: { tipo: 'armario', color: '#8a5a3a' },
+    tele: { tipo: 'tele' }, radio: { tipo: 'radio' }, interfono: { tipo: 'interfono' },
+    aspiradora: { tipo: 'aspiradora', color: '#c8453a' },
+    botella: { tipo: 'botella' }, telefono: { tipo: 'telefono_fijo' }, celular: { tipo: 'celular_nat' },
+    porton: { tipo: 'porton', color: '#c9b28a' },
+    coche: { tipo: 'coche', color: '#8e2f2f' },
+    cama: { tipo: 'cama', color: '#6a6f8a' },
+    escritorio: { tipo: 'escritorio', color: '#7a4f33' },
+    escritorioA: { tipo: 'escritorio', color: '#9a7450' },
+    mesa: { tipo: 'mesa', color: '#9a6b45' },
+    ventana: { tipo: 'ventana', cortina: '#b8c8a0' },
+    lampara: { tipo: 'lampara' },
+    libro: { tipo: 'libro' }, carta: { tipo: 'carta' }, cubeta: { tipo: 'cubeta' }, sillon: { tipo: 'sillon', plazas: 1, color: '#6a7a5a' }
+  }
+});
+const P = id => H.per(id), O = id => H.obj(id), T = (f, o) => C.cuando(f, o);
+const per = (id, o) => P(id).dibujar(g, o);
+const act = (id, t, k, o = {}) => C.actuar(t, k, { per: P(id), dir: 1, revisar: false, ...o });
+const sentado = { sentado: true, pi: [10, 0], pd: [10, 0] };
+
+const L = {
+  calle: C.lugar('calle', { hora: 'nublado', piso: 1250 }),
+  calleD: C.lugar('calle', { hora: 'dia', piso: 1250 }),
+  calleN: C.lugar('calle', { hora: 'noche', piso: 1250 }),
+  depto: C.lugar('interior', { hora: 'dia', piso: 1250, pared: '#d6cbb6', tapiz: 'puntos', ventanaX: 260 }),
+  deptoN: C.lugar('interior', { hora: 'noche', piso: 1250, pared: '#d6cbb6', tapiz: 'puntos' }),
+  aula: C.lugar('interior', { hora: 'dia', piso: 1250, pared: '#cfd8c8', suelo: 'loseta', ventanaX: 820 }),
+  ofi: C.lugar('interior', { hora: 'nublado', piso: 1250, pared: '#c8cdd4', suelo: 'loseta', friso: false }),
+  casa: C.lugar('interior', { hora: 'dia', piso: 1250, pared: '#e0d4bf', tapiz: 'rayas', ventanaX: 780 }),
+  casaN: C.lugar('interior', { hora: 'noche', piso: 1250, pared: '#e0d4bf', tapiz: 'rayas' }),
+  jardin: C.lugar('jardin', { hora: 'dia' }),
+  jardinE: C.lugar('jardin', { hora: 'dia', entrada: true, entradaX: 760 }),
+  jardinN: C.lugar('jardin', { hora: 'noche' }),
+  corte: C.lugar('jardin', { hora: 'noche', piso: 980 }),
+  corteD: C.lugar('jardin', { hora: 'dia', piso: 980 }),
+  sot: C.lugar('sotano', { hora: 'nublado' }),
+  nieve: C.lugar('nieve', { hora: 'dia', piso: 1250 }),
+  tarde: C.lugar('jardin', { hora: 'tarde' })
+};
+const fondo = (Lg, t, x = 0, o = {}) => Lg.dibujar(g, { t, x, ...o });
+const cerrar = (Lg, t, x = 0, o = {}) => { Lg.frente(g, { t, x }); Lg.luz(g, { t, x, ...o }); };
+const PISO = 1250;
+
+const casaCorte = (t, u, o = {}) => {
+  const Lg = o.L || L.corte, k = o.corte ?? 1, x = o.x ?? 520, e = o.esc ?? 1.0;
+  fondo(Lg, t, o.dx || 0);
+  O('casa').dibujar(g, { t, x, y: 1000, escala: e, corte: k, luz: o.luz ?? 1, foco: o.foco, dentro: [k > 0.3 && o.quien !== null ? (gg, a) => P(o.quien || 'nina').dibujar(gg, { t, x: a.x, y: a.y, escala: a.escala, cara: o.cara || 'triste', pose: o.pose || sentado, mira: [0, 0.4] }) : null] });
+  if (o.extra) o.extra();
+  cerrar(Lg, t, o.dx || 0, { focos: o.focos || [] });
+};
+const sotano = (t, o = {}) => { fondo(L.sot, t, o.dx || 0, { luz: o.luz ?? 1 }); };
+const sotanoFin = (t, o = {}) => cerrar(L.sot, t, o.dx || 0, { luz: o.luz ?? 1 });
+const vanFila = (t, dx, sel) => {
+  for (let i = 0; i < 4; i++) {
+    const x = 250 + i * 760 - dx;
+    if (x < -500 || x > W + 500) continue;
+    g.save(); if (sel != null && i !== sel) g.globalAlpha = 0.45;
+    O(i % 2 ? 'van2' : 'van').dibujar(g, { t, x, y: PISO + 40, escala: 1.0 });
+    g.restore();
+  }
+};
+const contador = (t, t0, t1, a, b, y, txt) => { const k = cl((t - t0) / (t1 - t0)), n = Math.round(lerp(a, b, sv(k))); C.titular(g, t, t0, `${n.toLocaleString('es-MX')}${txt || ''}`, { y, tam: 150 }); };
+
+const SHOTS = [];
+const S = (fr, fn, o = {}) => SHOTS.push({ fr, o, fn });
+
+/* ---------------- PARTE 1 ---------------- */
+S('Desafortunadamente, esta niña', (t, u) => {
+  const dx = t * 40;
+  fondo(L.calle, t, dx);
+  O('van').dibujar(g, { t, x: 860 - dx * 0.3, y: PISO + 40, escala: 0.85 });
+  per('nina', { t, x: 360, y: PISO + 30, escala: 2.2, giro: 0.5, cara: 'tranquila', pose: C.caminar(t, { dir: 1, ritmo: 1.6 }) });
+  cerrar(L.calle, t, dx);
+  C.etiqueta(g, t, 0.6, 'PELIGRO', { x: 60, y: 170, tam: 52 });
+});
+S('Era 2 de marzo de 1998', (t, u) => {
+  fondo(L.calle, t, 300 + u * 60);
+  per('nina', { t, x: 540, y: PISO + 30, escala: 2.3 + u * 0.1, cara: 'tranquila', giro: 0.25, ...act('nina', t, [[0, 'parado']]) });
+  cerrar(L.calle, t, 300 + u * 60);
+  C.etiqueta(g, t, T('Era 2 de marzo de 1998'), 'VIENA · 2 DE MARZO DE 1998', { x: 50, y: 170, tam: 44 });
+});
+S('Una niña de diez años salió de su casa', (t, u) => {
+  const dx = 500 + (t - T('Una niña de diez años')) * 70;
+  fondo(L.calle, t, dx);
+  per('nina', { t, x: 420 + u * 80, y: PISO + 30, escala: 2.1, giro: 0.5, cara: 'feliz', pose: C.caminar(t, { dir: 1, ritmo: 1.7 }) });
+  cerrar(L.calle, t, dx);
+  C.etiqueta(g, t, T('Una niña de diez años') + 0.2, '10 AÑOS', { x: 70, y: 200, tam: 70 });
+});
+S('Era la primera vez que su mamá', (t, u) => {
+  fondo(L.depto, t, 0);
+  O('ventana').dibujar(g, { t, x: 300, y: PISO - 300, escala: 1.0 });
+  per('mama', { t, x: 640, y: PISO + 40, escala: 2.2, cara: 'tranquila', giro: -0.4, ...act('mama', t, [[0, 'parado']], { dir: -1 }), mira: [-0.8, 0] });
+  cerrar(L.depto, t);
+  C.etiqueta(g, t, T('Era la primera vez') + 0.3, 'LA PRIMERA VEZ, SOLA', { x: 60, y: 180, tam: 46 });
+});
+S('Natascha Kampusch. Diez años.', (t, u) => {
+  fondo(L.calle, t, 900);
+  per('nina', { t, x: 540, y: PISO + 640, escala: 3.6 + u * 0.15, cara: 'tranquila', giro: 0.15, mira: [0.2, -0.1] });
+  cerrar(L.calle, t, 900);
+  C.titular(g, t, T('Natascha Kampusch. Diez años.'), 'NATASCHA KAMPUSCH', { y: 230, tam: 100 });
+});
+S('La noche anterior había discutido', (t, u) => {
+  fondo(L.deptoN, t, 0);
+  O('lampara').dibujar(g, { t, x: 900, y: PISO + 20, escala: 1.4 });
+  per('mama', { t, x: 330, y: PISO + 60, escala: 2.2, cara: 'enojo', giro: 0.45, ...act('mama', t, [[0, 'parado']], { gestos: [[T('había discutido') + 0.3, 'negar']] }) });
+  per('nina', { t, x: 740, y: PISO + 60, escala: 2.2, cara: 'enojo', giro: -0.45, ...act('nina', t, [[0, 'parado'], [T('salió sin despedirse'), 'triste']], { dir: -1 }) });
+  cerrar(L.deptoN, t, 0, { focos: [{ x: 900, y: PISO - 480, r: 700, fuerza: 1 }] });
+  C.etiqueta(g, t, T('La noche anterior') + 0.2, 'LA NOCHE ANTERIOR', { x: 60, y: 180, tam: 46 });
+});
+S('y esa mañana salió sin despedirse', (t, u) => {
+  const t0 = T('y esa mañana salió'), dx = 1200 + (t - t0) * 50;
+  fondo(L.calle, t, dx);
+  per('nina', { t, x: 560 + (t - t0) * 60, y: PISO + 30, escala: 2.2, giro: 0.6, cara: 'triste', pose: C.caminar(t, { dir: 1, ritmo: 1.5 }) });
+  cerrar(L.calle, t, dx);
+});
+S('Pero algo no cuadraba.', (t, u) => {
+  fondo(L.calle, t, 1500);
+  O('van').dibujar(g, { t, x: 560, y: PISO + 60, escala: 1.25 + u * 0.08 });
+  cerrar(L.calle, t, 1500);
+  C.titular(g, t, T('Pero algo no cuadraba.') + 0.2, 'ALGO NO CUADRABA', { y: 230, tam: 92 });
+});
+S('Natascha no llegó a la escuela.', (t, u) => {
+  fondo(L.aula, t, 0);
+  O('escritorioA').dibujar(g, { t, x: 270, y: PISO + 30, escala: 0.9, dentro: [(gg, a) => P('testigo').dibujar(gg, { t, x: a.x, y: a.y, escala: a.escala, cara: 'tranquila', pose: sentado, giro: 0.2 })] });
+  O('escritorioA').dibujar(g, { t, x: 760, y: PISO + 30, escala: 0.9, dentro: [null] });
+  cerrar(L.aula, t);
+  C.etiqueta(g, t, T('Natascha no llegó a la escuela.') + 0.4, 'SU LUGAR, VACÍO', { x: 520, y: 520, tam: 44 });
+});
+S('No llegó a su casa.', (t, u) => {
+  fondo(L.deptoN, t, 0);
+  O('ventana').dibujar(g, { t, x: 300, y: PISO - 300, escala: 1.0 });
+  per('mama', { t, x: 650, y: PISO + 40, escala: 2.1, cara: 'angustia', giro: -0.4, ...act('mama', t, [[0, 'pensar']], { dir: -1 }), mira: [-0.8, -0.1] });
+  cerrar(L.deptoN, t);
+});
+S('Su mamá llamó a la policía', (t, u) => {
+  fondo(L.deptoN, t, 0);
+  O('mesa').dibujar(g, { t, x: 330, y: PISO + 30, escala: 1.0 });
+  O('telefono').dibujar(g, { t, x: 330, y: PISO + 30 - 150, escala: 1.1 });
+  per('mama', { t, x: 650, y: PISO + 40, escala: 2.1, cara: 'llanto', giro: -0.5, ...act('mama', t, [[0, 'pensar']], { dir: -1 }) });
+  cerrar(L.deptoN, t);
+  C.etiqueta(g, t, T('esa misma tarde.'), 'ESA MISMA TARDE', { x: 60, y: 180, tam: 46 });
+});
+S('Días después, una niña de doce años', (t, u) => {
+  fondo(L.calleD, t, 2000);
+  per('poli', { t, x: 720, y: PISO + 40, escala: 2.2, cara: 'neutral', giro: -0.45, ...act('poli', t, [[0, 'parado'], [T('le dijo a la policía'), 'escribir']], { dir: -1 }) });
+  per('testigo', { t, x: 330, y: PISO + 40, escala: 2.2, cara: 'miedo', giro: 0.45, ...act('testigo', t, [[0, 'parado'], [T('vio cómo la metían'), 'senalar']]) });
+  cerrar(L.calleD, t, 2000);
+  C.etiqueta(g, t, T('una niña de doce años') + 0.2, 'TESTIGO · 12 AÑOS', { x: 60, y: 180, tam: 46 });
+});
+S('vio cómo la metían a la fuerza', (t, u) => {
+  const t0 = T('vio cómo la metían'), ab = 1 - sv(cl((t - t0 - 1.2) / 0.6));
+  fondo(L.calle, t, 2400);
+  O('van').dibujar(g, { t, x: 560, y: PISO + 60, escala: 1.3, abierta: ab });
+  cerrar(L.calle, t, 2400);
+  C.polvo(g, t, t0 + 1.7, 300, PISO + 40, 1.2);
+  C.etiqueta(g, t, T('en una furgoneta blanca.'), 'FURGONETA BLANCA', { x: 60, y: 180, tam: 52 });
+  C.rotuloReconstruccion(g, { y: 1800 });
+});
+S('La policía revisó 776', (t, u) => {
+  const dx = (t - T('La policía revisó 776')) * 260;
+  fondo(L.calleD, t, dx);
+  vanFila(t, dx);
+  per('poli', { t, x: 540, y: PISO + 90, escala: 2.2, cara: 'neutral', giro: 0.5, pose: C.caminar(t, { dir: 1, ritmo: 1.6 }) });
+  cerrar(L.calleD, t, dx);
+  contador(t, T('La policía revisó 776'), T('furgonetas blancas.', { fin: true }), 1, 776, 260);
+});
+S('Setecientas setenta y seis.', (t, u) => {
+  const dx = 1900 + u * 120;
+  fondo(L.calleD, t, dx);
+  vanFila(t, dx);
+  cerrar(L.calleD, t, dx);
+  C.titular(g, t, T('Setecientas setenta y seis.'), '776', { y: 260, tam: 200 });
+});
+S('Una de ellas era la suya.', (t, u) => {
+  const dx = 2020 - 320 * sv(u);
+  fondo(L.calleD, t, dx);
+  vanFila(t, dx, 2);
+  cerrar(L.calleD, t, dx);
+  C.etiqueta(g, t, T('Una de ellas era la suya.') + 0.4, 'LA SUYA', { x: 600, y: 560, tam: 60 });
+});
+S('Hablaron con el hombre.', (t, u) => {
+  fondo(L.jardin, t, 0);
+  O('porton').dibujar(g, { t, x: 540, y: 1100, escala: 1.0 });
+  per('poli', { t, x: 300, y: PISO + 40, escala: 2.2, cara: 'neutral', giro: 0.45, ...act('poli', t, [[0, 'parado']]) });
+  per('hombre', { t, x: 780, y: PISO + 40, escala: 2.2, cara: 'tranquila', giro: -0.45, ...act('hombre', t, [[0, 'parado'], [T('Dijo que esa mañana'), 'senas']], { dir: -1 }) });
+  cerrar(L.jardin, t);
+});
+S('A la policía le bastó.', (t, u) => {
+  const t0 = T('Y lo dejaron ir.');
+  fondo(L.jardin, t, 0);
+  O('porton').dibujar(g, { t, x: 540, y: 1100, escala: 1.0 });
+  per('hombre', { t, x: 780, y: PISO + 40, escala: 2.2, cara: 'tranquila', giro: -0.3, ...act('hombre', t, [[0, 'parado']], { dir: -1 }) });
+  const sale = cl((t - t0) / 1.6);
+  per('poli', { t, x: 300 - sale * 500, y: PISO + 40, escala: 2.2, cara: 'neutral', giro: sale > 0 ? -0.6 : 0.45, ...(sale > 0 ? { pose: C.caminar(t, { dir: -1 }) } : act('poli', t, [[0, 'parado']], { gestos: [[T('A la policía le bastó.') + 0.2, 'asentir']] })) });
+  cerrar(L.jardin, t);
+});
+S('Y un policía escribió su nombre', (t, u) => {
+  fondo(L.ofi, t, 0);
+  O('escritorio').dibujar(g, { t, x: 540, y: PISO + 40, escala: 1.3, dentro: [(gg, a) => P('poli').dibujar(gg, { t, x: a.x, y: a.y, escala: a.escala, cara: 'neutral', pose: sentado, mira: [0, 0.6] })] });
+  cerrar(L.ofi, t);
+  C.documento(g, t, T('Tenía su descripción.') - 0.4, { titulo: 'INFORME', texto: 'Nombre: [ ]   Descripción: sí.   Dirección: sí.', y: 560, w: 900, h: 420, tam: 42, cps: 16 });
+  C.sello(g, t, T('Lo archivaron sin hacer nada más.') + 0.3, 'ARCHIVADO', { y: 620, x: 560 });
+});
+S('Mientras toda Viena la buscaba', (t, u) => {
+  const dx = 3000 + (t - T('Mientras toda Viena')) * 60;
+  fondo(L.calleN, t, dx);
+  per('poli', { t, x: 330, y: PISO + 40, escala: 2.2, cara: 'neutral', giro: 0.4, ...act('poli', t, [[0, 'buscar']]) });
+  per('mama', { t, x: 720, y: PISO + 40, escala: 2.2, cara: 'angustia', giro: -0.3, ...act('mama', t, [[0, 'buscar']], { dir: -1 }) });
+  cerrar(L.calleN, t, dx);
+});
+S('Natascha estaba a media hora', (t, u) => {
+  casaCorte(t, u, { corte: 0, esc: 1.0 + u * 0.03 });
+  C.etiqueta(g, t, T('a media hora de su casa,') + 0.3, 'A MEDIA HORA', { x: 60, y: 180, tam: 52 });
+});
+S('en un cuarto sin ventanas,', (t, u) => {
+  const k = sv(cl((t - T('en un cuarto sin ventanas,')) / 1.0));
+  casaCorte(t, u, { corte: k, esc: 1.0 });
+  C.etiqueta(g, t, T('de unos cinco metros cuadrados,'), '5 m²', { x: 120, y: 1120, tam: 54 });
+  C.etiqueta(g, t, T('debajo de un garaje.'), 'BAJO EL GARAJE', { x: 60, y: 180, tam: 50 });
+  C.rotuloReconstruccion(g, { y: 1800 });
+});
+S('Se entraba por una trampilla de acero', (t, u) => {
+  const c = sv(cl((t - T('Se entraba por una trampilla')) / 1.4));
+  fondo(L.casaN, t, 0);
+  O('armario').dibujar(g, { t, x: 380, y: PISO + 40, escala: 1.5, corrido: c });
+  cerrar(L.casaN, t, 0);
+  C.etiqueta(g, t, T('detrás de un armario.'), 'DETRÁS DE UN ARMARIO', { x: 60, y: 180, tam: 46 });
+  C.etiqueta(g, t, T('Se entraba por una trampilla') + 0.6, 'PUERTA DE ACERO', { x: 60, y: 290, tam: 46, fondo: '#3a3f4a' });
+});
+S('Tenía diez años. Y nadie sabía', (t, u) => {
+  sotano(t, { luz: 0.8 });
+  O('cama').dibujar(g, { t, x: 540, y: PISO + 40, escala: 1.5, dentro: [null] });
+  per('nina', { t, x: 560, y: PISO + 520, escala: 3.0 + u * 0.15, cara: 'triste', giro: 0.1, ...act('nina', t, [[0, 'triste']]) });
+  sotanoFin(t, { luz: 0.8 });
+});
+S('Y nadie sabía dónde estaba.', (t, u) => {
+  casaCorte(t, u, { corte: 1, esc: 1.0 - u * 0.05 });
+});
+S('Esa noche, en Viena,', (t, u) => {
+  fondo(L.deptoN, t, 0);
+  O('ventana').dibujar(g, { t, x: 300, y: PISO - 300, escala: 1.0 });
+  O('lampara').dibujar(g, { t, x: 900, y: PISO + 20, escala: 1.4 });
+  per('mama', { t, x: 620, y: PISO + 300, escala: 2.7, cara: 'llanto', giro: -0.3, ...act('mama', t, [[0, 'triste']], { dir: -1 }) });
+  cerrar(L.deptoN, t, 0, { focos: [{ x: 900, y: PISO - 480, r: 700, fuerza: 1 }] });
+});
+S('Y a media hora de ahí, un hombre cerró', (t, u) => {
+  const c = 1 - sv(cl((t - T('un hombre cerró')) / 1.2));
+  fondo(L.casaN, t, 0);
+  O('armario').dibujar(g, { t, x: 380, y: PISO + 40, escala: 1.5, corrido: c });
+  per('hombre', { t, x: 820, y: PISO + 40, escala: 2.2, cara: 'neutral', giro: -0.4, ...act('hombre', t, [[0, 'parado']], { dir: -1 }) });
+  cerrar(L.casaN, t, 0);
+});
+S('El camino... el camino apenas empezaba.', (t, u) => {
+  const t0 = T('El camino... el camino'), lz = 1 - sv(cl((t - t0) / 2.2)) * 0.85;
+  sotano(t, { luz: lz });
+  O('cama').dibujar(g, { t, x: 540, y: PISO + 40, escala: 1.5, dentro: [null] });
+  per('nina', { t, x: 540, y: PISO + 40, escala: 1.8, cara: 'triste', ...act('nina', t, [[0, 'encogido']]) });
+  sotanoFin(t, { luz: lz });
+});
+
+/* ---------------- PARTE 2 ---------------- */
+S('A los doce años, en su segundo año', (t, u) => {
+  sotano(t, { luz: 0.8 });
+  O('escritorio').dibujar(g, { t, x: 540, y: PISO + 40, escala: 1.3, dentro: [(gg, a) => P('nina').dibujar(gg, { t, x: a.x, y: a.y, escala: a.escala, cara: 'tranquila', pose: sentado, mira: [0.3, -0.4] })] });
+  sotanoFin(t, { luz: 0.8 });
+  C.etiqueta(g, t, T('A los doce años,') + 0.2, '12 AÑOS', { x: 60, y: 180, tam: 64 });
+  C.etiqueta(g, t, T('en su segundo año secuestrada,'), 'AÑO 2', { x: 60, y: 300, tam: 50, fondo: '#3a3f4a' });
+});
+S('Natascha hizo un pacto con su yo mayor.', (t, u) => {
+  const t0 = T('Natascha hizo un pacto'), ap = sv(cl((t - T('Se imaginó a sí misma')) / 1.2)), mano = sv(cl((t - T('tomándole la mano.')) / 0.8));
+  sotano(t, { luz: 0.45 });
+  per('nina', { t, x: 330, y: PISO + 40, escala: 2.2, cara: 'triste', giro: 0.45, ...act('nina', t, [[0, 'parado']]), ...(mano > 0 ? { manoD: [lerp(40, 105, mano), lerp(-120, -150, mano)] } : {}) });
+  if (ap > 0) { g.save(); g.globalAlpha = 0.85 * ap; per('nata', { t, x: 760, y: PISO + 40, escala: 2.2, cara: 'decidida', giro: -0.45, ...act('nata', t, [[0, 'parado']], { dir: -1 }), ...(mano > 0 ? { manoI: [lerp(-40, -110, mano), lerp(-150, -190, mano)] } : {}) }); g.restore(); }
+  sotanoFin(t, { luz: 0.45 });
+  if (ap > 0) { g.save(); g.globalCompositeOperation = 'screen'; const gr = g.createRadialGradient(760, 800, 50, 760, 800, 600); gr.addColorStop(0, `rgba(255,220,150,${0.35 * ap})`); gr.addColorStop(1, 'rgba(255,220,150,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, HH); g.restore(); }
+  C.etiqueta(g, t, T('con dieciocho años,'), 'ELLA, A LOS 18', { x: 560, y: 300, tam: 44, fondo: '#b8862a' });
+  C.titular(g, t, t0 + 0.2, 'EL PACTO', { y: 170, tam: 96 });
+});
+S('"Ahora no puedes escapar.', (t, u) => {
+  sotano(t, { luz: 0.5 });
+  g.save(); g.globalAlpha = 0.9; per('nata', { t, x: 540, y: PISO + 650, escala: 3.6 + u * 0.1, cara: 'decidida', giro: -0.1, mira: [-0.3, 0.2] }); g.restore();
+  sotanoFin(t, { luz: 0.5 });
+  g.save(); g.globalCompositeOperation = 'screen'; const gr = g.createRadialGradient(540, 700, 60, 540, 700, 700); gr.addColorStop(0, 'rgba(255,220,150,0.3)'); gr.addColorStop(1, 'rgba(255,220,150,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, HH); g.restore();
+  C.etiqueta(g, t, T('No te voy a dejar sola."'), 'NO TE VOY A DEJAR SOLA', { x: 60, y: 180, tam: 44, fondo: '#b8862a' });
+});
+S('Pero él le mintió:', (t, u) => {
+  sotano(t, { luz: 0.8 });
+  O('cama').dibujar(g, { t, x: 330, y: PISO + 40, escala: 1.3, dentro: [null] });
+  per('nina', { t, x: 330, y: PISO + 60, escala: 2.2, cara: 'triste', giro: 0.45, ...act('nina', t, [[0, 'parado'], [T('y que no la querían.'), 'triste']]) });
+  per('hombre', { t, x: 790, y: PISO + 60, escala: 2.2, cara: 'neutral', giro: -0.45, ...act('hombre', t, [[0, 'parado'], [T('le dijo que sus papás'), 'senas']], { dir: -1 }) });
+  sotanoFin(t, { luz: 0.8 });
+  C.etiqueta(g, t, T('Pero él le mintió:') + 0.3, 'LE MINTIÓ', { x: 60, y: 180, tam: 60 });
+});
+S('"Ya viste mi cara.', (t, u) => {
+  sotano(t, { luz: 0.7 });
+  per('hombre', { t, x: 540, y: PISO + 700, escala: 3.7 + u * 0.15, cara: 'enojo', giro: -0.1, mira: [0, 0.3] });
+  sotanoFin(t, { luz: 0.7 });
+});
+S('La primera noche, le pidió', (t, u) => {
+  sotano(t, { luz: 0.55 });
+  O('cama').dibujar(g, { t, x: 540, y: PISO + 60, escala: 1.9, dentro: [(gg, a) => P('nina').dibujar(gg, { t, x: a.x, y: a.y, escala: a.escala, rot: a.rot, cara: 'triste', sombra: false, mira: [0.3, 0] })] });
+  O('libro').dibujar(g, { t, x: 860, y: PISO + 70, escala: 1.4 });
+  sotanoFin(t, { luz: 0.55 });
+  C.etiqueta(g, t, T('La primera noche,') + 0.2, 'LA PRIMERA NOCHE', { x: 60, y: 180, tam: 48 });
+  C.etiqueta(g, t, T('y le leyera un cuento.'), 'UN CUENTO', { x: 560, y: 300, tam: 44, fondo: '#3a3f4a' });
+});
+S('En ese cuarto sin ventanas,', (t, u) => {
+  const pop = (fr, d = 0) => C.rebote(cl((t - T(fr) - d) / 0.4));
+  sotano(t, { luz: 0.9 });
+  const k1 = pop('tenía una cama,'), k2 = pop('libros,'), k3 = pop('una radio y una tele.'), k4 = pop('una radio y una tele.', 0.5);
+  if (k1 > 0) O('cama').dibujar(g, { t, x: 360, y: PISO + 60, escala: 1.3 * k1, dentro: [null] });
+  if (k2 > 0) { O('libro').dibujar(g, { t, x: 690, y: PISO + 60, escala: 1.2 * k2 }); O('libro').dibujar(g, { t, x: 760, y: PISO + 60, escala: 1.2 * k2 }); }
+  if (k3 > 0) O('radio').dibujar(g, { t, x: 560, y: PISO + 80, escala: 1.2 * k3 });
+  if (k4 > 0) O('tele').dibujar(g, { t, x: 880, y: PISO + 60, escala: 1.3 * k4, encendida: 1 });
+  O('interfono').dibujar(g, { t, x: 860, y: 640, escala: 1.4, habla: t > T('Y una voz por un intercomunicador') ? 1 : 0 });
+  per('nina', { t, x: 200, y: PISO + 80, escala: 1.7, cara: 'triste', giro: 0.4, ...act('nina', t, [[0, 'parado']]) });
+  sotanoFin(t, { luz: 0.9 });
+});
+S('Y una voz por un intercomunicador', (t, u) => {
+  sotano(t, { luz: 0.85, dx: 200 });
+  O('interfono').dibujar(g, { t, x: 760, y: 820, escala: 3.0, habla: 1 });
+  per('nina', { t, x: 330, y: PISO + 500, escala: 2.9, cara: 'miedo', giro: 0.45, ...act('nina', t, [[0, 'encogido']], { gestos: [[T('Y una voz por un intercomunicador') + 0.3, 'sobresalto']] }), mira: [1, -0.5] });
+  sotanoFin(t, { luz: 0.85, dx: 200 });
+  C.etiqueta(g, t, T('le daba órdenes a cualquier hora.'), 'A CUALQUIER HORA', { x: 60, y: 180, tam: 48 });
+});
+S('Él controlaba la luz y la comida.', (t, u) => {
+  const t0 = T('Él controlaba la luz'), lz = t < t0 + 1.3 ? 1 : t < t0 + 2.2 ? 1 - sv((t - t0 - 1.3) / 0.6) * 0.85 : 0.15 + sv(cl((t - t0 - 3.3) / 0.6)) * 0.7;
+  sotano(t, { luz: lz });
+  O('cama').dibujar(g, { t, x: 540, y: PISO + 40, escala: 1.5, dentro: [null] });
+  per('nina', { t, x: 540, y: PISO + 40, escala: 2.2, cara: 'miedo', ...act('nina', t, [[0, 'encogido']]) });
+  sotanoFin(t, { luz: lz });
+});
+S('Pero Natascha empezó a contar.', (t, u) => {
+  const t0 = T('Pero Natascha empezó a contar.'), n = Math.max(1, Math.floor((t - t0) * 9));
+  sotano(t, { luz: 0.9 });
+  O('escritorio').dibujar(g, { t, x: 540, y: PISO + 40, escala: 1.3, dentro: [(gg, a) => P('nina').dibujar(gg, { t, x: a.x, y: a.y, escala: a.escala, cara: 'decidida', pose: sentado, mira: [0.3, 0.6] })] });
+  sotanoFin(t, { luz: 0.9 });
+  C.titular(g, t, t0 + 0.3, `DÍA ${n}`, { y: 240, tam: 130 });
+});
+S('Leía, estudiaba, memorizaba', (t, u) => {
+  sotano(t, { luz: 0.9 });
+  O('cama').dibujar(g, { t, x: 540, y: PISO + 40, escala: 1.6, dentro: [null] });
+  per('nina', { t, x: 540, y: PISO + 380, escala: 2.6, cara: 'decidida', giro: 0.1, ...act('nina', t, [[0, 'pensar']]) });
+  O('libro').dibujar(g, { t, x: 820, y: PISO + 70, escala: 1.4 });
+  sotanoFin(t, { luz: 0.9 });
+  C.etiqueta(g, t, T('memorizaba sus rutinas.'), 'MEMORIZABA SUS RUTINAS', { x: 60, y: 180, tam: 44 });
+});
+S('Los primeros seis meses', (t, u) => {
+  casaCorte(t, u, { corte: 1, esc: 1.06 });
+  C.etiqueta(g, t, T('Los primeros seis meses') + 0.2, '6 MESES SIN SALIR', { x: 60, y: 180, tam: 52 });
+});
+S('Después la subió a la casa,', (t, u) => {
+  fondo(L.casa, t, 0);
+  O('sillon').dibujar(g, { t, x: 860, y: PISO + 30, escala: 1.3, dentro: [null] });
+  per('nina', { t, x: 470, y: PISO + 40, escala: 2.2, cara: 'cansado', giro: 0.4, ...act('nina', t, [[0, 'cargar']], { objeto: O('cubeta') }) });
+  cerrar(L.casa, t);
+  C.etiqueta(g, t, T('de día,'), 'DE DÍA: A LIMPIAR', { x: 60, y: 180, tam: 48 });
+});
+S('De noche, al sótano, a dormir.', (t, u) => {
+  casaCorte(t, u, { corte: 1, esc: 1.0, foco: false, luz: 0 });
+  C.etiqueta(g, t, T('De noche,'), 'DE NOCHE: AL SÓTANO', { x: 60, y: 180, tam: 48, fondo: '#3a3f4a' });
+});
+S('La golpeaba.', (t, u) => {
+  sotano(t, { luz: 0.3 });
+  per('nina', { t, x: 540, y: PISO + 520, escala: 2.9, cara: 'llanto', ...act('nina', t, [[0, 'encogido']]) });
+  sotanoFin(t, { luz: 0.3 });
+});
+S('La dejaba sin comer,', (t, u) => {
+  sotano(t, { luz: 0.45 });
+  per('nina', { t, x: 540, y: PISO + 640, escala: 3.4, cara: 'agotada', mira: [0, 0.5] });
+  sotanoFin(t, { luz: 0.45 });
+  C.etiqueta(g, t, T('para que no tuviera fuerza para huir.'), 'SIN FUERZA PARA HUIR', { x: 60, y: 180, tam: 46 });
+});
+S('Y le dijo una cosa que la dejó quieta', (t, u) => {
+  sotano(t, { luz: 0.6 });
+  per('hombre', { t, x: 540, y: PISO + 640, escala: 3.5 + u * 0.15, cara: 'neutral', giro: -0.1, mira: [0, 0.2] });
+  sotanoFin(t, { luz: 0.6 });
+});
+S('que las puertas y las ventanas tenían explosivos,', (t, u) => {
+  casaCorte(t, u, { L: L.corteD, corte: 0, esc: 1.04 });
+  C.sello(g, t, T('tenían explosivos,'), 'EXPLOSIVOS', { y: 560, x: 400 });
+  C.etiqueta(g, t, T('que las puertas y las ventanas') + 0.2, 'ESO LE DIJO', { x: 60, y: 180, tam: 52 });
+});
+S('y que él llevaba una pistola.', (t, u) => {
+  sotano(t, { luz: 0.6 });
+  per('hombre', { t, x: 540, y: PISO + 300, escala: 2.6, cara: 'enojo', giro: -0.1, ...act('hombre', t, [[0, 'parado']]) });
+  sotanoFin(t, { luz: 0.6 });
+  C.etiqueta(g, t, T('Que si intentaba escapar,'), 'SI ESCAPABA...', { x: 60, y: 180, tam: 52 });
+});
+S('¡Si huyes, nos mata!', (t, u) => {
+  const sh = Math.sin(t * 40) * 6 * (1 - u);
+  sotano(t, { luz: 0.55 });
+  per('nina', { t, x: 540 + sh, y: PISO + 640, escala: 3.5, cara: 'terror', mira: [0, 0] });
+  sotanoFin(t, { luz: 0.55 });
+});
+S('Tenía diez años, y no había nadie más.', (t, u) => {
+  sotano(t, { luz: 0.5 });
+  per('nina', { t, x: 540, y: PISO + 40, escala: 1.4 - u * 0.1, cara: 'triste', ...act('nina', t, [[0, 'triste']]) });
+  sotanoFin(t, { luz: 0.5 });
+});
+S('Pero Natascha nunca dejó de resistir.', (t, u) => {
+  sotano(t, { luz: 0.9 });
+  per('nina', { t, x: 540, y: PISO + 620, escala: 3.4 + u * 0.15, cara: 'decidida', mira: [0.2, -0.1] });
+  sotanoFin(t, { luz: 0.9 });
+});
+S('Al principio, tiraba botellas', (t, u) => {
+  const tt = T('tiraba botellas de agua'), ciclo = 1.6, n = Math.floor((t - tt) / ciclo), k = ((t - tt) % ciclo + ciclo) % ciclo;
+  sotano(t, { luz: 0.9 });
+  per('nina', { t, x: 330, y: PISO + 40, escala: 2.2, cara: 'enojo', giro: 0.5, ...act('nina', t, [[0, 'parado'], [tt + 0.3, 'brazosArriba'], [tt + 0.9, 'parado'], [tt + 1.9, 'brazosArriba'], [tt + 2.5, 'parado']]) });
+  if (t > tt + 0.5) { for (let i = 0; i <= Math.min(n, 2); i++) { const kk = i < n ? 1 : cl((k - 0.5) / 0.45); if (kk <= 0 || kk >= 1) continue; const x = lerp(360, 960, kk), y = 620 - Math.sin(kk * Math.PI) * 160 + kk * 120; g.save(); g.translate(x, y); g.rotate(kk * 9); O('botella').dibujar(g, { t, x: 0, y: 40, escala: 1.4, enMano: true }); g.restore(); } }
+  sotanoFin(t, { luz: 0.9 });
+  for (let i = 0; i < 2; i++) C.salpicadura(g, t, tt + 0.95 + i * ciclo, 980, 740, 1.2);
+});
+S('A los quince años, le pegó un puñetazo.', (t, u) => {
+  const t0 = T('le pegó un puñetazo.');
+  fondo(L.casa, t, 300);
+  per('hombre', { t, x: 760, y: PISO + 40, escala: 2.2, cara: t > t0 + 0.3 ? 'sorpresa' : 'enojo', giro: -0.45, ...act('hombre', t, [[0, 'parado']], { dir: -1, gestos: [[t0 + 0.25, 'sobresalto']] }) });
+  per('nata', { t, x: 380, y: PISO + 40, escala: 2.2, cara: 'enojo', giro: 0.45, ...act('nata', t, [[0, 'parado']]), ...(t > t0 ? { manoD: [lerp(60, 150, sv(cl((t - t0) / 0.2))), -250] } : {}) });
+  cerrar(L.casa, t, 300);
+  C.etiqueta(g, t, T('A los quince años,') + 0.2, '15 AÑOS', { x: 60, y: 180, tam: 64 });
+});
+S('Él la agarró del cuello.', (t, u) => {
+  sotano(t, { luz: 0.3 });
+  per('nata', { t, x: 540, y: PISO + 660, escala: 3.5, cara: 'angustia', mira: [0.3, 0] });
+  sotanoFin(t, { luz: 0.3 });
+});
+S('Pero ella se demostró que era fuerte,', (t, u) => {
+  fondo(L.casa, t, 300);
+  per('nata', { t, x: 540, y: PISO + 620, escala: 3.4 + u * 0.12, cara: 'decidida', mira: [0, -0.1] });
+  cerrar(L.casa, t, 300);
+});
+S('Y entonces, en junio de 2005,', (t, u) => {
+  fondo(L.jardin, t, u * 80);
+  per('nata', { t, x: 540, y: PISO + 40, escala: 2.2 + u * 0.1, cara: 'asombro', giro: 0.1, ...act('nata', t, [[0, 'parado'], [T('la dejó salir al jardín.'), 'esperanza']]) });
+  cerrar(L.jardin, t, u * 80);
+  C.etiqueta(g, t, T('en junio de 2005,'), 'JUNIO DE 2005', { x: 60, y: 180, tam: 56 });
+  C.etiqueta(g, t, T('Sola.'), 'SOLA', { x: 60, y: 300, tam: 56, fondo: '#3a3f4a' });
+});
+S('Después de cumplir dieciocho, la sacaba con él.', (t, u) => {
+  const dx = 4000 + (t - T('Después de cumplir dieciocho,')) * 90;
+  fondo(L.calleD, t, dx);
+  per('hombre', { t, x: 700, y: PISO + 40, escala: 2.2, cara: 'neutral', giro: 0.55, pose: C.caminar(t + 0.3, { dir: 1, ritmo: 1.6 }) });
+  per('nata', { t, x: 370, y: PISO + 40, escala: 2.2, cara: 'triste', giro: 0.55, pose: C.caminar(t, { dir: 1, ritmo: 1.6 }) });
+  cerrar(L.calleD, t, dx);
+});
+S('Hasta la llevó a esquiar,', (t, u) => {
+  fondo(L.nieve, t, u * 60);
+  per('nata', { t, x: 380, y: PISO + 40, escala: 2.2, cara: 'triste', giro: 0.3, ...act('nata', t, [[0, 'parado']]) });
+  per('hombre', { t, x: 720, y: PISO + 40, escala: 2.2, cara: 'neutral', giro: -0.3, ...act('hombre', t, [[0, 'parado']], { dir: -1 }) });
+  cerrar(L.nieve, t, u * 60);
+  C.etiqueta(g, t, T('cerca de Viena.') - 0.3, 'UNAS HORAS, CERCA DE VIENA', { x: 60, y: 180, tam: 44 });
+});
+S('Ella intentó llamar la atención,', (t, u) => {
+  const t0 = T('Ella intentó llamar la atención,'), dx = 5000;
+  fondo(L.calleD, t, dx);
+  per('gente1', { t, x: 820 - (t - t0) * 110, y: PISO + 70, escala: 2.2, cara: 'neutral', giro: -0.6, pose: C.caminar(t, { dir: -1, ritmo: 1.7 }) });
+  per('nata', { t, x: 420, y: PISO + 40, escala: 2.2, cara: 'angustia', giro: 0.4, ...act('nata', t, [[0, 'senas']]) });
+  per('gente2', { t, x: 1100 - (t - t0) * 140, y: PISO + 90, escala: 2.2, cara: 'neutral', giro: -0.6, pose: C.caminar(t + 0.4, { dir: -1, ritmo: 1.8 }) });
+  cerrar(L.calleD, t, dx);
+  C.etiqueta(g, t, T('Nadie la escuchó.'), 'NADIE LA ESCUCHÓ', { x: 60, y: 180, tam: 50 });
+});
+S('El día que cumplió dieciocho,', (t, u) => {
+  fondo(L.casa, t, 0);
+  per('hombre', { t, x: 760, y: PISO + 40, escala: 2.2, cara: 'neutral', giro: -0.45, ...act('hombre', t, [[0, 'parado']], { dir: -1 }) });
+  per('nata', { t, x: 340, y: PISO + 40, escala: 2.2, cara: 'decidida', giro: 0.45, ...act('nata', t, [[0, 'parado'], [T('Uno de nosotros tiene que morir'), 'senalar']]) });
+  cerrar(L.casa, t);
+  C.etiqueta(g, t, T('El día que cumplió dieciocho,') + 0.2, '18 AÑOS', { x: 60, y: 180, tam: 64 });
+});
+S('"Esto tiene que terminar.', (t, u) => {
+  fondo(L.casa, t, 0);
+  per('nata', { t, x: 540, y: PISO + 640, escala: 3.5 + u * 0.12, cara: 'decidida', mira: [0.3, 0] });
+  cerrar(L.casa, t);
+});
+S('Un día, él le entregó una aspiradora', (t, u) => {
+  fondo(L.jardinE, t, 0);
+  O('coche').dibujar(g, { t, x: 700, y: 1260, escala: 1.25 });
+  O('aspiradora').dibujar(g, { t, x: 300, y: 1330, escala: 1.2 });
+  per('hombre', { t, x: 920, y: PISO + 140, escala: 2.2, cara: 'neutral', giro: -0.45, ...act('hombre', t, [[0, 'senalar']], { dir: -1 }) });
+  per('nata', { t, x: 200, y: PISO + 120, escala: 2.2, cara: 'neutral', giro: 0.45, ...act('nata', t, [[0, 'parado']]) });
+  cerrar(L.jardinE, t);
+});
+S('Sola. Afuera.', (t, u) => {
+  fondo(L.jardinE, t, 120);
+  O('porton').dibujar(g, { t, x: 260, y: 1100, escala: 0.9 });
+  O('coche').dibujar(g, { t, x: 640, y: 1260, escala: 1.25 });
+  per('nata', { t, x: 360, y: PISO + 120, escala: 2.2, cara: 'neutral', giro: -0.3, ...act('nata', t, [[0, 'parado']], { dir: -1 }), mira: [-0.8, 0] });
+  cerrar(L.jardinE, t, 120);
+  C.etiqueta(g, t, T('Afuera.'), 'AFUERA', { x: 60, y: 180, tam: 60 });
+});
+S('Tenía dieciocho años. Y seguía contando.', (t, u) => {
+  fondo(L.jardinE, t, 120);
+  per('nata', { t, x: 540, y: PISO + 640, escala: 3.4 + u * 0.12, cara: 'decidida', mira: [-0.3, 0] });
+  cerrar(L.jardinE, t, 120);
+  C.titular(g, t, T('Y seguía contando.'), 'DÍA 3,096', { y: 240, tam: 120 });
+});
+S('El portón estaba ahí.', (t, u) => {
+  fondo(L.jardin, t, 200);
+  O('porton').dibujar(g, { t, x: 540, y: 1180, escala: 1.4 + u * 0.06 });
+  cerrar(L.jardin, t, 200);
+  C.titular(g, t, T('¿Huirá?'), '¿HUIRÁ?', { y: 300, tam: 150 });
+});
+
+/* ---------------- PARTE 3 ---------------- */
+S('23 de agosto de 2006,', (t, u) => {
+  const t0 = T('23 de agosto de 2006,');
+  fondo(L.jardinE, t, 0);
+  O('coche').dibujar(g, { t, x: 700, y: 1260, escala: 1.25 });
+  O('aspiradora').dibujar(g, { t, x: 560, y: 1330, escala: 1.2, encendida: 1 });
+  per('nata', { t, x: 430, y: PISO + 120, escala: 2.2, cara: 'neutral', giro: 0.45, ...act('nata', t, [[0, 'agachado']]), manoI: [-28, -127] });
+  per('hombre', { t, x: 930, y: PISO + 140, escala: 2.2, cara: 'neutral', giro: -0.45, ...act('hombre', t, [[0, 'parado']], { dir: -1 }), mira: [-0.8, 0.2] });
+  cerrar(L.jardinE, t);
+  C.etiqueta(g, t, t0 + 0.2, '23 DE AGOSTO DE 2006', { x: 60, y: 180, tam: 50 });
+  C.etiqueta(g, t, T('al mediodía.'), 'MEDIODÍA', { x: 60, y: 290, tam: 50, fondo: '#3a3f4a' });
+});
+S('Ocho años después de que la secuestraran,', (t, u) => {
+  fondo(L.jardinE, t, 100);
+  per('nata', { t, x: 540, y: PISO + 640, escala: 3.4 + u * 0.1, cara: 'neutral', mira: [-0.2, 0.3] });
+  cerrar(L.jardinE, t, 100);
+  C.titular(g, t, T('Ocho años después') + 0.2, '8 AÑOS DESPUÉS', { y: 240, tam: 110 });
+});
+S('Estaba en el jardín, limpiando el coche', (t, u) => {
+  fondo(L.jardinE, t, 0);
+  O('coche').dibujar(g, { t, x: 700, y: 1260, escala: 1.25 });
+  O('aspiradora').dibujar(g, { t, x: 560, y: 1330, escala: 1.2, encendida: 1 });
+  per('nata', { t, x: 430, y: PISO + 120, escala: 2.2, cara: 'neutral', giro: 0.45, ...act('nata', t, [[0, 'agachado']]), manoI: [-28, -127] });
+  per('hombre', { t, x: 930, y: PISO + 140, escala: 2.2, cara: 'neutral', giro: -0.45, ...act('hombre', t, [[0, 'parado']], { dir: -1 }), mira: [-0.8, 0.2] });
+  cerrar(L.jardinE, t);
+  C.etiqueta(g, t, T('mirándola, como siempre.') - 0.2, 'VIGILÁNDOLA', { x: 560, y: 300, tam: 48, fondo: '#3a3f4a' });
+});
+S('Sonó el teléfono.', (t, u) => {
+  fondo(L.jardinE, t, 200);
+  per('hombre', { t, x: 560, y: PISO + 480, escala: 2.8, cara: 'sorpresa', giro: -0.2, ...act('hombre', t, [[0, 'pensar']], { dir: -1 }) });
+  O('celular').dibujar(g, { t, x: 594, y: 1020 + 53, escala: 2.4, suena: 1, enMano: true });
+  cerrar(L.jardinE, t, 200);
+});
+S('Y por el ruido de la aspiradora,', (t, u) => {
+  const t0 = T('él se alejó para contestar.');
+  fondo(L.jardinE, t, 0);
+  O('coche').dibujar(g, { t, x: 700, y: 1260, escala: 1.25 });
+  O('aspiradora').dibujar(g, { t, x: 560, y: 1330, escala: 1.2, encendida: 1 });
+  per('nata', { t, x: 430, y: PISO + 120, escala: 2.2, cara: 'neutral', giro: 0.45, ...act('nata', t, [[0, 'agachado'], [t0 + 0.6, 'parado']]), ...(t < t0 + 0.2 ? { manoI: [-28, -127] } : {}), mira: [1, 0] });
+  const sale = cl((t - t0) / 2.2);
+  per('hombre', { t, x: 930 + sale * 420, y: PISO + 140, escala: 2.2, cara: 'neutral', giro: sale > 0 ? 0.6 : -0.45, ...(sale > 0 ? { pose: C.caminar(t, { dir: 1 }) } : act('hombre', t, [[0, 'pensar']], { dir: -1 })) });
+  if (sale <= 0) O('celular').dibujar(g, { t, x: 930, y: 849 + 35, escala: 1.6, suena: 0, enMano: true });
+  cerrar(L.jardinE, t);
+});
+S('Ella dejó la aspiradora encendida.', (t, u) => {
+  fondo(L.jardinE, t, -200);
+  O('aspiradora').dibujar(g, { t, x: 360, y: 1330, escala: 2.0, encendida: 1 });
+  per('nata', { t, x: 760, y: PISO + 420, escala: 2.6, cara: 'decidida', giro: -0.3, ...act('nata', t, [[0, 'parado']], { dir: -1 }), mira: [-0.6, 0.4] });
+  cerrar(L.jardinE, t, -200);
+});
+S('Y corrió.', (t, u) => {
+  const t0 = T('Y corrió.'), dx = (t - t0) * 700;
+  fondo(L.jardin, t, dx);
+  O('porton').dibujar(g, { t, x: 900 - dx, y: 1170, escala: 1.0, abierta: 1 });
+  per('nata', { t, x: 420, y: PISO + 40, escala: 2.2, cara: 'esfuerzo', giro: 0.6, pose: C.caminar(t, { dir: 1, ritmo: 3.4, amp: 42 }) });
+  cerrar(L.jardin, t, dx);
+});
+S('Ella se dijo a sí misma:', (t, u) => {
+  const sh = Math.sin(t * 31) * 5;
+  fondo(L.jardin, t, 3000 + t * 500);
+  per('nata', { t, x: 540 + sh, y: PISO + 600, escala: 3.3, cara: 'esfuerzo', giro: 0.4, pose: C.caminar(t, { dir: 1, ritmo: 3.4, amp: 42 }) });
+  cerrar(L.jardin, t, 3000 + t * 500);
+  C.titular(g, t, T('"¡Corre!') + 0.1, '¡CORRE!', { y: 260, tam: 150 });
+});
+S('Doscientos metros por los jardines', (t, u) => {
+  const t0 = T('Doscientos metros'), dx = (t - t0) * 600, cruces = [800, 2000, 3200];
+  fondo(L.jardin, t, 6000 + dx);
+  let salto = 0;
+  for (const cx of cruces) { const x = cx - dx; O('porton').dibujar(g, { t, x, y: 1170, escala: 1.0 }); const d = (x - 460) / 300; if (Math.abs(d) < 1) salto = Math.max(salto, Math.cos(d * Math.PI / 2)); }
+  per('nata', { t, x: 460, y: PISO + 40 - salto * 280, escala: 2.2, cara: 'esfuerzo', giro: 0.6, sombra: salto < 0.1, pose: C.caminar(t, { dir: 1, ritmo: 3.4, amp: 42 }) });
+  cerrar(L.jardin, t, 6000 + dx);
+  C.etiqueta(g, t, t0 + 0.2, '200 METROS', { x: 60, y: 180, tam: 60 });
+});
+S('Le pedía a la gente que llamara', (t, u) => {
+  const t0 = T('Le pedía a la gente');
+  fondo(L.calleD, t, 6000);
+  per('gente2', { t, x: 820 - (t - t0) * 120, y: PISO + 70, escala: 2.2, cara: 'neutral', giro: -0.6, pose: C.caminar(t, { dir: -1, ritmo: 1.8 }) });
+  per('nata', { t, x: 400, y: PISO + 40, escala: 2.2, cara: 'angustia', giro: 0.4, ...act('nata', t, [[0, 'senas']]) });
+  per('gente1', { t, x: 980, y: PISO + 90, escala: 2.2, cara: 'duda', giro: -0.4, ...act('gente1', t, [[0, 'parado']], { dir: -1, gestos: [[T('Nadie le hacía caso.'), 'negar']] }) });
+  cerrar(L.calleD, t, 6000);
+  C.etiqueta(g, t, T('Nadie le hacía caso.'), 'NADIE LE HIZO CASO', { x: 60, y: 180, tam: 48 });
+});
+S('Poco después, tocó la ventana', (t, u) => {
+  fondo(L.jardin, t, 9000);
+  O('casaV').dibujar(g, { t, x: 640, y: 1110, escala: 0.95, corte: 0 });
+  per('vecina', { t, x: 830, y: PISO + 60, escala: 2.2, cara: 'sorpresa', giro: -0.45, ...act('vecina', t, [[0, 'parado']], { dir: -1 }) });
+  per('nata', { t, x: 360, y: PISO + 60, escala: 2.2, cara: 'angustia', giro: 0.45, ...act('nata', t, [[0, 'senas']]) });
+  cerrar(L.jardin, t, 9000);
+  C.etiqueta(g, t, T('vecina de setenta y un años.'), 'VECINA · 71 AÑOS', { x: 60, y: 180, tam: 50 });
+});
+S('La vecina llamó a la policía.', (t, u) => {
+  fondo(L.casa, t, 600);
+  O('mesa').dibujar(g, { t, x: 360, y: PISO + 30, escala: 1.0 });
+  O('telefono').dibujar(g, { t, x: 360, y: PISO + 30 - 150, escala: 1.1 });
+  per('vecina', { t, x: 660, y: PISO + 40, escala: 2.2, cara: 'miedo', giro: -0.4, ...act('vecina', t, [[0, 'pensar']], { dir: -1 }) });
+  cerrar(L.casa, t, 600);
+});
+S('Y en minutos, ya estaban ahí.', (t, u) => {
+  const t0 = T('Y en minutos,'), ent = cl((t - t0) / 1.8);
+  fondo(L.jardin, t, 9000);
+  per('nata', { t, x: 360, y: PISO + 60, escala: 2.2, cara: 'angustia', giro: 0.45, ...act('nata', t, [[0, 'parado']]) });
+  per('poli', { t, x: 1300 - ent * 520, y: PISO + 60, escala: 2.2, cara: 'neutral', giro: ent < 1 ? -0.6 : -0.45, ...(ent < 1 ? { pose: C.caminar(t, { dir: -1 }) } : act('poli', t, [[0, 'parado']], { dir: -1 })) });
+  cerrar(L.jardin, t, 9000);
+});
+S('Silencio.', (t, u) => {
+  fondo(L.jardin, t, 9200);
+  per('nata', { t, x: 540, y: PISO + 640, escala: 3.5 + u * 0.1, cara: 'agotada', mira: [0, 0.2] });
+  cerrar(L.jardin, t, 9200);
+  g.save(); g.fillStyle = `rgba(10,10,20,${0.35 * (1 - u)})`; g.fillRect(0, 0, W, HH); g.restore();
+});
+S('Dijo su nombre.', (t, u) => {
+  fondo(L.jardin, t, 9200);
+  per('nata', { t, x: 540, y: PISO + 640, escala: 3.6, cara: 'decidida', mira: [0.3, 0] });
+  cerrar(L.jardin, t, 9200);
+  C.titular(g, t, T('Natascha Kampusch.', { vez: 2 }), 'NATASCHA KAMPUSCH', { y: 250, tam: 100 });
+});
+S('La identificaron por una cicatriz', (t, u) => {
+  fondo(L.ofi, t, 300);
+  cerrar(L.ofi, t, 300);
+  C.documento(g, t, T('La identificaron por una cicatriz') - 0.2, { titulo: 'IDENTIFICACIÓN', texto: '', y: 860, w: 920, h: 760 });
+  C.etiqueta(g, t, T('La identificaron por una cicatriz') + 0.4, '1. CICATRIZ', { x: 150, y: 700, tam: 56 });
+  C.etiqueta(g, t, T('pasaporte en la casa.'), '2. PASAPORTE', { x: 150, y: 840, tam: 56 });
+  C.etiqueta(g, t, T('Y el ADN.'), '3. ADN', { x: 150, y: 980, tam: 56 });
+});
+S('Tres mil noventa y seis días después,', (t, u) => {
+  fondo(L.jardin, t, 9300);
+  per('nata', { t, x: 540, y: PISO + 300, escala: 2.6, cara: 'alivio', ...act('nata', t, [[0, 'esperanza']]) });
+  cerrar(L.jardin, t, 9300);
+  contador(t, T('Tres mil noventa y seis días después,'), T('Tres mil noventa y seis días después,', { fin: true }), 1, 3096, 240, ' DÍAS');
+  C.sello(g, t, T('Natascha estaba libre.') + 0.3, 'LIBRE', { y: 560, x: 540 });
+});
+S('Su mamá abrió los brazos.', (t, u) => {
+  const t0 = T('Su mamá abrió los brazos.'), ab = sv(cl((t - t0) / 0.7)), lleg = sv(cl((t - T('Y Natascha dijo:')) / 1.4));
+  fondo(L.ofi, t, 900);
+  per('mama', { t, x: 700, y: PISO + 40, escala: 2.2, cara: 'llanto', giro: -0.45, ...act('mama', t, [[0, 'parado']], { dir: -1 }), manoI: [lerp(-60, -130, ab), lerp(-150, -230, ab)], manoD: [lerp(60, 130, ab), lerp(-150, -230, ab)] });
+  per('nata', { t, x: lerp(260, 520, lleg), y: PISO + 40, escala: 2.2, cara: 'llanto', giro: 0.45, ...(lleg > 0 && lleg < 1 ? { pose: C.caminar(t, { dir: 1 }) } : act('nata', t, [[0, 'parado']])) });
+  cerrar(L.ofi, t, 900);
+});
+S('Pero esa misma noche,', (t, u) => {
+  const dx = 7000 + u * 120;
+  fondo(L.calleN, t, dx);
+  cerrar(L.calleN, t, dx);
+  C.etiqueta(g, t, T('Pero esa misma noche,') + 0.2, 'ESA MISMA NOCHE', { x: 60, y: 180, tam: 52, fondo: '#3a3f4a' });
+  C.sello(g, t, T('Sin juicio.'), 'SIN JUICIO', { y: 620, x: 540 });
+});
+S('Y entonces el mundo quiso un cuento simple.', (t, u) => {
+  fondo(L.ofi, t, 1500);
+  cerrar(L.ofi, t, 1500);
+  C.titular(g, t, T('Un monstruo y una víctima.') + 0.1, 'UN MONSTRUO', { y: 600, tam: 120, color: '#ff6a5a' });
+  C.titular(g, t, T('Un monstruo y una víctima.') + 0.8, 'Y UNA VÍCTIMA', { y: 780, tam: 120, color: '#ffffff' });
+  C.titular(g, t, T('Y entonces el mundo') + 0.2, 'UN CUENTO SIMPLE', { y: 260, tam: 100 });
+});
+S('Pero ella dijo una frase que nadie entendió:', (t, u) => {
+  fondo(L.tarde, t, 0);
+  per('nata', { t, x: 540, y: PISO + 640, escala: 3.5 + u * 0.12, cara: 'triste', mira: [0.2, 0.2] });
+  cerrar(L.tarde, t, 0);
+  C.titular(g, t, T('"Lo lloro".'), '«LO LLORO»', { y: 260, tam: 130 });
+});
+S('Si solo lo hubiera odiado,', (t, u) => {
+  fondo(L.tarde, t, 100);
+  per('nata', { t, x: 540, y: PISO + 260, escala: 2.5, cara: 'tranquila', ...act('nata', t, [[0, 'pensar']]) });
+  cerrar(L.tarde, t, 100);
+});
+S('Y empezaron las cartas de odio.', (t, u) => {
+  const t0 = T('Y empezaron las cartas de odio.');
+  fondo(L.casaN, t, 0);
+  per('nata', { t, x: 540, y: PISO + 40, escala: 2.2, cara: 'triste', ...act('nata', t, [[0, 'encogido']]) });
+  for (let i = 0; i < 9; i++) { const ti = t0 + i * 0.22; if (t < ti) continue; const k = cl((t - ti) / 0.9), x = 120 + C.hash(i * 3.3) * 840, y = lerp(-120, 300 + C.hash(i * 7.1) * 900, sv(k)); g.save(); g.translate(x, y); g.rotate((C.hash(i * 5.7) - 0.5) * 0.9); O('carta').dibujar(g, { t, x: 0, y: 0, escala: 1.2, enMano: true }); g.restore(); }
+  cerrar(L.casaN, t, 0);
+});
+S('No lo explicamos.', (t, u) => {
+  fondo(L.casa, t, 0);
+  O('escritorio').dibujar(g, { t, x: 540, y: PISO + 40, escala: 1.4, dentro: [(gg, a) => P('nata').dibujar(gg, { t, x: a.x, y: a.y, escala: a.escala, cara: 'decidida', pose: sentado, mira: [0.2, 0.6] })] });
+  cerrar(L.casa, t);
+  C.etiqueta(g, t, T('Ella escribió su libro'), 'SU LIBRO', { x: 60, y: 180, tam: 60 });
+});
+S('En sus palabras:', (t, u) => {
+  fondo(L.casa, t, 200);
+  per('nata', { t, x: 540, y: PISO + 640, escala: 3.4 + u * 0.12, cara: 'tranquila', mira: [0.1, -0.1] });
+  cerrar(L.casa, t, 200);
+});
+S('Tres mil noventa y seis días. Una aspiradora.', (t, u) => {
+  const pop = (fr, d = 0) => C.rebote(cl((t - T(fr) - d) / 0.4));
+  sotano(t, { luz: 0.6 });
+  const a = pop('Una aspiradora.'), b = pop('Una llamada.');
+  if (a > 0) O('aspiradora').dibujar(g, { t, x: 300, y: 1100, escala: 1.6 * a });
+  if (b > 0) O('celular').dibujar(g, { t, x: 800, y: 1080, escala: 3.0 * b, suena: 1, enMano: true });
+  sotanoFin(t, { luz: 0.6 });
+  C.titular(g, t, T('Una aspiradora.') - 1.6, '3,096 DÍAS', { y: 260, tam: 130 });
+  C.titular(g, t, T('Y una frase que nadie entendió.') + 0.3, '«LO LLORO»', { y: 520, tam: 110, color: '#ffffff' });
+});
+S('Esta fue la historia', (t, u) => {
+  fondo(L.tarde, t, u * 60);
+  per('nata', { t, x: 540, y: PISO + 40, escala: 2.1, cara: 'tranquila', ...act('nata', t, [[0, 'esperanza']]) });
+  cerrar(L.tarde, t, u * 60);
+  C.titular(g, t, T('Esta fue la historia') + 0.3, 'NATASCHA KAMPUSCH', { y: 240, tam: 96 });
+});
+
+for (const s of SHOTS) s.t = s.fr === 'Desafortunadamente, esta niña' ? 0 : C.cuando(s.fr) - 0.12;
+SHOTS.sort((a, b) => a.t - b.t);
+SHOTS.forEach((s, i) => { s.fin = i + 1 < SHOTS.length ? SHOTS[i + 1].t : s.t + 6; });
+
+window.renderAt = t => {
+  g.limpiar();
+  let k = 0; for (let i = 0; i < SHOTS.length; i++) if (SHOTS[i].t <= t) k = i;
+  const s = SHOTS[k], u = cl((t - s.t) / Math.max(0.5, s.fin - s.t));
+  g.save(); s.fn(t, u); g.restore();
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  C.subtitulos(g, t);
+};
+window.listo = true;
+</script></body></html>

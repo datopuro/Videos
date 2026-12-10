@@ -7,6 +7,8 @@ Un repo, dos proyectos separados. Cada uno solo usa su carpeta.
 | `dato-puro/kit/` | Dato Puro (divulgación, videos verticales) |
 | `historias/kit/` | Canal de historias animadas |
 
+**¿Vas a producir un video de Dato Puro y no viste el chat original (por ejemplo Muse)?** Empieza por [`dato-puro/LEEME.md`](dato-puro/LEEME.md): reglas, flujo, documentos y qué leer en qué orden.
+
 ## Restaurar en un chat nuevo de Claude
 
 Dato Puro:

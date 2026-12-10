@@ -1,0 +1,333 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__THREE__</script>
+<script>__KIT__</script>
+<script>__MOD:transiciones__</script>
+<script>
+const T = window.THREE;
+const D = __DATA__; K.datos(D);
+const S = K.S, W = K.wt, PI = Math.PI, TAU = PI * 2, L = K.lerp, cl = K.clamp;
+const fin = b => { const s = D.bloques[b].segmentos; return s[s.length - 1].fin; };
+const SG = (b, i) => D.bloques[b].segmentos[i].ini;
+const ids = ['01', '02', '03', '04', '05', '06', '07', '08'];
+const C = ids.slice(1).map((b, i) => (fin(ids[i]) + S(b)) / 2);
+const { renderer, scene, cam, composer } = K.tres({ bloom: [0.15, 0.3, 0.98], fov: 32, exposicion: 0.85, cerca: 0.1, lejos: 400, fondo: 0xe9e3d8 });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+const OV = K.capa2D(), g = OV;
+const SUB = K.subtitulos('limpio', '#ff7a3d');
+const tDesc = W('06', 'motor') - 0.2;
+const TR = K.transiciones([
+  { t: C[0], tipo: 'diagonal', d: 0.5, color: '#203047' },
+  { t: C[1], tipo: 'flash', d: 0.3, color: '#ffffff' },
+  { t: C[2], tipo: 'barrido', d: 0.5, color: '#203047' },
+  { t: C[3], tipo: 'diagonal', d: 0.5, color: '#203047' },
+  { t: C[4], tipo: 'cortina', d: 0.5, color: '#203047' },
+  { t: tDesc, tipo: 'fundido', d: 0.3, color: '#e9e3d8' },
+  { t: C[5], tipo: 'flash', d: 0.3, color: '#ff4d4d' },
+  { t: C[6], tipo: 'iris', d: 0.5, color: '#203047' },
+]);
+const ss = (a, b, x) => { const u = cl((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const ap = (t, t0, d = 0.3) => K.ap(t, t0, d);
+const V = (x, y, z) => new T.Vector3(x, y, z);
+const NAR = '#ff7a3d', AZ = '#2f6fe0', AM = '#ffc53d', TIN = '#203047', VE = '#1fae7a', RJ = '#e5484d';
+const lienzoTex = (w, h, f) => { const c = K.lienzo(w, h), q = c.getContext('2d'); f(q, w, h); return K.texDe(c); };
+const tx = (s, x, y, fs, col, a = 1, al = 'center', peso = 800) => K.txt(g, s, x, y, fs, col, a, peso, al);
+const etq = (s, x, y, a, o = {}) => K.etiqueta(g, s, x, y, a, o);
+const pild = (s, x, y, a, fondo, col = '#fff', fs = 40) => { if (a <= 0.01) return; g.save(); g.font = `800 ${fs}px Inter`; const w = g.measureText(s).width + 52; x = cl(x, w / 2 + 30, K.W - w / 2 - 30); g.globalAlpha = a; g.fillStyle = fondo; g.shadowColor = 'rgba(0,0,0,0.25)'; g.shadowBlur = 16; g.shadowOffsetY = 6; g.beginPath(); g.roundRect(x - w / 2, y - fs * 0.98, w, fs * 1.5, fs * 0.75); g.fill(); g.shadowColor = 'transparent'; g.fillStyle = col; g.textAlign = 'center'; g.fillText(s, x, y); g.restore(); };
+const fuente = (s, a) => etq('fuente: ' + s, 540, 1330, a, { fs: 24 });
+const flecha2 = (x1, y1, x2, y2, col, a, lw = 12) => { if (a <= 0.01) return; const an = Math.atan2(y2 - y1, x2 - x1), h = lw * 2.4; g.save(); g.globalAlpha = a; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.shadowColor = 'rgba(0,0,0,0.25)'; g.shadowBlur = 8; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - Math.cos(an) * h * 0.8, y2 - Math.sin(an) * h * 0.8); g.stroke(); g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - Math.cos(an - 0.45) * h * 1.3, y2 - Math.sin(an - 0.45) * h * 1.3); g.lineTo(x2 - Math.cos(an + 0.45) * h * 1.3, y2 - Math.sin(an + 0.45) * h * 1.3); g.closePath(); g.fill(); g.restore(); };
+const pj = v => K.proy(v);
+
+// ---------- escena ----------
+scene.background = lienzoTex(16, 512, (q, w, h) => { const gr = q.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#bcd6ee'); gr.addColorStop(0.55, '#f2e6d6'); gr.addColorStop(1, '#e9e3d8'); q.fillStyle = gr; q.fillRect(0, 0, w, h); });
+scene.fog = new T.Fog(0xece4d8, 40, 140);
+scene.add(new T.HemisphereLight(0xffffff, 0xb8a48c, 0.75));
+const sol = new T.DirectionalLight(0xfff3e2, 1.8); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); Object.assign(sol.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 60 }); sol.shadow.bias = -0.0004; scene.add(sol); scene.add(sol.target);
+const piso = new T.Mesh(new T.PlaneGeometry(600, 600).rotateX(-PI / 2), new T.MeshStandardMaterial({ color: 0xe4dccf, roughness: 0.95 })); piso.receiveShadow = true; scene.add(piso);
+const M = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55 }, o));
+const caja = (w, h, d, m, r = 0.08) => { const s = new T.Shape(); const x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); const ge = new T.ExtrudeGeometry(s, { depth: d - 2 * r, bevelEnabled: true, bevelThickness: r, bevelSize: r * 0.6, bevelSegments: 3, curveSegments: 4 }); ge.translate(0, 0, -(d - 2 * r) / 2); const me = new T.Mesh(ge, m); me.castShadow = me.receiveShadow = true; return me; };
+
+// mesa de taller
+const MESA = new T.Group(); scene.add(MESA);
+{
+  const madera = lienzoTex(512, 256, (q, w, h) => { q.fillStyle = '#c99a63'; q.fillRect(0, 0, w, h); const r = Math.random; for (let i = 0; i < 70; i++) { q.strokeStyle = `rgba(120,80,40,${0.08 + (i % 5) * 0.03})`; q.lineWidth = 1 + (i % 3); q.beginPath(); const y = (i * 37) % h; q.moveTo(0, y); for (let x = 0; x <= w; x += 32) q.lineTo(x, y + Math.sin(x * 0.02 + i) * 4); q.stroke(); } });
+  const top = caja(13, 0.5, 6.4, new T.MeshStandardMaterial({ map: madera, roughness: 0.7 }), 0.1); top.position.set(0, 2.75, 0); MESA.add(top);
+  for (const [x, z] of [[-6, -2.8], [6, -2.8], [-6, 2.8], [6, 2.8]]) { const p = caja(0.4, 2.5, 0.4, M(0x6b4a2e)); p.position.set(x, 1.25, z); MESA.add(p); }
+  const pared = new T.Mesh(new T.PlaneGeometry(40, 14), M(0xd9cbb7)); pared.position.set(0, 7, -5); pared.receiveShadow = true; MESA.add(pared);
+}
+const ALTO = 3.0;
+
+// batería del coche
+function bateriaCoche(etiqueta = '12 V') {
+  const b = new T.Group();
+  const cuerpo = caja(2.6, 1.55, 1.7, M(0x2b2f36, { roughness: 0.5 }), 0.06); cuerpo.position.y = 0.78; b.add(cuerpo);
+  const tapa = caja(2.66, 0.22, 1.76, M(0x3d434d, { roughness: 0.45 }), 0.05); tapa.position.y = 1.62; b.add(tapa);
+  const lab = lienzoTex(512, 256, (q, w, h) => { q.fillStyle = '#f2f2f2'; q.fillRect(0, 0, w, h); q.fillStyle = '#ff7a3d'; q.fillRect(0, 0, w, 40); q.fillStyle = '#203047'; q.font = '900 120px Inter'; q.textAlign = 'center'; q.fillText(etiqueta, w / 2, 170); q.font = '700 30px Inter'; q.fillText('batería de plomo-ácido', w / 2, 225); });
+  const pl = new T.Mesh(new T.PlaneGeometry(1.9, 0.95), new T.MeshStandardMaterial({ map: lab, roughness: 0.6 })); pl.position.set(0, 0.8, 0.861); b.add(pl);
+  const term = [];
+  for (const [x, col] of [[0.85, 0xd8343c], [-0.85, 0x1d1f24]]) {
+    const base = new T.Mesh(new T.CylinderGeometry(0.16, 0.18, 0.2, 20), M(0x9aa1a8, { metalness: 0.7, roughness: 0.35 })); base.position.set(x, 1.83, 0.45); base.castShadow = true; b.add(base);
+    const cap = new T.Mesh(new T.CylinderGeometry(0.22, 0.24, 0.1, 20), M(col)); cap.position.set(x, 1.76, 0.45); b.add(cap);
+    term.push(V(x, 1.95, 0.45));
+  }
+  const asa = new T.Mesh(new T.TorusGeometry(0.55, 0.05, 8, 24, PI), M(0x1d1f24)); asa.position.set(0, 1.75, -0.35); b.add(asa);
+  const ojo = new T.Mesh(new T.CircleGeometry(0.12, 20).rotateX(-PI / 2), M(0x1fae7a, { emissive: 0x0f6b49, emissiveIntensity: 0.6 })); ojo.position.set(0, 1.74, 0.35); b.add(ojo);
+  b.userData.term = term; b.userData.ojo = ojo;
+  return b;
+}
+// batería de taladro (genérica)
+function bateriaTaladro() {
+  const b = new T.Group();
+  const cuerpo = caja(1.25, 0.75, 1.6, M(0x3a3f4a, { roughness: 0.6 }), 0.12); cuerpo.position.y = 0.38; b.add(cuerpo);
+  const banda = caja(1.27, 0.18, 1.62, M(0xff7a3d), 0.06); banda.position.y = 0.66; b.add(banda);
+  const riel = caja(0.8, 0.42, 1.3, M(0x2a2e36), 0.06); riel.position.set(0, 0.95, -0.05); b.add(riel);
+  const boton = caja(0.36, 0.14, 0.22, M(0xff7a3d), 0.04); boton.position.set(0, 0.62, 0.84); b.add(boton);
+  const leds = [];
+  for (let i = 0; i < 4; i++) { const l = new T.Mesh(new T.BoxGeometry(0.12, 0.05, 0.06), new T.MeshStandardMaterial({ color: 0x3be38a, emissive: 0x3be38a, emissiveIntensity: 1.5 })); l.position.set(-0.27 + i * 0.18, 0.3, 0.83); b.add(l); leds.push(l); }
+  const lab = lienzoTex(256, 128, (q, w, h) => { q.fillStyle = '#3a3f4a'; q.fillRect(0, 0, w, h); q.fillStyle = '#ffffff'; q.font = '900 74px Inter'; q.textAlign = 'center'; q.fillText('18 V', w / 2, 92); });
+  const pl = new T.Mesh(new T.PlaneGeometry(0.8, 0.4), new T.MeshStandardMaterial({ map: lab })); pl.position.set(0.64, 0.38, 0.1); pl.rotation.y = PI / 2; b.add(pl);
+  const pins = []; for (const z of [0.35, -0.35]) { const p = new T.Mesh(new T.BoxGeometry(0.06, 0.12, 0.25), M(0xd0b060, { metalness: 0.8, roughness: 0.3 })); p.position.set(z > 0 ? 0.2 : -0.2, 1.2, 0.2); b.add(p); pins.push(V(z > 0 ? 0.2 : -0.2, 1.26, 0.2)); }
+  b.userData.leds = leds; b.userData.term = pins;
+  return b;
+}
+function pinza(col) { const p = new T.Group(); const m = M(col, { roughness: 0.45 }); const a = caja(0.18, 0.1, 0.55, m, 0.04); a.position.set(0, 0.06, 0); a.rotation.x = 0.25; p.add(a); const b = caja(0.18, 0.1, 0.55, m, 0.04); b.position.set(0, -0.06, 0); b.rotation.x = -0.25; p.add(b); const d = new T.Mesh(new T.BoxGeometry(0.16, 0.04, 0.16), M(0xb0b6bc, { metalness: 0.8 })); d.position.set(0, 0, 0.3); p.add(d); return p; }
+// cable con partículas
+function cable(col, n = 26) {
+  const o = { col, curva: null, mesh: new T.Mesh(new T.BufferGeometry(), M(col, { roughness: 0.4 })), dots: new T.InstancedMesh(new T.SphereGeometry(0.06, 8, 6), new T.MeshStandardMaterial({ color: 0xfff1a8, emissive: 0xffd23f, emissiveIntensity: 2.5 }), n), p1: pinza(col), p2: pinza(col) };
+  o.mesh.castShadow = true; scene.add(o.mesh, o.dots, o.p1, o.p2); o.n = n;
+  o.set = (pts, flujo, fase, vis = 1) => {
+    o.mesh.visible = o.dots.visible = o.p1.visible = o.p2.visible = vis > 0;
+    if (!vis) return;
+    o.curva = new T.CatmullRomCurve3(pts); o.mesh.geometry.dispose(); o.mesh.geometry = new T.TubeGeometry(o.curva, 48, 0.055, 8, false);
+    const m4 = new T.Matrix4(); for (let i = 0; i < n; i++) { const u = ((i / n + fase) % 1 + 1) % 1; const p = o.curva.getPointAt(u); const s = flujo > 0.02 ? 0.6 + 0.8 * flujo : 0; m4.compose(p, new T.Quaternion(), V(s, s, s)); o.dots.setMatrixAt(i, m4); } o.dots.instanceMatrix.needsUpdate = true;
+    const a = pts[0], b = pts[pts.length - 1];
+    o.p1.position.copy(a); o.p1.lookAt(pts[1]); o.p2.position.copy(b); o.p2.lookAt(pts[pts.length - 2]);
+  };
+  return o;
+}
+
+// --- zona A: mesa
+const BC = bateriaCoche(); BC.position.set(1.2, ALTO, 0); MESA.add(BC);
+const BT = bateriaTaladro(); BT.position.set(-1.75, ALTO, 0.6); BT.rotation.y = 0.35; MESA.add(BT);
+const cR = cable(0xd8343c), cN = cable(0x1d1f24);
+// motor de arranque
+const MOT = new T.Group(); MOT.position.set(4.6, ALTO, 0.2); MESA.add(MOT);
+let pinon;
+{
+  const cuerpo = new T.Mesh(new T.CylinderGeometry(0.55, 0.55, 1.7, 28).rotateZ(PI / 2), M(0x8e959c, { metalness: 0.7, roughness: 0.35 })); cuerpo.position.y = 0.6; cuerpo.castShadow = true; MOT.add(cuerpo);
+  const sol_ = new T.Mesh(new T.CylinderGeometry(0.3, 0.3, 1.1, 22).rotateZ(PI / 2), M(0xb8bec4, { metalness: 0.7, roughness: 0.3 })); sol_.position.set(-0.1, 1.28, 0); sol_.castShadow = true; MOT.add(sol_);
+  const brida = new T.Mesh(new T.CylinderGeometry(0.7, 0.7, 0.14, 28).rotateZ(PI / 2), M(0x6b7178, { metalness: 0.6 })); brida.position.set(-0.92, 0.6, 0); MOT.add(brida);
+  pinon = new T.Group(); pinon.position.set(-1.25, 0.6, 0); MOT.add(pinon);
+  const pc = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 0.28, 18).rotateZ(PI / 2), M(0xd0b060, { metalness: 0.8, roughness: 0.3 })); pinon.add(pc);
+  for (let i = 0; i < 10; i++) { const d = new T.Mesh(new T.BoxGeometry(0.28, 0.1, 0.1), M(0xd0b060, { metalness: 0.8, roughness: 0.3 })); const a = i / 10 * TAU; d.position.set(0, Math.cos(a) * 0.26, Math.sin(a) * 0.26); d.rotation.x = a; pinon.add(d); }
+  for (let i = 0; i < 6; i++) { const al = new T.Mesh(new T.BoxGeometry(0.04, 0.04, 1.2), M(0x5a6068)); al.position.set(0.3, 0.6 + Math.cos(i) * 0.56, Math.sin(i) * 0.56); }
+}
+const cM = cable(0xd8343c, 40);
+
+// --- zona T: tanques (analogía)
+const TX = 40;
+const TAN = new T.Group(); TAN.position.set(TX, 0, 0); scene.add(TAN);
+function tanque(r, h, colAgua) {
+  const g_ = new T.Group();
+  const vid = new T.Mesh(new T.CylinderGeometry(r, r, h, 40, 1, true), new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, roughness: 0.1, side: T.DoubleSide, depthWrite: false }));
+  vid.position.y = h / 2 + 0.2; g_.add(vid);
+  const base = new T.Mesh(new T.CylinderGeometry(r + 0.12, r + 0.16, 0.22, 40), M(0x3d434d)); base.position.y = 0.11; base.castShadow = true; base.receiveShadow = true; g_.add(base);
+  const aro = new T.Mesh(new T.TorusGeometry(r + 0.02, 0.05, 8, 40).rotateX(PI / 2), M(0x3d434d)); aro.position.y = h + 0.2; g_.add(aro);
+  const agua = new T.Mesh(new T.CylinderGeometry(r - 0.04, r - 0.04, 1, 40), new T.MeshStandardMaterial({ color: colAgua, transparent: true, opacity: 0.85, roughness: 0.2, emissive: colAgua, emissiveIntensity: 0.15 }));
+  agua.position.y = 0.7; g_.add(agua);
+  const sup = new T.Mesh(new T.CircleGeometry(r - 0.04, 40).rotateX(-PI / 2), new T.MeshStandardMaterial({ color: 0xbfe0ff, transparent: true, opacity: 0.9, roughness: 0.1, emissive: 0x5aa0ff, emissiveIntensity: 0.25 })); g_.add(sup);
+  g_.userData = { r, h, agua, sup, vid, aro, base };
+  g_.nivel = n => { const hh = Math.max(0.02, n * h); agua.scale.y = hh; agua.position.y = 0.2 + hh / 2; sup.position.y = 0.2 + hh + 0.001; };
+  g_.ancho = k => { g_.scale.set(k, 1, k); };
+  TAN.add(g_); return g_;
+}
+const TK1 = tanque(0.9, 6, 0x2f6fe0), TK2 = tanque(1.6, 6, 0x2f6fe0);
+TK1.position.set(-1.9, 0, 0); TK2.position.set(1.9, 0, 0);
+const tubo = new T.Mesh(new T.CylinderGeometry(0.22, 0.22, 2.6, 20).rotateZ(PI / 2), new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false })); tubo.position.set(-0.45, 0.55, 0); TAN.add(tubo);
+const valv = new T.Mesh(new T.CylinderGeometry(0.3, 0.3, 0.5, 16), M(0xff7a3d)); valv.position.set(-0.45, 0.55, 0); valv.rotation.x = PI / 2; TAN.add(valv);
+const NG = 40, gotas = new T.InstancedMesh(new T.SphereGeometry(0.09, 8, 6), new T.MeshStandardMaterial({ color: 0x9fd0ff, emissive: 0x2f6fe0, emissiveIntensity: 0.8 }), NG); TAN.add(gotas);
+function flujoTubo(f, fase) { const m4 = new T.Matrix4(), q = new T.Quaternion(); const x0 = TK1.position.x + TK1.userData.r * TK1.scale.x * 0.7, x1 = TK2.position.x - TK2.userData.r * TK2.scale.x * 0.7; for (let i = 0; i < NG; i++) { const u = ((i / NG + fase) % 1 + 1) % 1; const s = f > 0.02 ? 0.5 + 0.9 * f : 0; m4.compose(V(L(x0, x1, u), 0.55 + 0.07 * Math.sin(i * 2.3), 0.08 * Math.cos(i * 3.1)), q, V(s * 1.6, s, s)); gotas.setMatrixAt(i, m4); } gotas.instanceMatrix.needsUpdate = true; }
+
+// --- zona B: dos baterías de coche (otro coche)
+const BX = 80;
+const PUENTE = new T.Group(); PUENTE.position.set(BX, 0, 0); scene.add(PUENTE);
+const piso2 = caja(10, 0.3, 5, M(0xcfc6b8), 0.08); piso2.position.set(0, 0.15, 0); PUENTE.add(piso2);
+const BD = bateriaCoche('12 V'); BD.position.set(-1.9, 0.3, 0); PUENTE.add(BD);
+const BY = bateriaCoche('12 V'); BY.position.set(1.9, 0.3, 0); PUENTE.add(BY);
+const cR2 = cable(0xd8343c), cN2 = cable(0x1d1f24);
+
+// --- zona E: computadora del coche
+const EX = 120;
+const ECU = new T.Group(); ECU.position.set(EX, 0, 0); scene.add(ECU);
+{
+  const piso3 = caja(10, 0.3, 5, M(0xcfc6b8), 0.08); piso3.position.set(0, 0.15, 0); ECU.add(piso3);
+  const cuerpo = caja(2.6, 0.7, 2.0, M(0xb8bec4, { metalness: 0.75, roughness: 0.3 }), 0.08); cuerpo.position.set(1.2, 0.65, 0); ECU.add(cuerpo);
+  for (let i = 0; i < 8; i++) { const a = caja(2.3, 0.18, 0.08, M(0xa0a7ae, { metalness: 0.75, roughness: 0.35 }), 0.02); a.position.set(1.2, 1.08, -0.84 + i * 0.24); ECU.add(a); }
+  const con = caja(0.9, 0.45, 0.4, M(0x1d1f24), 0.05); con.position.set(-0.25, 0.6, 0.45); ECU.add(con);
+  const lab = lienzoTex(256, 128, (q, w, h) => { q.fillStyle = '#ffffff'; q.fillRect(0, 0, w, h); q.fillStyle = '#203047'; q.font = '800 34px Inter'; q.textAlign = 'center'; q.fillText('computadora', w / 2, 52); q.fillText('del coche', w / 2, 96); });
+  const pl = new T.Mesh(new T.PlaneGeometry(1.2, 0.6), new T.MeshStandardMaterial({ map: lab })); pl.position.set(1.2, 0.66, 1.011); ECU.add(pl);
+}
+const BT2 = bateriaTaladro(); BT2.position.set(-3, 0.3, 0.2); BT2.rotation.y = 0.5; ECU.add(BT2);
+const cE1 = cable(0xd8343c, 30), cE2 = cable(0x1d1f24, 30);
+const NCH = 60, chisp = new T.InstancedMesh(new T.BoxGeometry(0.03, 0.03, 0.22), new T.MeshStandardMaterial({ color: 0xffe9a0, emissive: 0xffb02e, emissiveIntensity: 3 }), NCH); scene.add(chisp);
+const humoM = new T.MeshStandardMaterial({ color: 0x555a63, transparent: true, opacity: 0.35, depthWrite: false });
+const humos = []; for (let i = 0; i < 12; i++) { const h = new T.Mesh(new T.SphereGeometry(0.3, 12, 8), humoM.clone()); scene.add(h); humos.push(h); }
+function chispas(p, t, k, sem = 1) { const m4 = new T.Matrix4(), q = new T.Quaternion(); for (let i = 0; i < NCH; i++) { const ph = ((i * 0.137 + t * 1.6 * (1 + (i % 3) * 0.2) + sem * 0.3) % 1); const a = i * 2.39, b = 0.4 + (i % 5) * 0.15; const d = V(Math.cos(a) * Math.cos(b), Math.sin(b) + 0.3, Math.sin(a) * Math.cos(b)); const pos = p.clone().addScaledVector(d, ph * 1.4).add(V(0, -ph * ph * 1.2, 0)); q.setFromUnitVectors(V(0, 0, 1), d.clone().normalize()); const s = k > 0.01 && ph < 0.75 ? 1 : 0; m4.compose(pos, q, V(s, s, s)); chisp.setMatrixAt(i, m4); } chisp.instanceMatrix.needsUpdate = true; }
+
+// --- zona Q: multímetro
+const QX = 160;
+const MUL = new T.Group(); MUL.position.set(QX, 0, 0); scene.add(MUL);
+const BQ = bateriaCoche('12 V'); BQ.position.set(0.4, 0.3, 0); MUL.add(BQ);
+{ const p = caja(10, 0.3, 5, M(0xcfc6b8), 0.08); p.position.set(0, 0.15, 0); MUL.add(p); }
+const mulBody = caja(1.0, 1.7, 0.32, M(0xffc53d, { roughness: 0.5 }), 0.1); mulBody.position.set(-2.4, 1.3, 0.9); mulBody.rotation.set(-0.2, 0.35, 0); MUL.add(mulBody);
+const mulTex = lienzoTex(256, 128, (q, w, h) => { q.fillStyle = '#c7d8c0'; q.fillRect(0, 0, w, h); q.fillStyle = '#203047'; q.font = '700 86px monospace'; q.textAlign = 'center'; q.fillText('?.? V', w / 2, 95); });
+const pant = new T.Mesh(new T.PlaneGeometry(0.75, 0.38), new T.MeshStandardMaterial({ map: mulTex, emissive: 0x334433, emissiveIntensity: 0.2 })); pant.position.set(0, 0.42, 0.17); mulBody.add(pant);
+const dial = new T.Mesh(new T.CylinderGeometry(0.26, 0.26, 0.08, 24).rotateX(PI / 2), M(0x203047)); dial.position.set(0, -0.25, 0.18); mulBody.add(dial);
+const cQ1 = cable(0xd8343c, 16), cQ2 = cable(0x1d1f24, 16);
+
+// ---------- estados ----------
+const lerpV = (a, b, u) => a.clone().lerp(b, u);
+const camA = (pos, mira) => { cam.position.copy(pos); cam.lookAt(mira); };
+const mundo = (p, ...args) => args.length ? p.clone().applyMatrix4(args[0].matrixWorld) : p;
+function termMundo(obj, i) { obj.updateMatrixWorld(true); return obj.userData.term[i].clone().applyMatrix4(obj.matrixWorld); }
+function cableEntre(c, a, b, alto = 0.9, flujo = 0, fase = 0, vis = 1, curva = 0) { const m = a.clone().lerp(b, 0.5).add(V(0, alto, curva)); c.set([a, a.clone().add(V(0, alto * 0.6, curva * 0.3)), m, b.clone().add(V(0, alto * 0.6, curva * 0.3)), b], flujo, fase, vis); }
+const ocultar = (...cs) => cs.forEach(c => c.set(null, 0, 0, 0));
+
+window.renderAt = t => {
+  const sec = t < C[0] ? 0 : t < C[1] ? 1 : t < C[2] ? 2 : t < C[3] ? 3 : t < C[4] ? 4 : t < C[5] ? 5 : t < C[6] ? 6 : 7;
+  ocultar(cR, cN, cM, cR2, cN2, cE1, cE2, cQ1, cQ2); chispas(V(0, -50, 0), t, 0); humos.forEach(h => h.visible = false);
+  MESA.updateMatrixWorld(true); BT.visible = true; pinon.rotation.x = 0;
+  let foco = V(0, 3, 0);
+  ESC.sec = sec;
+  if (sec === 0 || sec === 5) {
+    foco = V(1, 4, 0);
+    const tC = BC.userData.term, tT = BT.userData.term;
+    const conectado = sec === 0 || t < tDesc;
+    if (conectado) {
+      const f = sec === 0 ? 0.8 : L(0.8, 0.25, ss(C[4], SG('06', 0) + 1.2, t));
+      cableEntre(cR, termMundo(BT, 0), termMundo(BC, 0), 1.2, f, t * 0.9, 1, 0.4); cableEntre(cN, termMundo(BT, 1), termMundo(BC, 1), 1.0, f, -t * 0.9, 1, -0.4);
+      BT.userData.leds.forEach((l, i) => l.visible = sec === 0 ? i < 4 : i < 4 - Math.floor(3 * ss(C[4], SG('06', 0) + 1.2, t)));
+    } else { BT.visible = false; const f = ss(W('06', 'pide') - 0.2, W('06', 'pide') + 0.3, t) * (1 - 0.5 * ss(W('06', 'segundos') + 0.3, W('06', 'segundos') + 1.5, t)); const a = termMundo(BC, 0), b = MOT.localToWorld(V(-0.1, 1.55, 0)); cableEntre(cM, a, b, 1.0, f, t * 3.2 * f, 1, 0.2); pinon.rotation.x = t * 40 * f; ESC.fM = f; }
+    if (sec === 0) { const u = t / C[0]; camA(V(L(-5.5, -3.5, u), L(10.5, 9.6, u), L(17, 15.5, u)), V(0.1, 4.2, 0.2)); }
+    else if (conectado) { const u = (t - C[4]) / (tDesc - C[4]); camA(V(-2.5 + u, 10.5, 17), V(0.1, 4.2, 0.2)); }
+    else { const u = (t - tDesc) / (C[5] - tDesc); camA(V(L(1.0, 3.0, u), 10.5, L(19.5, 18.0, u)), V(2.8, 3.8, 0.2)); }
+    sol.position.set(foco.x - 6, 18, foco.z + 10); sol.target.position.copy(foco);
+  } else if (sec >= 1 && sec <= 4 && sec !== 3) {
+    foco = V(TX, 3, 0);
+    TAN.visible = true;
+    let n1, n2, k1 = 1, k2 = 1, f;
+    if (sec === 1) { n1 = 0.85; n2 = 0.55; f = ap(t, SG('02', 0) + 0.4, 0.4) * 0.9; k1 = 0.55; k2 = 1.0; }
+    else if (sec === 2) { const u = ss(SG('03', 1) - 0.1, W('03', 'menos') + 0.2, t); n1 = L(0.85, 0.6, u); n2 = 0.55; f = L(1, 0.18, u); k1 = 0.55; k2 = 1.0; }
+    else { const u = ss(SG('05', 1) - 0.1, W('05', 'sube') + 0.3, t), u2 = ss(W('05', 'corriente') - 0.2, W('05', 'sola') + 0.3, t); n1 = L(0.85, 0.6, u) - 0.03 * u2; n2 = L(0.5, 0.56, u) + 0.02 * u2; f = L(0.9, 0.35, u) * (1 - u2) + 0.02; k1 = 0.55; k2 = 1.0; }
+    TK1.scale.set(k1, 1, k1); TK2.scale.set(k2, 1, k2);
+    TK1.nivel(n1); TK2.nivel(n2); ESC.n1 = n1; ESC.n2 = n2; ESC.f = f;
+    ESC.fase = (ESC.fase || 0); flujoTubo(f, t * 1.2 * (0.3 + f));
+    const u = sec === 1 ? (t - C[0]) / (C[1] - C[0]) : sec === 2 ? (t - C[1]) / (C[2] - C[1]) : (t - C[3]) / (C[4] - C[3]);
+    camA(V(TX + L(-1.5, 1.5, u), 5.4, 23), V(TX + 0.3, 2.3, 0));
+    sol.position.set(TX - 6, 18, 10); sol.target.position.set(TX, 0, 0);
+  } else if (sec === 3) {
+    const tg = SG('04', 2) - 0.1, big = ss(tg, W('04', 'grande') + 0.4, t), show = t > SG('04', 1) - 0.2;
+    const f = show ? L(0.55, 1, big) : 0; BD.scale.setScalar(1 + 0.3 * big);
+    BD.userData.ojo.material.color.set(0x1fae7a); BY.userData.ojo.material.color.set(show ? 0xe5484d : 0x1fae7a);
+    cableEntre(cR2, termMundo(BD, 0), termMundo(BY, 0), 1.3, f, t * (0.5 + f), 1, 0.5); cableEntre(cN2, termMundo(BD, 1), termMundo(BY, 1), 1.1, f, -t * (0.5 + f), 1, -0.5);
+    const u = (t - C[2]) / (C[3] - C[2]);
+    camA(V(BX + L(-1.5, 1.5, u), 10.5, 19), V(BX, 1.4, 0));
+    sol.position.set(BX - 6, 18, 10); sol.target.position.set(BX, 0, 0); ESC.f = f; ESC.big = big;
+  } else if (sec === 6) {
+    const a = termMundo(BT2, 0), b = ECU.localToWorld(V(-0.25, 0.85, 0.45));
+    const k = ss(W('07', 'directos') - 0.3, W('07', 'dañar'), t);
+    cableEntre(cE1, a, b, 1.2, 1, t * 2.5, 1, 0.5); cableEntre(cE2, termMundo(BT2, 1), b.clone().add(V(0.2, 0, -0.1)), 1.0, 1, -t * 2.5, 1, -0.4);
+    chispas(b.clone().add(V(0.1, 0.2, 0)), t, k);
+    humos.forEach((h, i) => { const ph = ((i / 12 + t * 0.35) % 1); h.visible = k > 0.05; h.position.copy(ECU.localToWorld(V(1.2 + Math.sin(i * 3) * 0.6, 1.2 + ph * 3.2, Math.cos(i * 2) * 0.4))); const s = 0.6 + ph * 2.2; h.scale.set(s, s, s); h.material.opacity = 0.35 * k * (1 - ph); });
+    const u = (t - C[5]) / (C[6] - C[5]);
+    camA(V(EX + L(-1.6, 0.4, u), 9.5, L(19, 17.5, u)), V(EX - 0.4, 1.0, 0));
+    sol.position.set(EX - 6, 18, 10); sol.target.position.set(EX, 0, 0); ESC.k = k;
+  } else {
+    const a = mulBody.localToWorld(V(0.25, -0.85, 0)), b = mulBody.localToWorld(V(-0.25, -0.85, 0));
+    const pr = ap(t, C[6] + 0.3, 0.6);
+    cableEntre(cQ1, a, termMundo(BQ, 0), 0.6, 0, 0, pr > 0.01 ? 1 : 0); cableEntre(cQ2, b, termMundo(BQ, 1), 0.5, 0, 0, pr > 0.01 ? 1 : 0);
+    const u = (t - C[6]) / (D.total - C[6]);
+    camA(V(QX + L(-2.4, -1.0, u), 7.5, L(15, 13.5, u)), V(QX - 0.8, 1.3, 0));
+    sol.position.set(QX - 6, 18, 10); sol.target.position.set(QX, 0, 0);
+  }
+  cam.updateProjectionMatrix();
+  OV.limpiar(); composer.render();
+  dibuja2D(t, sec);
+  SUB(t); TR(OV, t);
+};
+const ESC = {};
+
+function barraV(x, y, h, v, col, nom, val, a) { if (a <= 0.01) return; g.save(); g.globalAlpha = a; g.fillStyle = 'rgba(255,255,255,0.85)'; g.beginPath(); g.roundRect(x - 70, y - h - 90, 140, h + 170, 26); g.fill(); g.fillStyle = 'rgba(32,48,71,0.12)'; g.beginPath(); g.roundRect(x - 30, y - h, 60, h, 16); g.fill(); g.fillStyle = col; g.beginPath(); g.roundRect(x - 30, y - h * v, 60, h * v, 16); g.fill(); g.restore(); tx(val, x, y - h - 40, 40, TIN, a, 'center', 900); tx(nom, x, y + 52, 28, TIN, a, 'center', 700); }
+
+function dibuja2D(t, sec) {
+  if (sec === 0) {
+    const a = ap(t, 0.05, 0.25);
+    tx('¿Batería de TALADRO', 540, 300, 72, TIN, a, 'center', 900);
+    tx('para arrancar tu coche?', 540, 390, 62, TIN, ap(t, W('01', 'ayudar') - 0.3, 0.25), 'center', 800);
+    pild('sí puede AYUDAR', 540, 1180, ap(t, W('01', 'sí') - 0.1, 0.25), NAR, '#fff', 48);
+    etq('recreación · no lo intentes', 540, 1270, ap(t, 0.5, 0.3), { fs: 24 });
+  } else if (sec === 1 || sec === 2 || sec === 4) {
+    etq('analogía: altura del agua = voltaje · flujo = corriente', 540, 250, 1, { fs: 24 });
+    const p1 = pj(TAN.localToWorld(V(TK1.position.x, 6.8, 0))), p2 = pj(TAN.localToWorld(V(TK2.position.x, 6.8, 0)));
+    const pt = pj(TAN.localToWorld(V(-0.45, 0.55, 0)));
+    if (sec === 1) {
+      pild('más alto → más bajo', 540, 360, ap(t, W('02', 'voltaje') - 0.2, 0.3), AZ, '#fff', 44);
+      const aT = ap(t, W('02', 'taladro') - 0.15, 0.3), aC = ap(t, W('02', 'coche') - 0.15, 0.3);
+      pild('taladro 18–20 V', p1[0], 560, aT, NAR, '#fff', 36); pild('coche 12 V', p2[0], 560, aC, TIN, '#fff', 36);
+      fuente('Slashgear', aT);
+      flecha2(pt[0] - 120, pt[1] - 70, pt[0] + 140, pt[1] - 70, AZ, ap(t, SG('02', 0) + 0.5, 0.4), 14);
+    } else if (sec === 2) {
+      const u = ss(SG('03', 1) - 0.1, W('03', 'menos') + 0.2, t);
+      pild(u < 0.5 ? 'taladro 18–20 V' : 'otra de 12 V', p1[0], 560, 1, u < 0.5 ? NAR : '#5b6b80', '#fff', 36); pild('coche 12 V', p2[0], 560, 1, TIN, '#fff', 36);
+      const lw = L(26, 8, u); flecha2(pt[0] - 150, pt[1] - 70, pt[0] + 170, pt[1] - 70, AZ, 1, lw);
+      pild('diferencia grande = MUCHA corriente', 540, 360, ap(t, W('03', 'diferencia') - 0.1, 0.3) * (1 - ap(t, SG('03', 1) - 0.2, 0.2)), AZ, '#fff', 38);
+      pild('diferencia chica = mucho MENOS', 540, 360, ap(t, SG('03', 1) - 0.05, 0.3), '#5b6b80', '#fff', 38);
+    } else {
+      const u = ss(SG('05', 1) - 0.1, W('05', 'sube') + 0.3, t), u2 = ss(W('05', 'corriente') - 0.2, W('05', 'sola') + 0.3, t);
+      pild('taladro', p1[0], 560, 1, NAR, '#fff', 36); pild('coche', p2[0], 560, 1, TIN, '#fff', 36);
+      tx('el taladro es distinto', 540, 360, 50, TIN, ap(t, C[3] + 0.1, 0.3) * (1 - ap(t, SG('05', 1) - 0.2, 0.2)), 'center', 900);
+      const aB = ap(t, W('05', 'baja') - 0.2, 0.3), aS = ap(t, W('05', 'sube') - 0.2, 0.3);
+      flecha2(p1[0] + 120, 660, p1[0] + 120, 820, RJ, aB, 12); tx('baja', p1[0] + 120, 645, 34, RJ, aB);
+      flecha2(p2[0] + 190, 840, p2[0] + 190, 680, VE, aS, 12); tx('sube', p2[0] + 190, 660, 34, VE, aS);
+      pild('la corriente se frena sola', 540, 360, ap(t, W('05', 'corriente') - 0.15, 0.3), AZ, '#fff', 40);
+      flecha2(pt[0] - 120, pt[1] - 70, pt[0] + 140, pt[1] - 70, AZ, 1 - 0.85 * u2, L(18, 6, u2));
+      etq('ilustrativo', 540, 1300, 1, { fs: 22 });
+    }
+  } else if (sec === 3) {
+    const pD = pj(PUENTE.localToWorld(V(-1.9, 2.6, 0))), pY = pj(PUENTE.localToWorld(V(1.9, 2.6, 0)));
+    pild('¿y otro coche con 12 V?', 540, 330, ap(t, C[2] + 0.1, 0.3) * (1 - ap(t, SG('04', 1) - 0.25, 0.2)), TIN, '#fff', 44);
+    const a1 = ap(t, W('04', 'cargada') - 0.15, 0.3), a2 = ap(t, W('04', 'tuya') - 0.15, 0.3);
+    pild('cargada', pD[0], pD[1] - 40, a1, VE, '#fff', 40); pild('la tuya: descargada', pY[0], pY[1] - 40, a2, RJ, '#fff', 36);
+    const aG = ap(t, W('04', 'grande') - 0.15, 0.3);
+    pild('grande: cientos de amperios', 540, 330, aG, NAR, '#fff', 42);
+    if (aG > 0.01) fuente('PowerStream (más de 650 A medidos al arrancar)', aG);
+    const [x1, y1] = pD, [x2, y2] = pY; flecha2(x1 + 80, y1 + 220, x2 - 80, y2 + 220, AM, ap(t, SG('04', 1), 0.3), L(10, 22, ESC.big || 0));
+  } else if (sec === 5) {
+    if (t < tDesc) {
+      const aM = ap(t, C[4] + 0.1, 0.3);
+      if (aM > 0.01) { const u = ss(C[4] + 0.2, SG('06', 0) + 1.3, t); g.save(); g.globalAlpha = aM; g.fillStyle = 'rgba(255,255,255,0.9)'; g.beginPath(); g.arc(880, 380, 92, 0, TAU); g.fill(); g.strokeStyle = TIN; g.lineWidth = 8; g.beginPath(); g.arc(880, 380, 80, 0, TAU); g.stroke(); g.lineCap = 'round'; g.beginPath(); g.moveTo(880, 380); g.lineTo(880 + Math.cos(-PI / 2 + u * TAU * 3) * 60, 380 + Math.sin(-PI / 2 + u * TAU * 3) * 60); g.stroke(); g.strokeStyle = NAR; g.beginPath(); g.moveTo(880, 380); g.lineTo(880 + Math.cos(-PI / 2 + u * TAU * 0.25) * 42, 380 + Math.sin(-PI / 2 + u * TAU * 0.25) * 42); g.stroke(); g.restore(); }
+      pild('unos minutos bastan', 420, 380, aM, TIN, '#fff', 42);
+      pild('recarga un poco la del coche', 540, 1180, ap(t, SG('06', 0) + 0.4, 0.3), VE, '#fff', 36);
+    } else {
+      const pM = pj(MOT.localToWorld(V(0, 2.2, 0)));
+      pild('motor de arranque', pM[0], pM[1] - 20, ap(t, tDesc + 0.2, 0.3), TIN, '#fff', 36);
+      const aA = ap(t, W('06', '200') - 0.2, 0.3);
+      pild('200–600 A · unos segundos', 540, 350, aA, NAR, '#fff', 46);
+      fuente('Slashgear (cifra) · PowerStream (duración)', aA);
+      pild('lo entrega la batería del coche', 540, 1180, ap(t, W('06', 'entrega') - 0.15, 0.3), TIN, '#fff', 38);
+      etq('el taladro ya está desconectado', 540, 1270, ap(t, tDesc + 0.3, 0.3), { fs: 24 });
+    }
+  } else if (sec === 6) {
+    const k = ESC.k || 0;
+    if (k > 0.01) { g.save(); const gr = g.createRadialGradient(540, 900, 300, 540, 900, 1100); gr.addColorStop(0, 'rgba(229,72,77,0)'); gr.addColorStop(1, `rgba(229,72,77,${0.45 * k})`); g.fillStyle = gr; g.fillRect(0, 0, K.W, K.H); g.restore(); }
+    pild('⚠ NO LO COPIES', 540, 340, ap(t, C[5] + 0.05, 0.25), RJ, '#fff', 60);
+    pild('18 V directos', 540, 450, ap(t, W('07', '18') - 0.15, 0.3), NAR, '#fff', 42);
+    pild('pueden dañar la computadora del coche', 540, 1180, ap(t, W('07', 'dañar') - 0.15, 0.3), TIN, '#fff', 36);
+    fuente('Slashgear', ap(t, W('07', 'dañar') - 0.15, 0.3));
+  } else {
+    tx('¿Cuándo revisaste', 540, 330, 76, TIN, ap(t, C[6] + 0.15, 0.25), 'center', 900);
+    tx('tu batería?', 540, 430, 92, NAR, ap(t, W('08', 'batería') - 0.2, 0.25), 'center', 900);
+  }
+}
+window.listo = true;
+</script></body></html>

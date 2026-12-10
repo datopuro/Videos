@@ -10,6 +10,12 @@ import numpy as np
 from playwright.sync_api import sync_playwright
 
 KIT = os.path.dirname(os.path.abspath(__file__))
+
+try:
+    sys.path.insert(0, os.path.join(KIT, "..", "..", "comun"))
+    import acabado
+except ImportError:
+    acabado = None
 SR = 44100
 
 
@@ -17,7 +23,7 @@ def formato(base):
     f = {"ancho": 1920, "alto": 1080, "fps": 24}
     p = f"{base}/formato.json"
     if os.path.exists(p):
-        f.update(json.load(open(p)))
+        f.update(json.load(open(p, encoding="utf-8")))
     return f
 
 
@@ -34,14 +40,14 @@ def envolvente(base, fps):
 
 
 def datos(base, fmt):
-    tl = json.load(open(f"{base}/timeline.json"))
+    tl = json.load(open(f"{base}/timeline.json", encoding="utf-8"))
     d = {"bloques": tl["bloques"], "total": tl["total"], "formato": fmt, "rms": envolvente(base, fmt["fps"])}
     if os.path.exists(f"{KIT}/fuente.json"):
-        d["fuente"] = json.load(open(f"{KIT}/fuente.json"))
+        d["fuente"] = json.load(open(f"{KIT}/fuente.json", encoding="utf-8"))
     for extra in ("datos.json", "escenas.json"):
         p = f"{base}/{extra}"
         if os.path.exists(p):
-            d[extra.split(".")[0]] = json.load(open(p))
+            d[extra.split(".")[0]] = json.load(open(p, encoding="utf-8"))
     return d
 
 
@@ -61,17 +67,41 @@ def fuentes():
 
 
 def html(base, fmt):
-    h = open(f"{base}/escena.html").read()
+    h = open(f"{base}/escena.html", encoding="utf-8").read()
     pre = "window.FORMATO=" + json.dumps(fmt) + ";\n"
     if "__THREE__" in h:
-        h = h.replace("__THREE__", open(f"{KIT}/three_plus.js").read())
+        h = h.replace("__THREE__", open(f"{KIT}/three_plus.js", encoding="utf-8").read())
     if "__KIT__" in h:
-        h = h.replace("__KIT__", pre + open(f"{KIT}/kit.js").read())
+        h = h.replace("__KIT__", pre + open(f"{KIT}/kit.js", encoding="utf-8").read())
     if "__CARICATURA__" in h:
-        h = h.replace("__CARICATURA__", pre + fuentes() + open(f"{KIT}/caricatura.js").read() + "".join(open(f"{KIT}/{r}", encoding="utf-8").read() for r in ("rig2.js", "rig3.js") if os.path.exists(f"{KIT}/{r}")))
+        h = h.replace("__CARICATURA__", pre + fuentes() + open(f"{KIT}/caricatura.js", encoding="utf-8").read() + "".join(open(f"{KIT}/{r}", encoding="utf-8").read() for r in ("rig2.js", "rig3.js") if os.path.exists(f"{KIT}/{r}")))
     for m in set(re.findall(r"__MOD:([a-z0-9_]+)__", h)):
         h = h.replace(f"__MOD:{m}__", pre + open(modulo(m), encoding="utf-8").read())
+    if "__FOTOS__" in h:
+        h = h.replace("__FOTOS__", json.dumps(fotos(base)))
     return h.replace("__DATA__", json.dumps(datos(base, fmt), ensure_ascii=False))
+
+
+LICENCIAS_OK = ("dominio público", "cc0", "sin restricciones conocidas", "pd-usgov", "public domain", "no known restrictions", "no known copyright restrictions", "public domain mark")
+
+
+def fotos(base):
+    import base64
+    d = f"{base}/fotos"
+    if not os.path.isdir(d):
+        return {}
+    reg = json.load(open(f"{d}/fuentes.json", encoding="utf-8")) if os.path.exists(f"{d}/fuentes.json") else {}
+    out = {}
+    for arch in sorted(os.listdir(d)):
+        ext = arch.rsplit(".", 1)[-1].lower()
+        if ext not in ("jpg", "jpeg", "png", "webp"):
+            continue
+        info = reg.get(arch)
+        if not info or not info.get("url") or not any(l in info.get("licencia", "").lower() for l in LICENCIAS_OK):
+            raise SystemExit(f"foto sin fuente o con licencia no permitida: {arch}. Anotarla en fotos/fuentes.json con url y licencia (dominio público, CC0 o sin restricciones conocidas).")
+        mime = "image/jpeg" if ext in ("jpg", "jpeg") else f"image/{ext}"
+        out[arch.rsplit(".", 1)[0]] = f"data:{mime};base64," + base64.b64encode(open(f"{d}/{arch}", "rb").read()).decode()
+    return out
 
 
 def abrir(p, base, fmt):
@@ -121,8 +151,12 @@ def muestras(base, ts):
     with sync_playwright() as p:
         b, pg = abrir(p, base, fmt)
         for t in ts:
-            cuadro(pg, t)
-            pg.screenshot(path=f"{base}/m/m_{t:07.2f}.png")
+            des = acabado.tramos(pg) if acabado else []
+            if des:
+                acabado.captura(pg, t, formato(base)["fps"], cuadro, f"{base}/m/m_{t:07.2f}.png", des)
+            else:
+                cuadro(pg, t)
+                pg.screenshot(path=f"{base}/m/m_{t:07.2f}.png")
         b.close()
     hoja(sorted(glob.glob(f"{base}/m/m_*.png")), f"{base}/m/hoja.jpg")
 
@@ -132,15 +166,19 @@ def cuadros(base, desde=0, hasta=10 ** 9, paso=1, fase=0):
     fps = fmt["fps"]
     car = f"{base}/fr"
     os.makedirs(car, exist_ok=True)
-    n = int(json.load(open(f"{base}/timeline.json"))["total"] * fps)
+    n = int(json.load(open(f"{base}/timeline.json", encoding="utf-8"))["total"] * fps)
     pend = [i for i in range(desde, min(hasta, n)) if i % paso == fase and not os.path.exists(f"{car}/f_{i:06d}.jpg")]
     t0 = time.time()
     with sync_playwright() as p:
         b, pg = abrir(p, base, fmt)
+        des = acabado.tramos(pg) if acabado else []
         for k, i in enumerate(pend):
-            cuadro(pg, i / fps)
             tmp = f"{car}/tmp{fase}.jpg"
-            pg.screenshot(path=tmp, type="jpeg", quality=94)
+            if des:
+                acabado.captura(pg, i / fps, fps, cuadro, tmp, des)
+            else:
+                cuadro(pg, i / fps)
+                pg.screenshot(path=tmp, type="jpeg", quality=94)
             os.replace(tmp, f"{car}/f_{i:06d}.jpg")
             if k % 200 == 0:
                 print(fase, i, n, round(time.time() - t0), flush=True)
@@ -149,20 +187,27 @@ def cuadros(base, desde=0, hasta=10 ** 9, paso=1, fase=0):
 
 
 def paralelo(base, procesos=2):
+    import revisa_actuar
+    if revisa_actuar.main(base) and not os.environ.get("KIT_FORZAR"):
+        print("render detenido: corregir los avisos de actuación (o KIT_FORZAR=1 si el aviso es intencional, p. ej. un corte)")
+        sys.exit(1)
     ps = [subprocess.Popen([sys.executable, __file__, "cuadros", base, str(procesos), str(k)]) for k in range(procesos)]
     for p in ps:
         p.wait()
     fps = formato(base)["fps"]
-    faltan = len([i for i in range(int(json.load(open(f"{base}/timeline.json"))["total"] * fps)) if not os.path.exists(f"{base}/fr/f_{i:06d}.jpg")])
+    faltan = len([i for i in range(int(json.load(open(f"{base}/timeline.json", encoding="utf-8"))["total"] * fps)) if not os.path.exists(f"{base}/fr/f_{i:06d}.jpg")])
     print("faltan", faltan)
 
 
 def codificar(base, salida):
     fps = formato(base)["fps"]
+    vf = acabado.filtro_color(formato(base)) if acabado else None
+    if vf:
+        print("color final:", vf)
     entrada_audio = ["-i", f"{base}/mezcla.wav"] if os.path.exists(f"{base}/mezcla.wav") else []
     audio = ["-c:a", "aac", "-b:a", "192k", "-shortest"] if entrada_audio else ["-an"]
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-framerate", str(fps), "-i", f"{base}/fr/f_%06d.jpg", *entrada_audio,
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", *audio,
+                    *(["-vf", vf] if vf else []), "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", *audio,
                     "-movflags", "+faststart", f"{base}/{salida}"], check=True)
     os.makedirs(f"{base}/chk", exist_ok=True)
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f"{base}/{salida}"], capture_output=True, text=True).stdout)

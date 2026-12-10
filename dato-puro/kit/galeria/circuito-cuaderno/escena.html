@@ -1,0 +1,290 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__KIT__</script>
+<script>__MOD:cuaderno__</script>
+<script>__MOD:transiciones__</script>
+<script>
+const D = __DATA__; K.datos(D);
+const S = K.S, W = K.wt, PI = Math.PI, TAU = PI * 2, L = K.lerp, cl = K.clamp;
+const fin = b => { const s = D.bloques[b].segmentos; return s[s.length - 1].fin; };
+const mid = (a, b) => (fin(a) + S(b)) / 2;
+const C1 = mid('01', '02'), C2 = mid('02', '03'), C3 = mid('03', '04'), C5 = mid('05', '06'), C6 = mid('06', '07'), C7 = mid('07', '08'), C8 = mid('08', '09');
+const OV = K.capa2D();
+const g = OV;
+const cu = K.cuaderno(g, {});
+const CC = cu.C;
+const AZ = '#2b6fd6', RJ = '#d93a3f', TI = CC.tinta;
+const SUB = K.subtitulos('marcador', '#ffe45c');
+const TR = K.transiciones([
+  { t: C1, tipo: 'barrido', d: 0.5, color: '#1f2a44', dir: 'izq' },
+  { t: C2, tipo: 'tinta', d: 0.6, color: '#1f2a44', centro: [540, 900] },
+  { t: C3, tipo: 'persiana', d: 0.55, color: '#1f2a44' },
+  { t: C5, tipo: 'barrido', d: 0.5, color: '#1f2a44', dir: 'arriba' },
+  { t: C6, tipo: 'puertas', d: 0.6, color: '#1f2a44' },
+  { t: C7, tipo: 'flash', d: 0.4, color: '#ffffff' },
+  { t: C8, tipo: 'tinta', d: 0.6, color: '#1f2a44', centro: [540, 760] },
+]);
+const ss = (a, b, x) => { const u = cl((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const ap = (t, t0, d = 0.35) => K.ap(t, t0, d);
+const mano = (s, x, y, fs, col, a, o) => cu.mano(s, x, y, fs, col, a, o);
+const tr = (P, col, lw, a, p, cerr, id) => cu.trazo(P, col, lw, a, p, cerr, id);
+const D_ = cu.denso;
+
+// ---------- utilidades ----------
+const largo = P => { let s = 0; for (let i = 1; i < P.length; i++) s += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return s; };
+const enP = (P, d) => { for (let i = 1; i < P.length; i++) { const l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (d <= l) { const u = d / l; return [L(P[i - 1][0], P[i][0], u), L(P[i - 1][1], P[i][1], u)]; } d -= l; } return P[P.length - 1]; };
+const puntos = (P, q, paso, a, col = AZ, r = 9) => { if (a <= 0.01) return; const Lt = largo(P), n = Math.floor(Lt / paso); g.save(); g.globalAlpha = cl(a); g.fillStyle = col; for (let k = 0; k < n; k++) { const d = ((k * paso + q) % Lt + Lt) % Lt; const [x, y] = enP(P, d); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } g.restore(); };
+const engrane = (cx, cy, r, n, rot, dd = 9) => { const P = []; for (let k = 0; k < n; k++) { const a0 = rot + k * TAU / n, w = TAU / n; const pr = [[a0 - w * 0.5, r - dd], [a0 - w * 0.28, r - dd], [a0 - w * 0.16, r + dd], [a0 + w * 0.16, r + dd], [a0 + w * 0.28, r - dd]]; for (const [a, rr] of pr) P.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]); } return P; };
+const flechaR = (x1, y1, x2, y2, col, a, lw = 7, id = 5) => cu.flecha(x1, y1, x2, y2, col, a, 1, lw, id);
+const tachar = (x, y, w, a, col = RJ) => tr(D_([[x - w / 2, y + 6], [x + w / 2, y - 6]], 16), col, 7, a, 1, false, 88);
+const post = (s, x, y, a, fs = 26) => cu.nota(s, x, y, a, fs);
+const fuente = (s, a, y = 1372) => { if (a <= 0.01) return; g.save(); g.globalAlpha = a * 0.9; g.font = '600 24px Inter'; g.fillStyle = '#5b6478'; g.textAlign = 'center'; g.fillText(s, 540, y); g.restore(); };
+
+// ---------- física del arranque (simulación con valores de ejemplo) ----------
+const E0 = 12.6, RB = 0.008, RT = 0.02;
+const llave = t => ss(C3 + 0.25, C3 + 0.4, t);
+const giro = t => ss(W('05', 'girar') - 0.2, W('05', 'baja') + 0.3, t);
+const ebk = t => { const w = giro(t); return 6.0 * w * (1 + 0.09 * Math.sin(TAU * 1.4 * t) * w); };
+const corr = t => llave(t) * (E0 - ebk(t)) / RT;
+const vbat = t => E0 - corr(t) * RB;
+const cargaQ = (t0, t, f) => { if (t <= t0) return 0; const n = 40, dt = (t - t0) / n; let q = 0; for (let i = 0; i < n; i++) q += f(t0 + (i + 0.5) * dt) * dt; return q; };
+
+// ---------- dibujos ----------
+const coche = (cx, cy, k, luz, a = 1, o = {}) => {
+  const P = (pts) => pts.map(([x, y]) => [cx + x * k, cy + y * k]);
+  const cuerpo = P([[-330, 40], [-330, -18], [-300, -40], [-190, -52], [-120, -122], [60, -126], [150, -56], [300, -42], [338, -12], [338, 40], [-330, 40]]);
+  const haz = P([[332, -32], [332, -14], [740 + 120 * luz, 110 * luz + 20], [740 + 120 * luz, -150 * luz - 30]]);
+  cu.marcador(haz, CC.amarillo, a * (0.12 + 0.88 * luz));
+  if (luz > 0.6) for (let i = 0; i < 4; i++) { const an = -0.35 + i * 0.22; tr(D_(P([[350 + 40 * Math.cos(an), -24 + 40 * Math.sin(an)], [350 + (95 + 40 * luz) * Math.cos(an), -24 + (95 + 40 * luz) * Math.sin(an)]]), 10), '#e0a800', 5, a * (luz - 0.6) * 2.5, 1, false, 300 + i); }
+  cu.marcador(D_(cuerpo, 20), '#ff8f80', a);
+  tr(D_(cuerpo, 18), TI, 6, a, 1, true, 201);
+  const ven = P([[-108, -108], [52, -112], [124, -58], [-172, -56]]);
+  cu.marcador(ven, CC.azul, a * 0.8); tr(D_(ven, 16), TI, 5, a, 1, true, 202);
+  tr(D_(P([[-20, -112], [-26, -56]]), 10), TI, 5, a, 1, false, 203);
+  for (const x of [-200, 205]) { const r = cu.circP(cx + x * k, cy + 42 * k, 54 * k); cu.marcador(r, '#7a8296', a); tr(r, TI, 6, a, 1, true, 210 + x); tr(cu.circP(cx + x * k, cy + 42 * k, 20 * k), TI, 4, a, 1, true, 230 + x); }
+  const fa = cu.circP(cx + 318 * k, cy - 24 * k, 15 * k, 12 * k); cu.marcador(fa, luz > 0.5 ? '#fff3a0' : '#f2d27a', a); tr(fa, TI, 4, a, 1, true, 240);
+};
+const llaveIcono = (x, y, rot, a, k = 1) => {
+  g.save(); g.translate(x, y); g.rotate(rot); g.scale(k, k);
+  const P = [[-90, 0], [-40, 0], [-40, -18], [60, -18], [60, -6], [75, -6], [75, 6], [60, 6], [60, 12], [45, 12], [45, 18], [-40, 18], [-40, 0]];
+  cu.marcador(cu.circP(-70, 0, 34), '#c9ced8', a); tr(cu.circP(-70, 0, 34), TI, 6, a, 1, true, 501); tr(cu.circP(-78, 0, 10), TI, 5, a, 1, true, 502);
+  cu.marcador(D_([[-38, -18], [60, -18], [75, 0], [60, 18], [-38, 18]], 12), '#c9ced8', a); tr(D_([[-38, -18], [60, -18], [75, 0], [60, 18], [-38, 18], [-38, -18]], 12), TI, 6, a, 1, false, 503);
+  for (let i = 0; i < 3; i++) tr([[0 + i * 18, 18], [8 + i * 18, 30], [16 + i * 18, 18]], TI, 5, a, 1, false, 510 + i);
+  g.restore();
+};
+const bateria = (x, y, w, h, a, o = {}) => {
+  const caja = cu.rectP(x, y, w, h); cu.marcador(caja, o.color || '#9fe0a8', a); tr(caja, TI, 6, a, 1, true, 601);
+  for (const [dx, s] of [[0.24, '+'], [0.76, '−']]) { const tx = x + w * dx; const b = cu.rectP(tx - 22, y - 26, 44, 26); cu.marcador(b, '#c9ced8', a); tr(b, TI, 5, a, 1, true, 602 + dx * 10); mano(s, tx, y + 44, 54, s === '+' ? RJ : TI, a); }
+  if (o.txt) mano(o.txt, x + w / 2, y + h * 0.62, o.fs || 52, TI, a);
+};
+const motorM = (x, y, r, a, ang = 0, o = {}) => {
+  const c = cu.circP(x, y, r); cu.marcador(c, o.color || '#ffd59a', a); tr(c, TI, 6, a, 1, true, 701);
+  for (let i = 0; i < 3; i++) { const an = ang + i * TAU / 3; tr(D_([[x + Math.cos(an) * r * 0.25, y + Math.sin(an) * r * 0.25], [x + Math.cos(an) * r * 0.8, y + Math.sin(an) * r * 0.8]], 12), '#8a6a40', 5, a * 0.8, 1, false, 710 + i); }
+  mano('M', x, y + 4, r * 0.9, TI, a);
+};
+const medidor = (x, y, r, f, a, txt, col = RJ) => {
+  const arco = cu.circP(x, y, r, r, PI, TAU); cu.marcador([...arco, [x, y]], '#ffffff', a); tr(arco, TI, 5, a, 1, false, 801); tr(D_([[x - r, y], [x + r, y]], 14), TI, 5, a, 1, false, 802);
+  for (let i = 0; i <= 5; i++) { const an = PI + i * PI / 5; tr([[x + Math.cos(an) * r * 0.82, y + Math.sin(an) * r * 0.82], [x + Math.cos(an) * r, y + Math.sin(an) * r]], TI, 4, a, 1, false, 810 + i); }
+  const an = PI + cl(f) * PI; tr(D_([[x, y], [x + Math.cos(an) * r * 0.85, y + Math.sin(an) * r * 0.85]], 10), col, 7, a, 1, false, 820);
+  if (txt) mano(txt, x, y + 52, 50, col, a);
+};
+const foco = (x, y, r, b, a, id = 0) => {
+  if (b > 0.02) { g.save(); g.globalAlpha = a * b * 0.9; const gr = g.createRadialGradient(x, y, r * 0.3, x, y, r * (1.3 + 1.8 * b)); gr.addColorStop(0, 'rgba(255,225,70,0.95)'); gr.addColorStop(1, 'rgba(255,225,70,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * (1.3 + 1.8 * b), 0, TAU); g.fill(); g.restore(); }
+  const c = cu.circP(x, y, r); cu.marcador(c, b > 0.5 ? '#fff6b0' : '#f4e3a0', a); tr(c, TI, 6, a, 1, true, 901 + id);
+  const base = cu.rectP(x - r * 0.42, y + r * 0.85, r * 0.84, r * 0.55); cu.marcador(base, '#c9ced8', a); tr(base, TI, 5, a, 1, true, 905 + id);
+  tr(D_([[x - r * 0.3, y + r * 0.8], [x - r * 0.3, y], [x - r * 0.15, y - r * 0.25], [x, y], [x + r * 0.15, y - r * 0.25], [x + r * 0.3, y], [x + r * 0.3, y + r * 0.8]], 8), '#b06a00', 4, a, 1, false, 910 + id);
+};
+const camara = (t, t0, t1, z = 0.05) => { const u = cl((t - t0) / (t1 - t0)), s = 1 + z * u; g.setTransform(s, 0, 0, s, 540 * (1 - s), 820 * (1 - s)); };
+
+// ---------- escenas ----------
+function e1(t) {
+  const rot = -0.9 * ss(0.0, 0.35, t), luz = t < 0.35 ? 1 : 0.42 + 0.07 * Math.sin(t * 23) + 0.05 * Math.sin(t * 9.7);
+  coche(455, 820, 1.08, luz, 1);
+  llaveIcono(840, 390, rot, 1, 1.25);
+  mano('clic', 920, 285, 62, TI, ap(t, 0.25, 0.15) * (1 - ap(t, 1.0, 0.3)), { rot: 0.1 });
+  const rr = ap(t, 0.4, 0.2); const sh = Math.sin(t * 40) * 4;
+  mano('rrr-rrr-rrr', 300 + sh, 620, 76, TI, rr, { rot: -0.08 });
+  mano('las luces bajan', 720, 1010, 72, TI, ap(t, W('01', 'luces'), 0.3), { res: CC.amarillo, resp: ss(W('01', 'luces'), W('01', 'atenúan') + 0.4, t) });
+  mano('¿por qué?', 540, 1250, 140, RJ, ap(t, W('01', 'por') - 0.05, 0.2), { rot: -0.04 });
+}
+function e2(t) {
+  const Rg = 250, cxg = 610, cyg = 1050, nR = 72, nP = 12, rP = Rg * nP / nR, phi0 = -3 * PI / 4;
+  const px = cxg + Math.cos(phi0) * (Rg + rP), py = cyg + Math.sin(phi0) * (Rg + rP);
+  const tE = W('02', 'empuja'), tP = W('02', 'prenda');
+  const thr = 0.9 * Math.max(0, t - tE) + 2.2 * Math.max(0, t - tP) ** 1.5;
+  const thp0 = phi0 + PI - PI / nP, thp = thp0 - (nR / nP) * thr;
+  const bx = 90, by = 400, bw = 300, bh = 210;
+  const aB = ap(t, C1 + 0.25, 0.3);
+  bateria(bx, by, bw, bh, aB, { txt: '12 V', fs: 60 });
+  mano('batería', bx + bw / 2, by + bh + 55, 58, TI, aB);
+  const aK = ap(t, W('02', 'llave') - 0.2, 0.3), rotK = -0.9 * ss(W('02', 'llave') - 0.1, W('02', 'llave') + 0.2, t);
+  llaveIcono(880, 330, rotK, aK, 1.0);
+  const sw = ss(W('02', 'llave') - 0.05, W('02', 'llave') + 0.25, t);
+  const pX = bx + bw * 0.24, nX = bx + bw * 0.76;
+  const cab = D_([[pX, by - 26], [pX, 320], [520, 320]], 14), cab2 = D_([[620, 320], [700, 320], [700, 580], [px, 580], [px, py - 92]], 14);
+  tr(cab, TI, 10, aB, 1, false, 1101); tr(cab2, TI, 10, aB, 1, false, 1102);
+  tr(D_([[520, 320], [520 + 100 * Math.cos(-0.5 * (1 - sw)), 320 + 100 * Math.sin(-0.5 * (1 - sw))]], 10), TI, 9, aB, 1, false, 1103);
+  tr(cu.circP(520, 320, 10), TI, 5, aB, 1, true, 1104); tr(cu.circP(620, 320, 10), TI, 5, aB, 1, true, 1105);
+  tr(D_([[575, 300], [800, 330]], 16), '#7b8398', 5, aK * 0.8, 1, false, 1106);
+  mano('interruptor', 570, 255, 46, '#5b6478', aB, { rot: 0 });
+  const tierra = D_([[nX, by - 26], [nX, 360], [440, 360], [440, 390]], 12);
+  tr(tierra, '#7b8398', 7, aB, 1, false, 1107);
+  for (let i = 0; i < 3; i++) tr([[440 - 26 + i * 9, 392 + i * 11], [440 + 26 - i * 9, 392 + i * 11]], '#7b8398', 5, aB, 1, false, 1108 + i);
+  mano('a la carrocería', 450, 455, 34, '#5b6478', aB, { al: 'left' });
+  const on = ss(W('02', 'manda') - 0.1, W('02', 'manda') + 0.2, t);
+  puntos([...cab, ...cab2], 260 * Math.max(0, t - W('02', 'manda')), 46, on * aB, AZ, 10);
+  const aE = ap(t, W('02', 'motor') - 0.1, 0.3), aS = ap(t, W('02', 'pequeño') - 0.2, 0.3);
+  const blk = cu.rectP(cxg - 330, cyg - 320, 660, 620); cu.marcador(blk, '#e7e9ef', aE * 0.7); tr(blk, '#9aa1b2', 5, aE, 1, true, 1201);
+  const cuerpoS = cu.circP(px, py, 92); cu.marcador(cuerpoS, '#ffd59a', aS * 0.85); tr(cuerpoS, '#8a6a40', 5, aS, 1, true, 1301);
+  const ring = engrane(cxg, cyg, Rg, nR, thr, 10); cu.marcador(ring, '#cfd4de', aE); tr(ring, TI, 4, aE, 1, true, 1202);
+  tr(cu.circP(cxg, cyg, Rg * 0.55), TI, 5, aE, 1, true, 1203); tr(cu.circP(cxg, cyg, 34), TI, 5, aE, 1, true, 1204);
+  for (let i = 0; i < 6; i++) { const an = thr + i * TAU / 6; tr(cu.circP(cxg + Math.cos(an) * Rg * 0.36, cyg + Math.sin(an) * Rg * 0.36, 14), TI, 4, aE, 1, true, 1210 + i); }
+  const pin = engrane(px, py, rP, nP, thp, 10); cu.marcador(pin, '#b9c0cc', aS); tr(pin, TI, 4, aS, 1, true, 1302); tr(cu.circP(px, py, 11), TI, 4, aS, 1, true, 1303);
+  const aL = ap(t, W('02', 'arranque') - 0.1, 0.3);
+  mano('motor de arranque', 770, 660, 56, TI, aL, { res: CC.naranja, resp: ss(W('02', 'arranque'), W('02', 'arranque') + 0.5, t) }); flechaR(640, 690, px + 80, py - 40, TI, aL, 6);
+  mano('motor del coche', 800, 775, 50, TI, aE * ap(t, W('02', 'empuja') - 0.1, 0.3), { res: '#d6dae4', resp: 1 });
+  mano('¡prende!', 890, 520, 76, RJ, ap(t, tP + 0.1, 0.2), { rot: 0.08 });
+}
+function e3(t) {
+  const x = 540, y = 760, r = 175;
+  const sp = ss(W('03', 'cuando') - 0.2, W('03', 'gira') + 0.2, t) * (1 - ss(W('03', 'pero') - 0.1, W('03', 'parado') + 0.2, t));
+  const ang = 5 * cargaQ(W('03', 'cuando') - 0.4, t, tt => ss(W('03', 'cuando') - 0.2, W('03', 'gira') + 0.2, tt) * (1 - ss(W('03', 'pero') - 0.1, W('03', 'parado') + 0.2, tt)));
+  mano('la clave', 540, 330, 92, TI, ap(t, S('03') - 0.2, 0.3), { res: CC.amarillo, resp: ss(S('03'), W('03', 'clave') + 0.3, t) });
+  motorM(x, y, r, 1, ang);
+  tr(D_([[x - r - 230, y], [x - r, y]], 14), TI, 9, 1, 1, false, 1401); tr(D_([[x + r, y], [x + r + 230, y]], 14), TI, 9, 1, 1, false, 1402);
+  const aI = ap(t, W('03', 'corriente') - 0.3, 0.3);
+  flechaR(x - r - 220, y - 60, x - r - 30, y - 60, AZ, Math.max(aI, ap(t, S('03') + 0.3)), 8, 1403);
+  mano('corriente', x - r - 125, y - 115, 58, AZ, Math.max(aI, ap(t, S('03') + 0.3)));
+  const aE = ap(t, W('03', 'voltaje') - 0.1, 0.3);
+  const len = 260 * sp;
+  if (len > 8) flechaR(x - 40 + len / 2, y + r + 70, x - 40 - len / 2, y + r + 70, RJ, aE, 9, 1404);
+  mano('voltaje en contra', x, y + r + 150, 70, RJ, aE, { res: CC.rosa, resp: ss(W('03', 'opone'), W('03', 'corriente') + 0.3, t) });
+  mano(sp > 0.05 ? 'gira →' : 'parado', x + r + 110, y - r + 10, 70, TI, ap(t, W('03', 'gira') - 0.2, 0.3), { rot: 0.05 });
+  const aZ = ap(t, W('03', 'nada') - 0.15, 0.3);
+  mano('= 0', x + 150, y + r + 70, 72, RJ, aZ);
+  tr(D_([[x - 200, y + r + 70], [x + 100, y + r + 70]], 14), RJ, 5, aZ * 0.5, 1, false, 1405);
+}
+function e4(t) {
+  post('simulación con valores de ejemplo · en cámara lenta', 540, 262, ap(t, C3 + 0.2, 0.3), 24);
+  const bx = 80, by = 460, bw = 270, bh = 200, mx = 860, my = 570, mr = 105;
+  bateria(bx, by, bw, bh, 1, { txt: '12.6 V', fs: 56 });
+  const lazo = D_([[bx + bw * 0.24, by - 26], [bx + bw * 0.24, 370], [mx, 370], [mx, my - mr], [mx, my - mr]], 14);
+  const lazo2 = D_([[mx, my + mr], [mx, 830], [bx + bw * 0.76, 830], [bx + bw * 0.76, by + bh + 10]], 14);
+  tr(lazo, TI, 9, 1, 1, false, 1501); tr(lazo2, TI, 9, 1, 1, false, 1502);
+  const I = corr(t), q = 0.55 * cargaQ(C3, t, corr);
+  puntos([...lazo, ...lazo2], q, 46, ss(0, 30, I), AZ, 9);
+  motorM(mx, my, mr, 1, 3 * cargaQ(C3, t, giro));
+  medidor(540, 830, 100, I / 700, 1, null);
+  mano(`${Math.round(I / 10) * 10} A`, 540, 905, 68, RJ, 1);
+  mano('amperímetro', 760, 880, 38, '#5b6478', 1);
+  const eb = ebk(t), aE = ap(t, S('05') - 0.1, 0.3);
+  if (eb > 0.2) flechaR(mx + 150, my + 80, mx + 150, my + 80 - 170 * eb / 6.5, RJ, aE, 8, 1503);
+  mano(`en contra: ${eb.toFixed(1)} V`, 600, 520, 52, RJ, aE * ss(0.1, 0.5, eb));
+  mano('casi nada lo frena:', 540, 1010, 56, TI, ap(t, W('04', 'casi') - 0.1, 0.3) * (1 - ap(t, W('05', 'girar') - 0.6, 0.3)));
+  mano('cables + bobinas + batería: centésimas de ohm', 540, 1085, 50, TI, ap(t, W('04', 'casi') + 0.2, 0.3) * (1 - ap(t, W('05', 'girar') - 0.6, 0.3)));
+  post('medido en un arranque real (diésel): más de 650 A al inicio, ~400 A girando · PowerStream / Ohio State', 540, 1382, ap(t, W('04', 'cientos') - 0.1, 0.3), 21);
+  const aG = ap(t, W('05', 'girar') - 0.4, 0.4);
+  if (aG > 0.01) {
+    const gx = 150, gy = 1320, gw = 800, gh = 290, t0 = C3, t1 = C5;
+    tr(D_([[gx, gy - gh - 20], [gx, gy], [gx + gw, gy]], 16), TI, 5, aG, 1, false, 1601);
+    mano('corriente', gx + 10, gy - gh - 40, 46, TI, aG, { al: 'left' }); mano('tiempo →', gx + gw - 70, gy - 25, 36, TI, aG);
+    const P = []; for (let k = 0; k <= 160; k++) { const tt = L(t0, t1, k / 160); if (tt > t) break; P.push([gx + gw * k / 160, gy - gh * corr(tt) / 700]); }
+    if (P.length > 1) tr(P, AZ, 6, aG, 1, false, 1602);
+    const yA = gy - gh * 630 / 700, yB = gy - gh * 330 / 700;
+    mano('≈630 A', gx + 130, yA - 34, 50, AZ, aG);
+    mano('≈330 A: sigue altísima', gx + gw - 230, yB - 115, 50, AZ, aG * ap(t, W('05', 'sigue') - 0.2, 0.3), { res: CC.amarillo, resp: ss(W('05', 'sigue'), W('05', 'muchísima') + 0.3, t) });
+  }
+}
+function e5(t) {
+  const I = 330 + 25 * Math.sin(TAU * 1.4 * t), q = 0.55 * 330 * (t - C5);
+  const bx = 110, by = 420, bw = 430, bh = 470;
+  const caja = cu.rectP(bx, by, bw, bh); cu.marcador(caja, '#c9efcf', 1); tr(caja, TI, 6, 1, 1, true, 1701);
+  for (const [dx, s] of [[0.2, '+'], [0.8, '−']]) { const tx = bx + bw * dx, b = cu.rectP(tx - 24, by - 28, 48, 28); cu.marcador(b, '#c9ced8', 1); tr(b, TI, 5, 1, 1, true, 1702 + dx); mano(s, tx, by - 60, 50, s === '+' ? RJ : TI, 1); }
+  mano('por dentro de la batería', bx + bw / 2, by + 50, 40, '#5b6478', 1);
+  const fx = bx + bw * 0.2, rx = bx + bw * 0.8;
+  const fuenteP = cu.circP(fx, by + 300, 58); tr(fuenteP, TI, 5, 1, 1, true, 1710); mano('12.6 V', fx, by + 305, 34, TI, 1);
+  const zz = []; for (let i = 0; i <= 8; i++) zz.push([rx + (i % 2 ? 26 : -26) * (i > 0 && i < 8 ? 1 : 0), by + 200 + i * 22]);
+  const aR = ap(t, W('06', 'resistencia') - 0.3, 0.3);
+  if (aR > 0.01) cu.marcador(cu.rectP(rx - 50, by + 185, 100, 205), CC.rosa, aR);
+  tr(zz, TI, 6, 1, 1, false, 1711); mano('r', rx + 60, by + 300, 54, RJ, 1);
+  const camI = D_([[fx, by - 28], [fx, by + 120], [fx, by + 242]], 14);
+  const camI2 = D_([[fx, by + 358], [fx, by + 430], [rx, by + 430], [rx, by + 376]], 14), camI3 = D_([[rx, by + 200], [rx, by + 120], [rx, by - 28]], 14);
+  tr(camI, TI, 6, 1, 1, false, 1712); tr(camI2, TI, 6, 1, 1, false, 1713); tr(camI3, TI, 6, 1, 1, false, 1714);
+  const ext = D_([[fx, by - 28], [fx, 330], [900, 330], [900, 470]], 14), ext2 = D_([[900, 640], [900, 720], [640, 720], [640, 362], [rx, 362], [rx, by - 28]], 14);
+  tr(ext, TI, 9, 1, 1, false, 1720); tr(ext2, TI, 9, 1, 1, false, 1721);
+  motorM(900, 555, 85, 1, 2.2 * t);
+  mano('arranque', 900, 690, 46, TI, 1);
+  const inner = [...camI3.slice().reverse(), ...zz, ...camI2.slice().reverse(), ...camI.slice().reverse()];
+  puntos([...ext, ...ext2, ...inner], q, 46, 1, AZ, 9);
+  mano('≈330 A', 900, 280, 58, AZ, ap(t, W('06', 'corriente') - 0.2, 0.3));
+  post('mismos valores de ejemplo', 300, 262, ap(t, C5 + 0.2, 0.3), 22);
+  const aF = ap(t, W('06', 'voltaje') - 0.15, 0.3);
+  mano('V = 12.6 − I × r', 540, 1035, 64, TI, ap(t, W('06', 'resistencia') - 0.1, 0.3), { res: CC.amarillo, resp: ss(W('06', 'resistencia'), W('06', 'su'), t) });
+  mano('= 12.6 − 330 × 0.008 ≈ 10 V', 540, 1110, 48, RJ, aF);
+  mano('(los cables restan otro poco)', 540, 1170, 34, '#5b6478', aF);
+  const aL = ap(t, W('06', 'luces') - 0.15, 0.3), dim = ss(W('06', 'luces') + 0.2, W('06', 'atenúan') + 0.3, t);
+  foco(290, 1235, 60, 1, aL, 0); mano('sin arrancar · 12.6 V', 290, 1345, 44, TI, aL);
+  foco(790, 1235, 60, L(1, 0.38, dim), aL, 1); mano('arrancando · ≈10 V', 790, 1345, 44, TI, aL);
+}
+function e6(t) {
+  const aB = ap(t, C6 + 0.2, 0.3);
+  bateria(100, 520, 420, 300, aB, { txt: '12 V · 60 Ah', fs: 64 });
+  const aC = ap(t, W('07', 'cifra') - 0.2, 0.3);
+  tr(cu.circP(310, 705, 195, 78, -PI * 0.9, PI * 1.1), RJ, 6, aC, ss(W('07', 'cifra') - 0.2, W('07', 'cifra') + 0.4, t), false, 1801);
+  const aN = ap(t, W('07', 'corriente') - 0.2, 0.3);
+  mano('no es: 60 A máximo', 540, 960, 66, TI, aN); tachar(540, 960, 520, ap(t, W('07', 'da', 1) - 0.05, 0.25));
+  const aT = ap(t, W('07', 'carga') - 0.25, 0.35);
+  const tx = 640, ty = 480, tw = 320, th = 360;
+  const tq = cu.rectP(tx, ty, tw, th); tr(tq, TI, 6, aT, 1, true, 1802);
+  cu.marcador(cu.rectP(tx + 6, ty + 40, tw - 12, th - 46), CC.azul, aT * 0.9);
+  mano('carga guardada', tx + tw / 2, ty - 45, 56, TI, aT, { res: CC.azul, resp: ss(W('07', 'carga'), W('07', 'guarda') + 0.4, t) });
+  mano('60 Ah ≈ 60 A durante 1 hora', 540, 1080, 62, TI, ap(t, W('07', 'guarda') - 0.1, 0.35));
+  mano('(o 6 A durante 10 horas)', 540, 1150, 46, '#5b6478', ap(t, W('07', 'guarda') + 0.2, 0.35));
+  post('la corriente para arrancar la marca otra cifra: CCA', 540, 1240, ap(t, W('07', 'guarda') + 0.3, 0.35), 24);
+  fuente('Midtronics: qué significa amper-hora · Optima: CCA = amperes por 30 s a −18 °C', ap(t, W('07', 'guarda') + 0.3, 0.35), 1305);
+}
+function e7(t) {
+  mano('ejemplo', 540, 320, 80, TI, ap(t, C7 + 0.1, 0.3), { res: CC.amarillo, resp: ss(C7 + 0.1, C7 + 0.6, t) });
+  mano('300 A × 3 s = 900 A·s', 540, 445, 74, TI, ap(t, W('08', '300') - 0.15, 0.3));
+  mano('= 0.25 Ah', 540, 535, 74, AZ, ap(t, W('08', 'segundos') - 0.1, 0.3));
+  mano('(900 ÷ 3,600 s)', 830, 590, 40, '#5b6478', ap(t, W('08', 'segundos') + 0.1, 0.3));
+  const aG = ap(t, W('08', 'son') - 0.1, 0.35), gx = 250, gy = 650, c = 58;
+  mano('60 Ah en 100 cuadritos', 540, 640, 46, '#5b6478', aG);
+  for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) { const R = cu.rectP(gx + j * c, gy + 30 + i * c, c - 6, c - 6); cu.marcador(R, '#bfe3ff', aG * 0.8); }
+  const sh = ap(t, W('08', 'menos') - 0.1, 0.35);
+  cu.marcador(cu.rectP(gx, gy + 30, (c - 6) * 0.42, c - 6), RJ, sh);
+  tr(cu.circP(gx + 10, gy + 52, 48), RJ, 5, sh, 1, true, 1901);
+  flechaR(gx - 10, gy + 150, gx + 4, gy + 80, RJ, sh, 5, 1902);
+  mano('0.25 Ah', gx - 40, gy + 190, 46, RJ, sh);
+  mano('menos de 1 de cada 100', 540, 1290, 72, RJ, ap(t, W('08', 'cada') - 0.3, 0.3), { res: CC.rosa, resp: ss(W('08', 'cada') - 0.2, W('08', 'guarda'), t) });
+  post('medido: ≈0.25 Ah en un arranque de 2.4 s (PowerStream)', 540, 1365, ap(t, W('08', 'guarda') - 0.2, 0.3), 22);
+}
+function e8(t) {
+  const luz = 0.35 + 0.06 * Math.sin(t * 19);
+  coche(430, 610, 1.0, luz, 1);
+  mano('rrr... rrr...', 300, 430, 66, TI, ap(t, C8 + 0.1, 0.3), { rot: -0.06 });
+  mano('arranque lento + luces tenues', 540, 860, 70, TI, ap(t, W('09', 'arranque') - 0.1, 0.3), { res: CC.amarillo, resp: ss(W('09', 'arranque'), W('09', 'tenues') + 0.3, t) });
+  const aR = ap(t, W('09', 'revisa') - 0.15, 0.3);
+  mano('revisa:', 150, 975, 72, RJ, aR, { al: 'left' });
+  for (const [i, s] of [[0, 'la carga de la batería'], [1, 'bornes flojos o sulfatados']]) {
+    const y = 1075 + i * 95, a = ap(t, W('09', 'revisa') + 0.15 + i * 0.35, 0.3);
+    tr(cu.rectP(150, y - 26, 46, 46), TI, 5, a, 1, true, 2001 + i); cu.palomita(173, y - 4, a, ss(W('09', 'revisa') + 0.3 + i * 0.35, W('09', 'revisa') + 0.7 + i * 0.35, t));
+    mano(s, 230, y, 62, TI, a, { al: 'left' });
+  }
+  post('que bajen un poco al arrancar es normal', 540, 1280, ap(t, W('09', 'batería') - 0.1, 0.3), 24);
+  fuente('YourMechanic: arranque lento o luces bajas → batería y bornes', ap(t, W('09', 'batería') - 0.1, 0.3), 1330);
+}
+
+window.renderAt = t => {
+  cu.cuadro(t);
+  g.limpiar();
+  const s0 = t < C1 ? 0 : t < C2 ? 1 : t < C3 ? 2 : t < C5 ? 3 : t < C6 ? 4 : t < C7 ? 5 : t < C8 ? 6 : 7;
+  const t0 = [0, C1, C2, C3, C5, C6, C7, C8][s0], t1 = [C1, C2, C3, C5, C6, C7, C8, K.total][s0];
+  camara(t, t0, t1, 0.05);
+  g.drawImage(cu.papel, 0, 0);
+  [e1, e2, e3, e4, e5, e6, e7, e8][s0](t);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  SUB(t); TR(g, t);
+};
+K.cuadernoFuente.then(() => { window.listo = true; });
+</script></body></html>

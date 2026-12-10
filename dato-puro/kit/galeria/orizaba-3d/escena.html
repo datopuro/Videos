@@ -1,0 +1,542 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__THREE__</script>
+<script>__KIT__</script>
+<script>__MOD:objetos__</script>
+<script>__MOD:transiciones__</script>
+<script>
+const T = window.THREE;
+const D = __DATA__; K.datos(D);
+const S = K.S, W = K.wt, PI = Math.PI, TAU = PI * 2;
+const fin = b => { const s = D.bloques[b].segmentos; return s[s.length - 1].fin; };
+const mid = (a, b) => (fin(a) + S(b)) / 2;
+const C1 = mid('02', '03'), C2 = mid('04', '05'), C3 = mid('07', '08'), C4 = mid('08', '09'), C5 = mid('09', '10'), C6 = mid('10', '11');
+const { scene, cam, composer, bloom } = K.tres({ bloom: [0.5, 0.45, 0.85], fov: 34, exposicion: 1.0, cerca: 0.05, lejos: 3000 });
+const OV = K.capa2D();
+const SUB = K.subtitulos('limpio', '#ffd23f');
+const TR = K.transiciones([
+  { t: C1, tipo: 'diagonal', d: 0.55, color: '#0d1b2a' },
+  { t: C2, tipo: 'iris', d: 0.6, color: '#0f1218' },
+  { t: C3, tipo: 'bloques', d: 0.6, color: '#0d1b2a' },
+  { t: C4, tipo: 'cortina', d: 0.55, color: '#0f1218' },
+  { t: C5, tipo: 'papel', d: 0.6, color: '#f2efe6' },
+  { t: C6, tipo: 'fundido', d: 0.6, color: '#0d1b2a' },
+]);
+const ss = (a, b, x) => { const u = K.clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let q = Math.imul(s ^ s >>> 15, 1 | s); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; };
+const V = (x, y, z) => new T.Vector3(x, y, z);
+const pres = h => Math.pow(1 - 2.25577e-5 * h, 5.25588);
+const fmt = v => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+const hemi = new T.HemisphereLight(0xcfe6ff, 0x6b5a3e, 1.1); scene.add(hemi);
+const sol = new T.DirectionalLight(0xfff0d8, 2.4); sol.position.set(-60, 120, 80); scene.add(sol);
+const luzT1 = new T.DirectionalLight(0xffffff, 2.2); luzT1.position.set(6, 10, 12); scene.add(luzT1);
+const luzT2 = new T.DirectionalLight(0x9cc8ff, 1.2); luzT2.position.set(-10, 4, -6); scene.add(luzT2);
+
+const texGrad = (w, h, f) => { const c = K.lienzo(w, h), q = c.getContext('2d'); f(q, w, h); return K.texDe(c); };
+const CIELO = texGrad(16, 512, (q, w, h) => { const g = q.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1f5fb8'); g.addColorStop(0.45, '#5f9fe0'); g.addColorStop(0.75, '#b9d8f2'); g.addColorStop(1, '#e4eff7'); q.fillStyle = g; q.fillRect(0, 0, w, h); });
+const FONDO_T = texGrad(512, 910, (q, w, h) => { const g = q.createRadialGradient(w / 2, h * 0.45, 20, w / 2, h * 0.5, h * 0.7); g.addColorStop(0, '#2a313c'); g.addColorStop(1, '#0b0e13'); q.fillStyle = g; q.fillRect(0, 0, w, h); });
+const NIEBLA = new T.Fog(0xd6e8f5, 170, 560);
+
+// ---------------- MUNDO ----------------
+const MUNDO = new T.Group(); scene.add(MUNDO);
+const XV = 140, HV = 56.4, RV = 58, RC = 2.5;
+const base = x => x < 2 ? K.lerp(-2.5, 0.12, ss(-20, 2, x)) : 0.12 + 22.28 * ss(10, 52, x);
+const ruido = (x, z) => Math.sin(x * 0.11 + z * 0.07) * Math.cos(z * 0.13 - x * 0.05) + 0.5 * Math.sin(x * 0.31 + 1.3) * Math.sin(z * 0.27 + 0.4) + 0.25 * Math.sin(x * 0.7 - z * 0.6 + 2.1);
+const cono = (x, z) => { const r = Math.hypot(x - XV, z); if (r > RV) return -99; const f = 22.4 + 34 * Math.pow(1 - Math.max(0, r - RC) / (RV - RC), 1.25); if (r > 6) return f; return K.lerp(56.2 - 0.02 * r * r - (r < 1.3 ? 0.9 * (1 - (r / 1.3) ** 2) : 0), f, ss(3, 6, r)); };
+const H = (x, z) => {
+  const az = Math.abs(z);
+  let h = base(x) + ss(2.5, 12, az) * ss(3, 24, x) * (2.2 + 1.8 * ruido(x, z)) + ss(-45, -100, z) * ss(0, 30, x) * (16 + 8 * ruido(x * 0.6, z * 0.6));
+  let c = cono(x, z);
+  if (c > -50) { const r = Math.hypot(x - XV, z), an = Math.atan2(z, x - XV); c += ss(1.5, 7, az) * ss(RC + 1, 12, r) * ss(RV, RV - 22, r) * (0.9 * Math.sin(an * 9 + r * 0.15) + 0.6 * ruido(x * 1.6, z * 1.6)); }
+  return Math.max(h, c);
+};
+const hx = x => H(x, 0);
+
+{ // terreno
+  const geo = new T.PlaneGeometry(300, 220, 240, 176).rotateX(-PI / 2).translate(80, 0, -50).toNonIndexed();
+  const pa = geo.attributes.position;
+  for (let i = 0; i < pa.count; i++) pa.setY(i, H(pa.getX(i), pa.getZ(i)));
+  const col = new Float32Array(pa.count * 3), r = rng(7), cc = new T.Color(), a = V(0, 0, 0), b = V(0, 0, 0), c = V(0, 0, 0);
+  for (let i = 0; i < pa.count; i += 3) {
+    a.fromBufferAttribute(pa, i); b.fromBufferAttribute(pa, i + 1); c.fromBufferAttribute(pa, i + 2);
+    const n = b.clone().sub(a).cross(c.clone().sub(a)).normalize(), ny = Math.abs(n.y);
+    const x = (a.x + b.x + c.x) / 3, y = (a.y + b.y + c.y) / 3, z = (a.z + b.z + c.z) / 3;
+    const nieve = 47 + 2.5 * ruido(x * 1.7, z * 1.7);
+    let hex;
+    if (x < 14 && y < 0.02) hex = 0xc7ad72;
+    else if (x < 14 && y < 0.7) hex = 0xe8d096;
+    else if (y > nieve) hex = y > 52 && r() < 0.3 ? 0xa9d6ee : (ny > 0.75 ? 0xf1f5f9 : ny > 0.55 ? 0xdfe7ef : 0xc9d4df);
+    else if (y > 38 + 2 * ruido(x, z)) hex = r() < 0.5 ? 0x8b7f76 : 0x7a6f68;
+    else if (ny < 0.7) hex = r() < 0.5 ? 0x7d6a55 : 0x6e5d4b;
+    else if (y > 21.5 && x > 48 && x < 86 && Math.abs(z) < 34) hex = r() < 0.5 ? 0xa59b63 : 0x958d58;
+    else hex = y > 26 ? (r() < 0.5 ? 0x356b3a : 0x2f6034) : (r() < 0.5 ? 0x4a8f3c : 0x3f8236);
+    cc.setHex(hex); const k = 0.93 + r() * 0.12;
+    for (let j = 0; j < 3; j++) { col[(i + j) * 3] = cc.r * k; col[(i + j) * 3 + 1] = cc.g * k; col[(i + j) * 3 + 2] = cc.b * k; }
+  }
+  geo.setAttribute('color', new T.BufferAttribute(col, 3)); geo.computeVertexNormals();
+  MUNDO.add(new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, envMapIntensity: 0.3 })));
+}
+const agua = new T.Mesh(new T.PlaneGeometry(260, 300, 1, 1).rotateX(-PI / 2).translate(-128.8, 0, -50), new T.MeshStandardMaterial({ color: 0x1b74c4, roughness: 0.2, metalness: 0.05, transparent: true, opacity: 0.92, envMapIntensity: 0.6 }));
+MUNDO.add(agua);
+const matEsp = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, depthWrite: false });
+const espuma = new T.Mesh(new T.PlaneGeometry(0.45, 220).rotateX(-PI / 2).translate(-1.15, 0.03, -50), matEsp); MUNDO.add(espuma);
+const matOla = matEsp.clone(); const ola = new T.Mesh(new T.PlaneGeometry(0.3, 220).rotateX(-PI / 2).translate(0, 0.03, -50), matOla); MUNDO.add(ola);
+
+const cinta = (x0, x1, w, off, mat, tramo = 0, hueco = 0, paso = 0.25) => {
+  const pos = [], idx = [];
+  const seg = (a, b) => { const n0 = pos.length / 3; for (let x = a; ; x += paso) { const xx = Math.min(x, b); pos.push(xx, H(xx, -w / 2) + off, -w / 2, xx, H(xx, w / 2) + off, w / 2); if (xx >= b) break; } const m = (pos.length / 3 - n0) / 2; for (let j = 0; j < m - 1; j++) { const q = n0 + j * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } };
+  if (tramo > 0) for (let a = x0; a < x1; a += tramo + hueco) seg(a, Math.min(a + tramo, x1)); else seg(x0, x1);
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new T.Mesh(g, mat); MUNDO.add(m); return m;
+};
+cinta(-0.8, 84, 1.0, 0.08, new T.MeshStandardMaterial({ color: 0x34373d, roughness: 0.85, side: T.DoubleSide }));
+cinta(-0.4, 84, 0.06, 0.1, new T.MeshStandardMaterial({ color: 0xffd23f, roughness: 0.6, side: T.DoubleSide }), 0.45, 0.45);
+const matImag = new T.MeshStandardMaterial({ color: 0xffc83d, emissive: 0x8a5a00, emissiveIntensity: 0.5, roughness: 0.6, transparent: true, opacity: 0.88, side: T.DoubleSide, depthWrite: false });
+const caminoImag = cinta(84, 137.9, 0.9, 0.14, matImag, 1.0, 0.45);
+
+{ // pinos
+  const r = rng(21), geo = new T.ConeGeometry(0.55, 1.7, 6).translate(0, 0.8, 0), n = 1100;
+  const im = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ flatShading: true, roughness: 0.9 }), n); let k = 0;
+  const m4 = new T.Matrix4(), cc = new T.Color();
+  for (let i = 0; i < 6000 && k < n; i++) {
+    const x = 8 + r() * 120, z = -70 + r() * 110, y = H(x, z);
+    if (y < 1.5 || y > 37 || Math.abs(z) < 3 || (x > 50 && x < 84 && Math.abs(z) < 30)) continue;
+    const sl = Math.abs(H(x + 0.6, z) - H(x - 0.6, z)) + Math.abs(H(x, z + 0.6) - H(x, z - 0.6)); if (sl > 1.3) continue;
+    const s = 0.8 + r() * 0.9; m4.makeScale(s, s * (0.9 + r() * 0.4), s); m4.setPosition(x, y - 0.1, z); im.setMatrixAt(k, m4);
+    cc.setHex(r() < 0.5 ? 0x2c5e34 : 0x24502c); im.setColorAt(k++, cc);
+  }
+  im.count = k; MUNDO.add(im);
+}
+{ // ciudad
+  const r = rng(33), n = 240, im = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), new T.MeshStandardMaterial({ roughness: 0.8, flatShading: true }), n);
+  const m4 = new T.Matrix4(), cc = new T.Color(), pal = [0xe8e2d6, 0xc9c3b8, 0xb85c3c, 0x8fa3b8, 0xf0ece4, 0x6f7f8f, 0xd7a35a]; let k = 0;
+  for (let i = 0; i < 3000 && k < n; i++) {
+    const x = 54 + r() * 28, z = r() < 0.65 ? -(1.6 + r() * 22) : 9 + r() * 15, w = 0.6 + r() * 1.1, d = 0.6 + r() * 1.1;
+    if (Math.abs(z) - d / 2 < 1.0) continue;
+    const h = (0.35 + r() * 0.8 + 2.4 * Math.exp(-((x - 67) ** 2 + z * z) / 70) * r()) * (0.45 + 0.55 * ss(1.6, 7, Math.abs(z)));
+    m4.makeScale(w, h, d); m4.setPosition(x, H(x, z) - 0.05, z); im.setMatrixAt(k, m4); cc.setHex(pal[Math.floor(r() * pal.length)]); im.setColorAt(k++, cc);
+  }
+  im.count = k; MUNDO.add(im);
+}
+{ // palmeras
+  const mT = new T.MeshStandardMaterial({ color: 0x8a6440, roughness: 0.9, flatShading: true }), mH = new T.MeshStandardMaterial({ color: 0x2f8a3a, roughness: 0.8, flatShading: true, side: T.DoubleSide });
+  const hoja = new T.ConeGeometry(0.16, 1.4, 4).rotateZ(-PI / 2).translate(0.7, 0, 0).scale(1, 0.25, 1);
+  for (const [x, z, s, ro] of [[5.2, -3.4, 1.0, 0.3], [7.5, -5.5, 1.2, 1.4], [2.6, -6.5, 0.9, 2.2], [10.5, -2.9, 1.0, 4.1], [0.2, -4.2, 0.9, 5.0], [13, 5.5, 1.1, 0.9], [-0.4, -9, 1.0, 2.0]]) {
+    const p = new T.Group(); MUNDO.add(p); p.position.set(x, H(x, z), z); p.scale.setScalar(s); p.rotation.y = ro;
+    for (let i = 0; i < 6; i++) { const m = new T.Mesh(new T.CylinderGeometry(0.07, 0.09, 0.44, 6), mT); m.position.set(i * i * 0.012, 0.22 + i * 0.4, 0); m.rotation.z = -0.05 * i; p.add(m); }
+    for (let k = 0; k < 7; k++) { const h = new T.Group(); h.position.set(0.42, 2.42, 0); h.rotation.y = k * TAU / 7; p.add(h); const m = new T.Mesh(hoja, mH); m.rotation.z = -0.35 - 0.1 * (k % 2); h.add(m); }
+  }
+}
+const OB = K.objetos();
+const coche = OB.coche({ padre: MUNDO, color: 0xe0452b }); coche.g.scale.setScalar(0.3);
+const cocheE = OB.coche({ padre: MUNDO, color: 0x1f8fd6 }); cocheE.g.scale.setScalar(0.3);
+const partesE = {};
+{ // coche eléctrico por dentro
+  const g = cocheE.g;
+  for (const m of g.children) if (m.isMesh) { m.material.transparent = true; m.material.opacity = 0.3; m.material.depthWrite = false; }
+  const celdas = texGrad(256, 384, (q, w, h) => { q.fillStyle = '#1b2a22'; q.fillRect(0, 0, w, h); for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++) { q.fillStyle = '#39c46a'; q.fillRect(10 + i * 61, 10 + j * 46, 52, 38); q.fillStyle = '#c9f5d6'; q.fillRect(10 + i * 61, 10 + j * 46, 52, 6); } });
+  const mb = new T.MeshStandardMaterial({ color: 0x2b313b, roughness: 0.6, metalness: 0.3 }), mc = new T.MeshStandardMaterial({ map: celdas, roughness: 0.5, emissive: 0x0a3a1a, emissiveIntensity: 0.6 });
+  const bat = new T.Mesh(new T.BoxGeometry(1.5, 0.16, 2.3), [mb, mb, mc, mb, mb, mb]); bat.position.set(0, 0.32, 0.05); g.add(bat); partesE.bat = bat;
+  const mot = new T.Group(); mot.position.set(0, 0.38, -1.25); g.add(mot); partesE.mot = mot;
+  const cm = new T.CylinderGeometry(0.26, 0.26, 0.5, 24).rotateZ(PI / 2);
+  mot.add(new T.Mesh(cm, new T.MeshStandardMaterial({ color: 0x9aa2ab, metalness: 0.85, roughness: 0.3 })));
+  for (const x of [-0.12, 0.12]) { const tr = new T.Mesh(new T.TorusGeometry(0.265, 0.03, 8, 32).rotateY(PI / 2), new T.MeshStandardMaterial({ color: 0xc8742e, metalness: 0.8, roughness: 0.35 })); tr.position.x = x; mot.add(tr); }
+  const inv = new T.Mesh(new T.BoxGeometry(0.45, 0.16, 0.32), new T.MeshStandardMaterial({ color: 0x59606b, metalness: 0.6, roughness: 0.4 })); inv.position.set(0, 0.5, -0.82); g.add(inv);
+  const curva = new T.CatmullRomCurve3([V(0.3, 0.42, -1.0), V(0.3, 0.5, -0.9), V(0.15, 0.52, -0.82), V(0.15, 0.48, -1.05), V(0.12, 0.42, -1.2)]);
+  const cab = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([V(0.35, 0.42, -0.9), V(0.32, 0.56, -0.85), V(0.15, 0.6, -0.82)]), 20, 0.03, 6), new T.MeshStandardMaterial({ color: 0xff7a1a, roughness: 0.5 })); g.add(cab);
+  const cab2 = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([V(0, 0.42, -0.98), V(0, 0.5, -1.06), V(0, 0.52, -1.12)]), 12, 0.03, 6), cab.material); g.add(cab2);
+  partesE.flujo = new T.CatmullRomCurve3([V(0, 0.42, 0.6), V(0.2, 0.42, -0.4), V(0.34, 0.46, -0.88), V(0.15, 0.6, -0.82), V(0, 0.52, -1.0), V(0, 0.42, -1.2)]);
+  partesE.ch = new T.InstancedMesh(new T.SphereGeometry(0.045, 8, 6), new T.MeshBasicMaterial({ color: 0xffe14d }), 16); partesE.ch.frustumCulled = false; g.add(partesE.ch);
+}
+const MATAIRE = new T.MeshStandardMaterial({ color: 0x2e8bff, emissive: 0x1c5fd6, emissiveIntensity: 0.55, roughness: 0.35 });
+const MOLW = new T.InstancedMesh(new T.IcosahedronGeometry(0.036, 1), MATAIRE, 260); MOLW.frustumCulled = false; MUNDO.add(MOLW);
+const rW = rng(11), BASEW = Array.from({ length: 200 }, () => [rW() * 7 - 3.5, 0.1 + rW() * 2.3, rW() * 5.2 - 2.6, rW() * TAU]);
+
+// Umling La (comparación)
+const UML = new T.Group(); MUNDO.add(UML);
+const UX = 200, UZ = -95, USAD = 57.98;
+const HU = (u, v) => Math.max(8, USAD + 3.6 * ss(3, 20, Math.abs(u)) - 1.25 * Math.abs(v) - 0.03 * Math.max(0, Math.abs(u) - 22) ** 2) + ss(1.5, 6, Math.abs(v)) * 0.9 * ruido(u * 1.3 + 7, v * 1.3);
+{
+  const geo = new T.PlaneGeometry(100, 84, 100, 84).rotateX(-PI / 2).toNonIndexed(), pa = geo.attributes.position;
+  for (let i = 0; i < pa.count; i++) pa.setY(i, HU(pa.getX(i), pa.getZ(i)));
+  const col = new Float32Array(pa.count * 3), r = rng(5), cc = new T.Color(), a = V(0, 0, 0), b = V(0, 0, 0), c = V(0, 0, 0);
+  for (let i = 0; i < pa.count; i += 3) {
+    a.fromBufferAttribute(pa, i); b.fromBufferAttribute(pa, i + 1); c.fromBufferAttribute(pa, i + 2);
+    const ny = Math.abs(b.clone().sub(a).cross(c.clone().sub(a)).normalize().y), y = (a.y + b.y + c.y) / 3;
+    cc.setHex(y > 58.6 && ny > 0.55 && r() < 0.8 ? 0xf1f4f8 : y > 50 ? (r() < 0.5 ? 0x9a8f86 : 0x8a7f77) : (r() < 0.5 ? 0x8f7357 : 0x7f6650));
+    const k = 0.92 + r() * 0.14; for (let j = 0; j < 3; j++) { col[(i + j) * 3] = cc.r * k; col[(i + j) * 3 + 1] = cc.g * k; col[(i + j) * 3 + 2] = cc.b * k; }
+  }
+  geo.setAttribute('color', new T.BufferAttribute(col, 3)); geo.computeVertexNormals();
+  const m = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, envMapIntensity: 0.3 })); UML.add(m);
+  const pts = []; for (let v = 36; v >= 0; v -= 0.25) { const u = 6 * Math.sin(v * 0.42) * ss(0, 5, v); pts.push(V(u, HU(u, v) + 0.35, v)); }
+  for (let v = -0.25; v >= -10; v -= 0.25) { const u = -2 * Math.sin(-v * 0.5); pts.push(V(u, HU(u, v) + 0.35, v)); }
+  UML.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 400, 0.5, 6), new T.MeshStandardMaterial({ color: 0xf2ead8, emissive: 0x5a4a2a, emissiveIntensity: 0.4, roughness: 0.7 })));
+  UML.position.set(UX, 0, UZ);
+}
+
+// ---------------- TALLER (motor en corte) ----------------
+const TALLER = new T.Group(); scene.add(TALLER);
+const MM = {
+  metal: new T.MeshStandardMaterial({ color: 0xc8ced6, metalness: 0.9, roughness: 0.3 }),
+  acero: new T.MeshStandardMaterial({ color: 0x8e969f, metalness: 0.85, roughness: 0.38 }),
+  oscuro: new T.MeshStandardMaterial({ color: 0x4b525c, metalness: 0.7, roughness: 0.45 }),
+  bloque: new T.MeshStandardMaterial({ color: 0x7f8894, metalness: 0.4, roughness: 0.62 }),
+  corte: new T.MeshStandardMaterial({ color: 0xc9553a, metalness: 0.15, roughness: 0.7 }),
+  camisa: new T.MeshStandardMaterial({ color: 0xa9b0b9, metalness: 0.8, roughness: 0.28, side: T.DoubleSide }),
+  vAdm: new T.MeshStandardMaterial({ color: 0xb5c3d1, metalness: 0.9, roughness: 0.3 }),
+  vEsc: new T.MeshStandardMaterial({ color: 0xb08c74, metalness: 0.85, roughness: 0.35 }),
+  resorte: new T.MeshStandardMaterial({ color: 0x2f6fd6, metalness: 0.5, roughness: 0.4 }),
+  porcelana: new T.MeshStandardMaterial({ color: 0xf1efe8, roughness: 0.35 }),
+  negro: new T.MeshStandardMaterial({ color: 0x1d2128, metalness: 0.2, roughness: 0.6 }),
+  conector: new T.MeshStandardMaterial({ color: 0x2f5fa0, roughness: 0.5 }),
+  vidrioA: new T.MeshStandardMaterial({ color: 0x6fb8ff, roughness: 0.15, transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide }),
+  vidrioE: new T.MeshStandardMaterial({ color: 0xff9a5a, roughness: 0.15, transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide }),
+  vidrioG: new T.MeshStandardMaterial({ color: 0xd0d6de, roughness: 0.15, transparent: true, opacity: 0.2, depthWrite: false, side: T.DoubleSide }),
+  aire: MATAIRE,
+  gas: new T.MeshStandardMaterial({ color: 0xffa21c, emissive: 0xff7a00, emissiveIntensity: 0.7, roughness: 0.4 }),
+  humo: new T.MeshStandardMaterial({ color: 0x80838b, roughness: 0.6 }),
+};
+const caja = (w, h, d, mat = MM.bloque, mc = MM.corte) => new T.Mesh(new T.BoxGeometry(w, h, d), [mat, mat, mat, mat, mc, mat]);
+const cyl = (r, h, n = 32) => new T.CylinderGeometry(r, r, h, n).rotateX(PI / 2);
+class Helice extends T.Curve { getPoint(t, o = new T.Vector3()) { const a = t * TAU * 6; return o.set(0.17 * Math.cos(a), t, 0.17 * Math.sin(a)); } }
+const geoResorte = new T.TubeGeometry(new Helice(), 180, 0.03, 6, false);
+const levaL = a => { a = Math.atan2(Math.sin(a), Math.cos(a)); return Math.abs(a) < PI / 4 ? 0.35 * Math.cos(2 * a) ** 2 : 0; };
+const geoLeva = (() => { const sh = new T.Shape(); for (let i = 0; i <= 120; i++) { const a = i / 120 * TAU, r = 0.3 + levaL(a); i ? sh.lineTo(r * Math.cos(a), r * Math.sin(a)) : sh.moveTo(r * Math.cos(a), r * Math.sin(a)); } return new T.ExtrudeGeometry(sh, { depth: 0.34, bevelEnabled: false }).translate(0, 0, -0.17); })();
+const geoMol = new T.IcosahedronGeometry(0.085, 1), geoGota = new T.IcosahedronGeometry(0.06, 1);
+const fr1 = x => ((x % 1) + 1) % 1;
+const flujoV = (th, a0) => { const k = Math.floor(th / (4 * PI)), c = th - k * 4 * PI, m = K.clamp(c - a0, 0, PI); return k * 0.35 * PI / 2 + 0.35 * (m / 2 - Math.sin(2 * m) / 4); };
+
+function crearMotor(op = {}) {
+  const g = new T.Group(); TALLER.add(g);
+  const R = 0.8, L = 2.6, ROOF = 4.1, ANG = 0.18;
+  const yPin = th => R * Math.cos(th) + Math.sqrt(L * L - (R * Math.sin(th)) ** 2);
+  const add = (m, pos, padre = g) => { if (pos) m.position.set(...pos); padre.add(m); return m; };
+  const M = (geo, mat, pos, padre) => add(new T.Mesh(geo, mat), pos, padre);
+  M(new T.CylinderGeometry(1.0, 1.0, 2.8, 48, 1, true, PI / 2, PI), MM.camisa, [0, ROOF - 1.4, 0]);
+  for (const s of [-1, 1]) { add(caja(0.7, 2.8, 1.4), [s * 1.35, 2.7, -0.7]); add(caja(0.5, 3.2, 1.4), [s * 1.6, -0.3, -0.7]); }
+  add(caja(3.7, 6.2, 0.4, MM.bloque, MM.bloque), [0, 1.0, -1.2]);
+  add(caja(3.7, 0.3, 1.4), [0, -2.05, -0.7]);
+  add(caja(3.6, 0.9, 0.9), [0, ROOF + 0.45, -0.95]);
+  add(caja(2.0, 0.14, 1.0), [0, ROOF + 0.07, -0.5]);
+  add(caja(3.6, 2.1, 0.5), [0, ROOF + 1.95, -1.15]);
+  const cig = add(new T.Group());
+  M(cyl(0.34, 2.6), MM.acero, [0, 0, -0.4], cig);
+  for (const z of [-0.32, 0.32]) { M(new T.BoxGeometry(0.62, 1.15, 0.2), MM.acero, [0, 0.28, z], cig); const cw = new T.CylinderGeometry(0.98, 0.98, 0.2, 32, 1, false, -PI / 2, PI).rotateX(PI / 2); M(cw, MM.acero, [0, 0, z], cig); }
+  M(cyl(0.3, 0.46), MM.metal, [0, R, 0], cig);
+  M(cyl(0.5, 0.18, 40), MM.oscuro, [0, 0, 0.95], cig);
+  M(new T.BoxGeometry(0.12, 0.42, 0.05), MM.metal, [0, 0.26, 1.06], cig);
+  const biela = add(new T.Group());
+  M(cyl(0.44, 0.26), MM.acero, null, biela); M(new T.BoxGeometry(0.3, L - 0.6, 0.18), MM.acero, [0, L / 2, 0], biela); M(cyl(0.27, 0.24), MM.acero, [0, L, 0], biela);
+  const piston = add(new T.Group());
+  M(new T.CylinderGeometry(0.96, 0.96, 1.0, 48), MM.metal, null, piston);
+  for (const y of [0.4, 0.3, 0.2]) M(new T.TorusGeometry(0.962, 0.022, 6, 48).rotateX(PI / 2), MM.oscuro, [0, y, 0], piston);
+  const valv = s => {
+    const u = V(s * Math.sin(ANG), Math.cos(ANG), 0), seat = V(s * 0.48, ROOF, 0), rz = -Math.atan2(u.x, u.y), mat = s < 0 ? MM.vAdm : MM.vEsc;
+    const vg = add(new T.Group()); vg.rotation.z = rz;
+    M(new T.CylinderGeometry(0.2, 0.38, 0.12, 32), mat, [0, 0.06, 0], vg); M(new T.CylinderGeometry(0.055, 0.055, 2.0, 12), mat, [0, 1.1, 0], vg);
+    M(new T.CylinderGeometry(0.2, 0.15, 0.08, 24), MM.oscuro, [0, 1.78, 0], vg); M(new T.CylinderGeometry(0.23, 0.23, 0.2, 24), MM.metal, [0, 2.0, 0], vg);
+    const sg = add(new T.Group(), seat.clone().addScaledVector(u, 0.92).toArray()); sg.rotation.z = rz; M(geoResorte, MM.resorte, null, sg);
+    const cg = add(new T.Group(), seat.clone().addScaledVector(u, 2.4).toArray()); M(geoLeva, MM.acero, null, cg); M(cyl(0.12, 2.0), MM.acero, [0, 0, -0.5], cg);
+    return { u, seat, vg, sg, cg, base: Math.atan2(-u.y, -u.x) };
+  };
+  const VA = valv(-1), VE = valv(1);
+  const bj = add(new T.Group(), [0, ROOF, 0]);
+  M(new T.CylinderGeometry(0.025, 0.025, 0.14, 8), MM.metal, [0, -0.03, 0], bj); M(new T.BoxGeometry(0.03, 0.14, 0.04), MM.metal, [0.11, -0.06, 0], bj); M(new T.BoxGeometry(0.12, 0.03, 0.04), MM.metal, [0.06, -0.125, 0], bj);
+  M(new T.CylinderGeometry(0.13, 0.13, 0.5, 20), MM.acero, [0, 0.25, 0], bj); M(new T.CylinderGeometry(0.21, 0.21, 0.22, 6), MM.metal, [0, 0.61, 0], bj);
+  M(new T.CylinderGeometry(0.11, 0.14, 0.85, 24), MM.porcelana, [0, 1.15, 0], bj); M(new T.CylinderGeometry(0.12, 0.12, 0.6, 16), MM.negro, [0, 1.85, 0], bj);
+  const NZ = V(-1.32, 5.05, 0), VB = V(-0.62, 4.38, 0), dN = VB.clone().sub(NZ).normalize();
+  const iny = add(new T.Group(), NZ.toArray()); iny.quaternion.setFromUnitVectors(V(0, 1, 0), dN.clone().negate());
+  M(new T.CylinderGeometry(0.05, 0.035, 0.12, 12), MM.metal, [0, 0.06, 0], iny); M(new T.CylinderGeometry(0.11, 0.09, 0.6, 16), MM.negro, [0, 0.42, 0], iny); M(new T.BoxGeometry(0.22, 0.24, 0.26), MM.conector, [0, 0.8, 0], iny);
+  const cAdm = new T.CatmullRomCurve3([V(-3.7, 5.0, 0), V(-2.6, 5.0, 0), V(-1.55, 4.88, 0), V(-0.9, 4.55, 0), V(-0.55, 4.24, 0)]);
+  const cEsc = new T.CatmullRomCurve3(op.turbo ? [V(0.55, 4.24, 0), V(0.95, 4.55, 0), V(1.9, 4.82, 0), V(3.1, 4.95, 0), V(4.0, 5.3, 0), V(4.5, 5.7, 0)] : [V(0.55, 4.24, 0), V(0.9, 4.55, 0), V(1.55, 4.88, 0), V(2.6, 5.0, 0), V(3.7, 5.0, 0)]);
+  M(new T.TubeGeometry(cAdm, 64, 0.32, 20, false), MM.vidrioA); M(new T.TubeGeometry(cEsc, 64, 0.32, 20, false), MM.vidrioE);
+  const fuego = M(new T.CylinderGeometry(0.93, 0.93, 1, 40), new T.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }));
+  const frente = M(new T.SphereGeometry(1, 24, 16), new T.MeshBasicMaterial({ color: 0xffd060, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }));
+  const chispa = M(new T.SphereGeometry(0.1, 12, 8), new T.MeshBasicMaterial({ color: 0xd8f0ff }), [0, ROOF - 0.115, 0]);
+  const luz = new T.PointLight(0xff8a30, 0, 9, 1.5); g.add(luz);
+  const IM = (geo, mat, cap) => { const m = new T.InstancedMesh(geo, mat, cap); m.frustumCulled = false; m.count = 0; g.add(m); return m; };
+  const imA = IM(geoMol, MM.aire, 240), imG = IM(geoGota, MM.gas, 40), imH = IM(geoMol, MM.humo, 140);
+  const _m = new T.Matrix4(), _p = V(0, 0, 0), _q = new T.Quaternion(), _s = V(1, 1, 1);
+  const put = (im, x, y, z, s = 1) => { if (s <= 0.01 || im.count >= im.instanceMatrix.count) return; _p.set(x, y, z); _s.setScalar(s); _m.compose(_p, _q, _s); im.setMatrixAt(im.count++, _m); };
+  const r = rng(op.semilla || 3);
+  const CM = Array.from({ length: 60 }, () => { const a = PI + r() * PI; const rr = Math.sqrt(r()) * 0.82; return [rr * Math.cos(a), r(), rr * Math.sin(a), r() * TAU, r()]; });
+  const CG = Array.from({ length: 14 }, () => { const a = PI + r() * PI; const rr = Math.sqrt(r()) * 0.75; return [rr * Math.cos(a), r(), rr * Math.sin(a), r() * TAU]; });
+  const RA = Array.from({ length: 30 }, () => [r(), (r() - 0.5) * 0.34, (r() - 0.5) * 0.34, r() * TAU]);
+  const RE = Array.from({ length: 30 }, () => [r(), (r() - 0.5) * 0.34, (r() - 0.5) * 0.34, r() * TAU]);
+  const sVA = VA.seat.clone().add(V(-0.05, -0.1, -0.1)), sVE = VE.seat.clone().add(V(0.05, -0.1, -0.1));
+  const T_ = {};
+  if (op.turbo) {
+    const rueda = (mat, x) => { const w = add(new T.Group(), [x, 6.4, 0]); M(new T.CylinderGeometry(0.1, 0.24, 0.42, 24).rotateZ(PI / 2), mat, null, w); for (let k = 0; k < 9; k++) { const b = M(new T.BoxGeometry(0.34, 0.36, 0.03), mat, null, w); const ph = k * TAU / 9; b.position.set(0, 0.32 * Math.cos(ph), 0.32 * Math.sin(ph)); b.rotation.set(ph, 0.5, 0); } return w; };
+    T_.comp = rueda(MM.metal, 3.2); T_.turb = rueda(MM.vEsc, 4.6);
+    M(new T.TorusGeometry(0.72, 0.3, 14, 48).rotateY(PI / 2), MM.vidrioG, [3.2, 6.4, 0]);
+    M(new T.TorusGeometry(0.72, 0.3, 14, 48).rotateY(PI / 2), MM.vidrioE, [4.6, 6.4, 0]);
+    M(new T.CylinderGeometry(0.3, 0.3, 0.7, 24).rotateZ(PI / 2), MM.acero, [3.9, 6.4, 0]);
+    M(new T.CylinderGeometry(0.06, 0.06, 1.6, 12).rotateZ(PI / 2), MM.metal, [3.9, 6.4, 0]);
+    T_.cIn = new T.CatmullRomCurve3([V(2.3, 8.9, 0), V(2.3, 7.7, 0), V(2.45, 6.8, 0), V(2.8, 6.4, 0)]);
+    T_.cOut = new T.CatmullRomCurve3([V(3.2, 7.42, 0), V(3.2, 8.2, 0), V(2.5, 8.6, 0), V(0, 8.65, 0), V(-3.2, 8.6, 0), V(-4.1, 7.8, 0), V(-4.15, 5.9, 0), V(-3.7, 5.0, 0)]);
+    T_.cDown = new T.CatmullRomCurve3([V(5.0, 6.4, 0), V(5.45, 6.35, 0), V(5.75, 5.6, 0), V(5.8, 3.0, 0)]);
+    M(new T.TubeGeometry(T_.cIn, 32, 0.3, 16), MM.vidrioA); M(new T.TubeGeometry(T_.cOut, 120, 0.3, 16), MM.vidrioA); M(new T.TubeGeometry(T_.cDown, 40, 0.3, 16), MM.vidrioG);
+    T_.R1 = Array.from({ length: 16 }, () => [r(), (r() - 0.5) * 0.3, (r() - 0.5) * 0.3]);
+    T_.R2 = Array.from({ length: 80 }, () => [r(), (r() - 0.5) * 0.36, (r() - 0.5) * 0.36]);
+    T_.R3 = Array.from({ length: 22 }, () => [r(), (r() - 0.5) * 0.3, (r() - 0.5) * 0.3]);
+  }
+  const pistonTop = th => yPin(th) + 0.5;
+  const upd = (th, af, t, o = {}) => {
+    const c = ((th % (4 * PI)) + 4 * PI) % (4 * PI), car = Math.floor(c / PI);
+    cig.rotation.z = -th;
+    const yp = yPin(th), top = yp + 0.5, gH = ROOF - top, cpx = R * Math.sin(th), cpy = R * Math.cos(th);
+    piston.position.y = yp; biela.position.set(cpx, cpy, 0); biela.rotation.z = Math.atan2(cpx, yp - cpy);
+    const lA = levaL(th / 2 - PI / 4), lE = levaL(th / 2 - 7 * PI / 4);
+    for (const [Vv, l, f] of [[VA, lA, th / 2 - PI / 4], [VE, lE, th / 2 - 7 * PI / 4]]) { Vv.vg.position.copy(Vv.seat).addScaledVector(Vv.u, -l); Vv.sg.scale.y = 0.82 - l; Vv.cg.rotation.z = Vv.base + f; }
+    // combustión
+    const uF = (c - TAU) / (0.9 * PI), ch = c > TAU - 0.22 && c < TAU + 0.06;
+    chispa.visible = ch; chispa.scale.setScalar(ch ? 0.8 + 0.6 * Math.abs(Math.sin(t * 90)) : 1);
+    const fa = uF >= 0 && uF <= 1 ? (0.1 + 0.9 * af) * Math.pow(1 - uF, 1.3) : 0;
+    fuego.material.opacity = 0.55 * fa; fuego.scale.y = gH; fuego.position.y = top + gH / 2;
+    const uf = K.clamp(uF / 0.3); frente.material.opacity = uF >= 0 && uF <= 1 ? 0.7 * (0.3 + 0.7 * af) * (1 - uf) : 0; frente.scale.setScalar(0.15 + 0.8 * uf * Math.min(1, 0.5 + gH)); frente.scale.y *= Math.min(1, gH * 1.2); frente.position.set(0, ROOF - 0.2 - 0.2 * uf, -0.1);
+    luz.intensity = 30 * fa; luz.position.set(0, top + gH / 2, 1.2);
+    // moléculas
+    imA.count = imG.count = imH.count = 0;
+    const n = Math.round(60 * af), ng = Math.round(14 * af);
+    const posC = (p, i, j) => [p[0] + 0.03 * Math.sin(t * 6 + p[3]), top + 0.06 + p[1] * Math.max(0.02, gH - 0.12) + 0.02 * Math.cos(t * 5 + p[3]), p[2]];
+    for (let i = 0; i < n; i++) {
+      const p = posC(CM[i]);
+      if (car === 0) { const s = c / PI, e = 0.04 + 0.72 * i / n; if (s < e) continue; const u = K.ease((s - e) / 0.2); put(imA, K.lerp(sVA.x, p[0], u), K.lerp(sVA.y, p[1], u), K.lerp(sVA.z, p[2], u)); }
+      else if (car === 1) put(imA, ...p);
+      else if (car === 2) put(c < TAU + 0.05 ? imA : imH, ...p);
+      else { const s = (c - 3 * PI) / PI, e = 0.04 + 0.72 * ((i * 37) % n) / n; if (s < e) put(imH, ...p); else { const u = (s - e) / 0.2; if (u < 1) { const k = K.ease(u); put(imH, K.lerp(p[0], sVE.x, k), K.lerp(p[1], sVE.y, k), K.lerp(p[2], sVE.z, k)); } } }
+    }
+    for (let i = 0; i < ng; i++) {
+      const q = CG[i], p = [q[0] + 0.04 * Math.sin(t * 7 + q[3]), top + 0.08 + q[1] * Math.max(0.02, gH - 0.16), q[2]];
+      if (car === 0) { const s = c / PI, e = 0.1 + 0.65 * i / ng; if (s < e) continue; const u = K.ease((s - e) / 0.2); put(imG, K.lerp(sVA.x, p[0], u), K.lerp(sVA.y, p[1], u), K.lerp(sVA.z, p[2], u)); }
+      else if (car === 1 || (car === 2 && c < TAU + 0.05)) put(imG, ...p);
+    }
+    const afR = o.afRunner ?? af, fA = flujoV(th, 0) * 1.25, fE = flujoV(th, 3 * PI) * 1.25, q3 = V(0, 0, 0);
+    const nr = Math.round(30 * afR);
+    for (let j = 0; j < nr; j++) { const R0 = RA[j], s = fr1(R0[0] + fA); cAdm.getPointAt(s, q3); put(imA, q3.x, q3.y + R0[1], q3.z + R0[2], ss(0, 0.06, s) * ss(1, 0.94, s)); }
+    if (car === 0) { const nn = Math.round(10 * af); for (let j = 0; j < nn; j++) { const s = (j / nn + c * 0.9) % 1, sp = 0.05 + s * 0.12; put(imG, K.lerp(NZ.x, VB.x, s) + Math.sin(j * 2.3) * sp, K.lerp(NZ.y, VB.y, s) + Math.cos(j * 1.7) * sp, Math.sin(j * 3.1) * sp, ss(0, 0.1, s) * ss(1, 0.85, s) * ss(0.05, 0.3, c) * ss(PI - 0.1, PI - 0.5, c)); } }
+    const ne = Math.round(30 * Math.max(0.35, af));
+    for (let j = 0; j < ne; j++) { const R0 = RE[j], s = fr1(R0[0] + fE); cEsc.getPointAt(s, q3); put(imH, q3.x, q3.y + R0[1], q3.z + R0[2], ss(0, 0.06, s) * ss(1, 0.94, s)); }
+    if (op.turbo) {
+      const sp = o.giro || 0, b = o.boost || 0;
+      T_.comp.rotation.x = sp; T_.turb.rotation.x = sp;
+      const v = (o.vel || 0);
+      const n1 = Math.round(16 * 0.49); for (let j = 0; j < n1; j++) { const R0 = T_.R1[j], s = (R0[0] + v * 0.35) % 1; T_.cIn.getPointAt(s, q3); put(imA, q3.x + R0[1], q3.y, q3.z + R0[2], ss(0, 0.08, s) * ss(1, 0.9, s)); }
+      const n2 = Math.round(80 * (0.3 + 0.7 * b)); for (let j = 0; j < n2; j++) { const R0 = T_.R2[j], s = (R0[0] + v * 0.12) % 1; T_.cOut.getPointAt(s, q3); put(imA, q3.x, q3.y + R0[1], q3.z + R0[2], ss(0, 0.03, s) * ss(1, 0.97, s)); }
+      const n3 = Math.round(22 * Math.max(0.35, af)); for (let j = 0; j < n3; j++) { const R0 = T_.R3[j], s = (R0[0] + v * 0.3) % 1; T_.cDown.getPointAt(s, q3); put(imH, q3.x + R0[1], q3.y, q3.z + R0[2], ss(0, 0.08, s) * ss(1, 0.85, s)); }
+    }
+    for (const im of [imA, imG, imH]) im.instanceMatrix.needsUpdate = true;
+    return { c, car, top, yp, power: uF >= 0 && uF <= 1 ? (1 - uF) : 0 };
+  };
+  const P = { admision: V(-2.7, 5.0, 0), escape: op.turbo ? V(3.4, 4.98, 0) : V(2.7, 5.0, 0), inyector: NZ.clone().addScaledVector(dN, -0.75), bujia: V(0, ROOF + 1.2, 0), comp: V(3.2, 7.1, 0), turb: V(4.6, 7.1, 0), turbB: V(4.6, 5.75, 0.2), tubo: V(-0.5, 8.65, 0), baja: V(5.8, 3.6, 0), entrada: V(2.3, 8.5, 0), cilindro: V(0, 3.0, 0.4) };
+  const mundoP = k => g.localToWorld(P[k].clone());
+  return { g, upd, mundoP, pistonTop, ROOF };
+}
+const MA = crearMotor({ semilla: 3 }), MB = crearMotor({ semilla: 9 }), MC = crearMotor({ semilla: 5, turbo: true });
+
+// ---------------- tiempos ----------------
+const pw = (Kn, t) => { const n = Kn.length; if (t <= Kn[0][0]) return Kn[0][1] + (t - Kn[0][0]) * (Kn[1][1] - Kn[0][1]) / (Kn[1][0] - Kn[0][0]); for (let i = 1; i < n; i++) if (t <= Kn[i][0]) { const [a, va] = Kn[i - 1], [b, vb] = Kn[i]; return va + (vb - va) * (t - a) / (b - a); } return Kn[n - 1][1] + (t - Kn[n - 1][0]) * (Kn[n - 1][1] - Kn[n - 2][1]) / (Kn[n - 1][0] - Kn[n - 2][0]); };
+const tExp = W('05', 'explota');
+const KA = [[C2 - 0.3, -8 * PI], [W('05', 'entra') - 0.12, 0], [tExp, TAU], [tExp + 1.0, 4 * PI], [W('06', 'fuerza') - 0.1, 6 * PI], [fin('06') + 0.8, 8 * PI], [fin('06') + 2.3, 12 * PI]];
+const KC = [[C4 - 0.4, 0], [C4 + 1.0, 4 * PI]];
+const boostC = t => ss(W('09', 'aprieta') - 0.3, W('09', 'alcance') + 0.2, t);
+const giroT = t => { const t0 = C4 - 0.4; if (t <= t0) return 0; const n = 30, dt = (t - t0) / n; let a = 0; for (let i = 0; i < n; i++) a += (2.5 + 7 * boostC(t0 + (i + 0.5) * dt)) * dt; return a; };
+const tSube = S('04') - 0.15, tLlega = W('04', 'trabaja') + 0.3, tCima = W('08', 'metros') + 0.35;
+const carX = t => t < C1 ? 84 : t < C2 ? (t < tSube ? 3 : K.lerp(3, 64, K.ease3((t - tSube) / (tLlega - tSube))) + 3 * ss(tLlega, C2 + 0.5, t)) : t < C4 ? K.lerp(110, 137.6, 1 - Math.pow(1 - K.clamp((t - C3 + 0.3) / (tCima - C3 + 0.3)), 2)) : 137.6;
+
+// ---------------- dibujo 2D ----------------
+const tarjeta = (x, y, w, h, a, o = {}) => { if (a <= 0.01) return; OV.save(); OV.globalAlpha = a; OV.fillStyle = o.fondo ?? 'rgba(9,16,28,0.78)'; OV.strokeStyle = o.borde ?? 'rgba(255,255,255,0.14)'; OV.lineWidth = 2; OV.beginPath(); OV.roundRect(x, y, w, h, o.r ?? 24); OV.fill(); OV.stroke(); OV.restore(); };
+const tx = (s, x, y, fs, col, a, al = 'left', peso = 800, fuente) => K.txt(OV, s, x, y, fs, col, a, peso, al, fuente, 0);
+const lab = (s, v, dx, dy, a, col = '#ffd23f') => { if (a <= 0.01) return; const [ax, ay, ok] = K.proy(v); if (!ok) return; K.rotulo(OV, s, ax + dx, ay + dy, ax, ay, a, { color: col }); };
+const flechaF = (x, y, len, a, col = '#ffd23f') => { if (a <= 0.01) return; OV.save(); OV.globalAlpha = K.clamp(a); OV.strokeStyle = col; OV.fillStyle = col; OV.lineWidth = 16; OV.lineCap = 'round'; OV.shadowColor = 'rgba(0,0,0,0.7)'; OV.shadowBlur = 10; OV.beginPath(); OV.moveTo(x, y); OV.lineTo(x, y + len - 34); OV.stroke(); OV.beginPath(); OV.moveTo(x - 32, y + len - 44); OV.lineTo(x + 32, y + len - 44); OV.lineTo(x, y + len); OV.closePath(); OV.fill(); OV.restore(); };
+const barra = (x, y, w, h, f, a, col = '#ffd23f', seg = 10) => { if (a <= 0.01) return; OV.save(); OV.globalAlpha = a; const gap = 8, sw = (w - gap * (seg - 1)) / seg; for (let i = 0; i < seg; i++) { const fi = K.clamp(f * seg - i); OV.fillStyle = 'rgba(255,255,255,0.13)'; OV.beginPath(); OV.roundRect(x + i * (sw + gap), y, sw, h, 6); OV.fill(); if (fi > 0) { OV.fillStyle = col; OV.beginPath(); OV.roundRect(x + i * (sw + gap), y, sw * fi, h, 6); OV.fill(); } } OV.restore(); };
+const hud = (a, alt, ev) => {
+  if (a <= 0.01) return;
+  const p = pres(alt), y0 = 86;
+  tarjeta(56, y0, 474, 168, a); tarjeta(550, y0, 474, 168, a); tarjeta(56, y0 + 186, 968, 150, a);
+  tx('ALTITUD', 90, y0 + 48, 28, '#8fb8e0', a, 'left', 700, K.MONO); tx((alt < 25 ? '0' : alt > 5550 ? '≈5,600' : fmt(Math.round(alt / 10) * 10)) + ' m', 90, y0 + 135, 74, '#ffffff', a);
+  tx('PRESIÓN DEL AIRE', 584, y0 + 48, 28, '#8fb8e0', a, 'left', 700, K.MONO); tx(String(Math.round(p * 100)), 584, y0 + 135, 74, '#5ec8ff', a); OV.save(); OV.font = '800 74px Inter'; const wv = OV.measureText(String(Math.round(p * 100))).width; OV.restore(); tx('de cada 100', 600 + wv, y0 + 132, 38, '#cfe6ff', a, 'left', 700);
+  tx(ev ? 'FUERZA DEL MOTOR ELÉCTRICO' : 'FUERZA DEL MOTOR', 90, y0 + 232, 28, '#8fb8e0', a, 'left', 700, K.MONO);
+  const f = ev ? 0.97 : p; barra(90, y0 + 258, 600, 46, f, a);
+  let s1, s2 = '';
+  if (ev) { s1 = 'casi igual'; } else if (alt < 25) s1 = '10 de cada 10'; else if (alt > 5000) { s1 = 'cerca de la mitad'; s2 = '(estimación)'; } else s1 = '≈' + Math.round(p * 10) + ' de cada 10';
+  tx(s1, 1000, y0 + (s2 ? 284 : 296), s1.length > 14 ? 32 : 40, '#ffd23f', a, 'right', 800); if (s2) tx(s2, 1000, y0 + 318, 24, '#cfd6df', a, 'right', 600, K.MONO);
+};
+const ESTR = ['1 admisión', '2 compresión', '3 explosión', '4 escape'];
+const tira = (car, a) => { if (a <= 0.01) return; const w = 236, gap = 12, x0 = (K.W - (w * 4 + gap * 3)) / 2; for (let i = 0; i < 4; i++) { const on = i === car; tarjeta(x0 + i * (w + gap), 150, w, 66, a, { fondo: on ? (i === 2 ? '#ff7a1a' : '#ffd23f') : 'rgba(255,255,255,0.08)', borde: on ? 'rgba(0,0,0,0)' : 'rgba(255,255,255,0.18)', r: 33 }); tx(ESTR[i], x0 + i * (w + gap) + w / 2, 195, 30, on ? '#111' : '#c9d2dd', a, 'center', 800); } };
+const pill = (s, x, y, a, fondo, col = '#111', fs = 32) => { if (a <= 0.01) return; OV.save(); OV.font = `800 ${fs}px Inter`; const w = OV.measureText(s).width + 48; OV.restore(); tarjeta(x - w / 2, y - fs - 12, w, fs + 30, a, { fondo, borde: 'rgba(0,0,0,0)', r: (fs + 30) / 2 }); tx(s, x, y + 2, fs, col, a, 'center', 800); return w; };
+const linea = (x1, y1, x2, y2, a, col, dash = [14, 10], off = 0) => { if (a <= 0.01) return; OV.save(); OV.globalAlpha = a; OV.strokeStyle = col; OV.lineWidth = 4; OV.setLineDash(dash); OV.lineDashOffset = off; OV.beginPath(); OV.moveTo(x1, y1); OV.lineTo(x2, y2); OV.stroke(); OV.restore(); };
+
+const carPose = (obj, x) => { const y = hx(x) + 0.08, y2 = hx(x + 0.6) + 0.08; obj.g.position.set(x, y, 0); obj.g.lookAt(x + 0.6, y2, 0); };
+const mol = (cx, t, n, intake) => {
+  MOLW.count = 0; const m4 = new T.Matrix4(), q = new T.Quaternion(), p = V(0, 0, 0), s = V(1, 1, 1);
+  const put = (x, y, z, k) => { if (k <= 0.01) return; p.set(x, y, z); s.setScalar(k); m4.compose(p, q, s); MOLW.setMatrixAt(MOLW.count++, m4); };
+  for (let i = 0; i < n; i++) { const b = BASEW[i], dx = ((b[0] - cx + 3.5) % 7 + 7) % 7 - 3.5, x = cx + dx, z = b[2]; if (Math.abs(dx) < 0.68 && Math.abs(z) < 0.36 && b[1] < 0.58) continue; put(x + 0.04 * Math.sin(t * 1.7 + b[3]), H(x, z) + b[1] + 0.05 * Math.sin(t * 2.1 + b[3] * 2), z + 0.04 * Math.cos(t * 1.3 + b[3]), ss(3.5, 2.7, Math.abs(dx)) * ss(2.6, 2.0, Math.abs(z))); }
+  if (intake) { const fr = coche.g.localToWorld(V(0, 0.45, 2.0)), ni = Math.round(12 * n / 200); for (let j = 0; j < ni; j++) { const u = (t * 0.9 + j / ni) % 1, k = Math.pow(u, 1.6), st = V(fr.x + 1.4 + 0.25 * (j % 3), fr.y + 0.25 * Math.sin(j * 1.9), 0.45 * Math.cos(j * 2.7)); put(K.lerp(st.x, fr.x, k), K.lerp(st.y, fr.y, k), K.lerp(st.z, fr.z, k), ss(0, 0.1, u) * ss(1, 0.85, u)); } }
+  MOLW.instanceMatrix.needsUpdate = true;
+};
+
+function mundo(t, sec) {
+  coche.g.visible = sec !== 5; cocheE.g.visible = sec === 5; UML.visible = sec === 6; MOLW.visible = sec === 1 || sec === 3 || sec === 5;
+  const cx = carX(t); carPose(coche, cx); coche.rodar(cx / 0.3); carPose(cocheE, 137.6);
+  const u = (t * 0.4) % 1; ola.position.x = K.lerp(-9, -1.6, u); matOla.opacity = 0.7 * Math.sin(u * PI);
+  const alt = hx(cx) * 100;
+  if (sec === 0) {
+    const v = K.ease3((t - S('02') + 0.35) / (fin('02') - S('02') + 0.4)), a0 = K.clamp(t / 3.5);
+    const P0 = V(K.lerp(61, 64, a0), 23.3, 4.5), P2 = V(104, 51, 40), Pc = V(86, 50, 26);
+    const pos = P0.clone().multiplyScalar((1 - v) ** 2).add(Pc.clone().multiplyScalar(2 * v * (1 - v))).add(P2.clone().multiplyScalar(v * v));
+    cam.fov = K.lerp(46, 34, v); cam.updateProjectionMatrix();
+    cam.position.copy(pos); cam.lookAt(V(P0.x + 40, 27.5, 0).lerp(V(140, 50.5, 0), v));
+  } else if (sec === 1) {
+    const m = ss(tSube - 0.2, tSube + 0.7, t), y = hx(cx);
+    const A = V(K.lerp(7.8, 7.2, K.clamp((t - C1) / 4)), 1.35, 4.9), Al = V(1.9, 0.3, -0.5);
+    const B = V(cx - 2.4, y + 2.4, 6.0), Bl = V(cx + 0.3, hx(cx + 0.3) + 0.4, 0);
+    cam.position.copy(A.lerp(B, m)); cam.lookAt(Al.lerp(Bl, m));
+    mol(cx, t, Math.round(200 * pres(alt)), true);
+  } else if (sec === 3) {
+    const y = hx(cx), o = ss(tCima - 0.5, C4, t), d = V(-2.4, 2.4, 6.0).lerp(V(-1.0, 0.55, 5.6), o);
+    cam.position.set(cx + d.x, y + d.y, d.z); cam.lookAt(cx + 0.3, y + K.lerp(0.4, 0.75, o), 0);
+    mol(cx, t, Math.round(200 * pres(alt)), true);
+  } else if (sec === 5) {
+    const y = hx(137.6), o = 0.25 * (t - C5) / (C6 - C5); const d = V(0.35, 0.95, 5.2).applyAxisAngle(V(0, 1, 0), -o);
+    cam.position.set(137.6 + d.x, y + d.y, d.z); cam.lookAt(137.55, y + 0.25, 0);
+    mol(137.6, t, Math.round(200 * pres(5600)), false);
+    partesE.ch.count = 0; const m4 = new T.Matrix4(), q3 = V(0, 0, 0); const on = ss(S('10'), S('10') + 0.6, t);
+    for (let j = 0; j < 14; j++) { const s = (j / 14 + t * 0.45) % 1; partesE.flujo.getPointAt(s, q3); m4.makeScale(on, on, on); m4.setPosition(q3); partesE.ch.setMatrixAt(partesE.ch.count++, m4); }
+    partesE.ch.instanceMatrix.needsUpdate = true; partesE.mot.rotation.x = t * 6;
+  } else {
+    const v = K.clamp((t - C6) / (K.total - C6));
+    cam.position.set(K.lerp(116, 119, v), 57.4, K.lerp(54, 51, v)); cam.lookAt(161.8, 56.6, -37.9);
+  }
+  return alt;
+}
+function mundo2D(t, sec, alt) {
+  if (sec === 0) {
+    const a1 = K.ap(t, 0.5, 0.5) * (1 - ss(S('02') - 0.2, S('02') + 0.3, t));
+    lab('Pico de Orizaba · ≈5,600 m', V(140, 56.4, 0), -40, -170, a1);
+    K.etiqueta(OV, 'la montaña más alta de México', 540, 250, a1, { fs: 28 });
+    K.etiqueta(OV, 'distancias no a escala', 540, 1370, K.ap(t, 0.8) * (1 - ss(S('02') - 0.3, S('02'), t)), { fs: 24 });
+    lab('tu coche', coche.g.localToWorld(V(0, 1.6, 0)), 90, -120, K.ap(t, 0.3, 0.4) * (1 - ss(S('02') - 0.3, S('02'), t)), '#ffffff');
+    const a2 = K.ap(t, W('02', 'nieve') - 0.1, 0.4);
+    lab('nieve y hielo', V(141.5, 53.8, 3.2), 120, -210, a2, '#bfe9ff');
+    const a3 = K.ap(t, S('02') + 0.6, 0.4) * (1 - K.ap(t, W('02', 'nieve') - 0.3, 0.3));
+    lab('camino imaginario', V(126, hx(126) + 0.2, 0), -200, -160, a3);
+    K.etiqueta(OV, 'suposición: no hay carretera hasta la cima', 540, 1370, K.ap(t, S('02') + 0.3, 0.4), { fs: 26, color: '#ffe38a' });
+  } else if (sec === 1) {
+    hud(K.ap(t, S('03') + 0.2, 0.4), alt, false);
+    lab('nivel del mar', V(-1.4, 0.05, 1.6), -40, 170, K.ap(t, S('03') + 0.5, 0.4) * (1 - ss(tSube, tSube + 0.4, t)), '#9fe0ff');
+    const ac = K.ap(t, tLlega - 0.5, 0.4), [cxp, cyp, okc] = K.proy(V(carX(t) + 3, 23.4, -6));
+    if (okc) K.rotulo(OV, 'Ciudad de México · 2,240 m', 540, 560, cxp, cyp, ac, { color: '#ffd23f' });
+    K.etiqueta(OV, 'distancias no a escala', 820, 470, K.ap(t, tSube, 0.4) * 0.9, { fs: 22 });
+  } else if (sec === 3) {
+    hud(1, alt, false);
+    K.etiqueta(OV, 'distancias no a escala', 820, 470, 0.9, { fs: 22 });
+  } else if (sec === 5) {
+    hud(1, 5600, true);
+    const a = K.ap(t, S('10') + 0.3, 0.4);
+    lab('batería', cocheE.g.localToWorld(V(0.4, 0.42, 0.5)), 160, 220, a, '#7dff9f');
+    lab('motor eléctrico', cocheE.g.localToWorld(V(0.2, 0.42, -1.25)), -60, -220, a, '#7dff9f');
+    K.etiqueta(OV, 'no quema nada: no necesita aire', 540, 1370, K.ap(t, W('10', 'respira') - 0.1, 0.4), { fs: 28, color: '#c9ffd8' });
+  } else if (sec === 6) {
+    const a = K.ap(t, C6 + 0.3, 0.5), b = K.ap(t, W('11', 'india') - 0.1, 0.5);
+    const [ox, oy] = K.proy(V(140, 56.4, 0)), [ux, uy] = K.proy(V(UX, USAD + 0.35, UZ));
+    linea(ox - 60, oy, ux + 140, oy, a * 0.85, '#ffffff'); linea(ox - 60, uy, ux + 140, uy, b * 0.95, '#ffd23f');
+    lab('Pico de Orizaba · ≈5,600 m', V(140, 56.4, 0), -60, 170, a, '#ffffff');
+    lab('carretera en Umling La, India · 5,798 m', V(UX, USAD + 0.35, UZ), -120, -190, b, '#ffd23f');
+    K.etiqueta(OV, 'fuente: Guinness World Records', 540, 1370, K.ap(t, W('11', 'supera') - 0.2, 0.5), { fs: 24 });
+  }
+}
+
+function taller(t, sec) {
+  MA.g.visible = MB.g.visible = MC.g.visible = false;
+  const R = {};
+  if (sec === 2) {
+    const th = pw(KA, t), m6 = ss(S('06') - 0.35, S('06') + 0.3, t), m7 = ss(S('07') - 0.35, S('07') + 0.35, t);
+    MA.g.visible = m7 < 0.999; MB.g.visible = m6 > 0.001;
+    MA.g.position.x = K.lerp(K.lerp(0, -2.35, m6), -11, m7); MA.g.scale.setScalar(K.lerp(1, 0.53, m6));
+    MB.g.position.x = K.lerp(K.lerp(11, 2.35, m6), 0, m7); MB.g.scale.setScalar(K.lerp(0.53, 1, m7));
+    R.a = MA.upd(th, 1.0, t); R.b = MB.upd(th, 0.49, t);
+    const d = K.lerp(K.lerp(25.5, 24.5, m6), 30, m7), cy = K.lerp(K.lerp(1.7, 1.05, m6), 1.0, m7);
+    K.orbita([0, cy, 0], 0.3, 0.1, d);
+  } else {
+    MC.g.visible = true; const b = boostC(t), sp = giroT(t);
+    R.c = MC.upd(pw(KC, t), 0.49 + 0.37 * b, t, { boost: b, giro: sp, vel: sp * 0.25, afRunner: 0.49 + 0.45 * b });
+    K.orbita([1.0, 2.9, 0], 0.2, 0.1, 35.5);
+  }
+  return R;
+}
+function taller2D(t, sec, R) {
+  if (sec === 2) {
+    const m6 = ss(S('06') - 0.35, S('06') + 0.3, t), m7 = ss(S('07') - 0.35, S('07') + 0.35, t);
+    if (t < S('06')) {
+      const a0 = K.ap(t, C2 + 0.3, 0.4) * (1 - ss(S('06') - 0.4, S('06') - 0.1, t));
+      K.etiqueta(OV, 'un cilindro en corte · recreación', 540, 100, a0, { fs: 24 });
+      tira(R.a.car, K.ap(t, W('05', 'respirar') - 0.2, 0.4) * (1 - ss(S('06') - 0.4, S('06') - 0.1, t)));
+      const ar = K.ap(t, W('05', 'respirar') - 0.1, 0.4) * (1 - ss(S('06') - 0.4, S('06') - 0.1, t));
+      lab('entra aire', MA.mundoP('admision'), -20, 230, ar, '#7cc4ff'); lab('sale escape', MA.mundoP('escape'), 20, 230, ar, '#ffb27a');
+      lab('inyector: gasolina', MA.mundoP('inyector'), -40, -150, K.ap(t, W('05', 'gasolina', 1) - 0.15, 0.4) * (1 - ss(S('06') - 0.4, S('06') - 0.1, t)), '#ffb347');
+      lab('bujía: chispa', MA.mundoP('bujia'), 220, -190, K.ap(t, tExp - 0.35, 0.3) * (1 - ss(S('06') - 0.4, S('06') - 0.1, t)), '#d8f0ff');
+    }
+    for (const [Mo, r, af, k] of [[MA, R.a, 1, 'a'], [MB, R.b, 0.49, 'b']]) {
+      if (!Mo.g.visible || r.power <= 0) continue;
+      const [x, y] = K.proy(Mo.g.localToWorld(V(0, r.top, 0.6))), sc = Mo.g.scale.x;
+      flechaF(x, y - 10, (90 + 170 * af) * sc, Math.min(1, r.power * 2.5) * (k === 'a' ? 1 - m7 : 1));
+    }
+    if (m6 > 0.01 && m7 < 0.99) {
+      const a = m6 * (1 - m7);
+      const [lx] = K.proy(MA.g.localToWorld(V(0, 0, 0))), [rx] = K.proy(MB.g.localToWorld(V(0, 0, 0)));
+      const ap = ss(0.7, 1, m6) * (1 - m7); pill('mucho aire', lx, 470, ap, '#5ec8ff'); pill('poco aire', rx, 470, ap, 'rgba(255,255,255,0.85)');
+      const x1 = 200, x2 = 540, x3 = 880, y = 250;
+      pill('menos aire', x1, y, a * K.ap(t, W('06', 'aire') - 0.1, 0.3), '#5ec8ff', '#111', 30);
+      pill('menos gasolina', x2, y, a * K.ap(t, W('06', 'gasolina') - 0.1, 0.3), '#ffb347', '#111', 30);
+      pill('menos fuerza', x3, y, a * K.ap(t, W('06', 'fuerza') - 0.1, 0.3), '#ffd23f', '#111', 30);
+      tx('→', 362, y, 40, '#fff', a * K.ap(t, W('06', 'gasolina') - 0.1, 0.3), 'center'); tx('→', 712, y, 40, '#fff', a * K.ap(t, W('06', 'fuerza') - 0.1, 0.3), 'center');
+      const af = K.ap(t, W('06', 'fuerza') - 0.05, 0.5);
+      tx('FUERZA', lx, 1250, 26, '#8fb8e0', a * af, 'center', 700, K.MONO); tx('FUERZA', rx, 1250, 26, '#8fb8e0', a * af, 'center', 700, K.MONO);
+      barra(lx - 190, 1275, 380, 38, 1.0 * af, a * af, '#ffd23f', 10); barra(rx - 190, 1275, 380, 38, 0.49 * af, a * af, '#ffd23f', 10);
+    }
+    if (m7 > 0.01) {
+      const a = m7, y0 = 66;
+      tarjeta(60, y0, 960, 250, a);
+      tx('COMPUTADORA DEL MOTOR', 96, y0 + 52, 30, '#ffd23f', a, 'left', 700, K.MONO);
+      tx('su sensor nota que el aire tiene menos presión', 96, y0 + 104, 30, '#e6edf5', a, 'left', 600);
+      const aM = K.ap(t, W('07', 'mezcla') - 0.1, 0.3), aC = K.ap(t, W('07', 'chispa') - 0.1, 0.3), aX = K.ap(t, W('07', 'inventar') - 0.1, 0.3);
+      const xm = 230, xc = 540, xa = 850, yp = y0 + 196;
+      pill('mezcla ✓', xm, yp, a * aM, '#53d67a'); pill('chispa ✓', xc, yp, a * aC, '#53d67a'); pill('+ aire ✗', xa, yp, a * aX, '#ff5a4a', '#fff');
+      const [ix, iy] = K.proy(MB.mundoP('inyector')), [bx, by] = K.proy(MB.mundoP('bujia'));
+      linea(xm, yp + 20, ix, iy, a * aM, '#53d67a', [14, 10], -t * 60); linea(xc, yp + 20, bx, by, a * aC, '#53d67a', [14, 10], -t * 60);
+      K.etiqueta(OV, 'aprovecha mejor el aire que hay', 540, 1370, a * K.ap(t, W('07', 'mejora') - 0.1, 0.4), { fs: 26, color: '#c9ffd8' });
+    }
+  } else if (sec === 4) {
+    const b = boostC(t), a = K.ap(t, C4 + 0.2, 0.4), y0 = 66;
+    tarjeta(60, y0, 960, 230, a);
+    tx('FUERZA A ≈5,600 m', 96, y0 + 52, 30, '#8fb8e0', a, 'left', 700, K.MONO);
+    barra(96, y0 + 82, 888, 50, 0.49 + 0.37 * b, a, '#ffd23f', 12);
+    const sx = 96 + 888 * 0.49; linea(sx, y0 + 74, sx, y0 + 142, a, '#ffffff', [6, 6]);
+    tx(b < 0.5 ? 'sin turbo: cerca de la mitad' : 'con turbo: recupera buena parte', 96, y0 + 190, 34, b < 0.5 ? '#e6edf5' : '#ffd23f', a, 'left', 800);
+    tx('(hasta donde da el turbo)', 984, y0 + 190, 24, '#cfd6df', a * K.ap(t, W('09', 'alcance') - 0.2, 0.4), 'right', 600, K.MONO);
+    const al = K.ap(t, W('09', 'aprieta') - 0.2, 0.4);
+    const rot = (s, k, x, y, a, col) => { const [ax, ay, ok] = K.proy(MC.mundoP(k)); if (ok) K.rotulo(OV, s, x, y, ax, ay, a, { color: col }); };
+    rot('compresor: aprieta el aire', 'comp', 770, 360, al, '#7cc4ff');
+    rot('aire apretado', 'tubo', 250, 360, K.ap(t, W('09', 'compensa') - 0.2, 0.4), '#7cc4ff');
+    rot('turbina: la giran los gases', 'turbB', 800, 1060, K.ap(t, W('09', 'aprieta') + 0.5, 0.4), '#ffb27a');
+  }
+}
+
+window.renderAt = t => {
+  const sec = t < C1 ? 0 : t < C2 ? 1 : t < C3 ? 2 : t < C4 ? 3 : t < C5 ? 4 : t < C6 ? 5 : 6;
+  const enM = sec !== 2 && sec !== 4;
+  MUNDO.visible = enM; TALLER.visible = !enM;
+  scene.background = enM ? CIELO : FONDO_T; scene.fog = enM ? NIEBLA : null;
+  hemi.intensity = enM ? 1.1 : 0.35; sol.intensity = enM ? 2.4 : 0; luzT1.intensity = enM ? 0 : 2.2; luzT2.intensity = enM ? 0 : 1.2;
+  bloom.strength = enM ? 0.1 : 0.35; if (sec !== 0) { cam.fov = 34; cam.updateProjectionMatrix(); }
+  OV.limpiar();
+  let alt = 0, R = null;
+  if (enM) alt = mundo(t, sec); else R = taller(t, sec);
+  composer.render();
+  if (enM) mundo2D(t, sec, alt); else taller2D(t, sec, R);
+  SUB(t); TR(OV, t);
+};
+window.listo = true;
+</script></body></html>
