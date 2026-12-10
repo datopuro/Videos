@@ -74,6 +74,7 @@ Se elige según el tema, se varía entre videos y se pueden intercalar dentro de
 - Wireframe/rayos X monocromo: piezas en líneas blancas brillantes sobre negro (ref. reel del interior de un celular en rejilla).
 - Esquemático técnico de componente (ref. @tryblueprint.io "MOSFET, explained"): corte del componente con terminales etiquetadas, cargas como puntos de colores, lectura tipo "0 V" y subtítulos monoespaciados. Pendiente de usar en un tema ingenieril.
 - No gustó: clipart; la animación del video de la sacudida hípnica; esquemático 2D de solo líneas (Roadster v1); pixel art (calentar el coche v1, 2 nov 2026: "ese no queda"). No volver a usar pixel art.
+- (9 dic 2026) Ilustración por franjas (ref. @science_in_8bit): cielo en bandas sólidas, paleta corta, ciudad en capas con ventanas encendidas, reflejos en agua y cámara 2D que revela. Aprobado por el usuario; no confundir con pixel art, que sigue descartado. Demo `dato-puro/kit/galeria/franjas-2d`.
 - (9 dic 2026) Aprobados para temas mecánicos: 2D tipo taller y 3D low-poly de mundo continuo, con el mecanismo como protagonista y sin presentador. Detalle en `dato-puro/kit/INDICE.md`, sección "Dirección visual".
 
 ## Notas de verificación de ideas descartadas o corregidas
