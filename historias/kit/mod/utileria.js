@@ -476,6 +476,1592 @@
     };
   };
 
+
+  TIPOS.cubeta = o => {
+    const col = o.color || '#7d8b96', asa = o.asa || '#4a4652', agua = o.agua || 'rgba(70,130,160,0.9)';
+    return {
+      ancho: 110, anclas: [], agarres: [[0, -128]],
+      atras(g, e) {
+        if (!e.enMano) contacto(g, 0, 120, 0.22);
+        raya(g, [[-44, -78], [0, -152, 44, -78]], asa, 7);
+        raya(g, [[-44, -78], [0, -152, 44, -78]], tono(asa, 0.25), 2.5);
+        forma(g, poli([[-48, -84], [48, -84], [38, 0], [-38, 0]]), col, { sombra: 8, dentro: gg => { for (const y of [-58, -24]) raya(gg, [[-50, y], [50, y]], frio(col, 0.32), 3); } });
+        const ll = e.lleno ?? 0;
+        if (ll > 0.02) forma(g, elip(0, -84, 44, 9), agua, { sombra: 0, brillo: 3, lw: 3 });
+        else forma(g, elip(0, -84, 46, 10), frio(col, 0.45), { sombra: 0, brillo: 0, lw: 3.5 });
+        for (const s of [-1, 1]) forma(g, elip(s * 45, -80, 6, 6), asa, { sombra: 0, brillo: 2, lw: 3 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.remo = o => {
+    const col = o.color || '#c9955b', L = 340;
+    return {
+      ancho: 70, anclas: [], agarres: [[0, -L + 18], [0, -L + 90]],
+      atras(g, e) {
+        if (!e.enMano) contacto(g, 0, 90, 0.2);
+        forma(g, rr(-8, -L, 16, L - 70, 7), col, { sombra: 4, brillo: 3, dentro: gg => raya(gg, [[-2, -L + 40], [-2, -110]], tono(col, -0.18), 2) });
+        forma(g, rr(-11, -L, 22, 46, 9), tono(col, -0.22), { sombra: 4, lw: 4 });
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-8, -96); gg.quadraticCurveTo(-30, -60, -26, -8); gg.quadraticCurveTo(0, 6, 26, -8); gg.quadraticCurveTo(30, -60, 8, -96); gg.closePath(); }, tono(col, 0.06), { sombra: 7, dentro: gg => raya(gg, [[0, -88], [0, -10]], frio(col, 0.3), 3) });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.pala = o => {
+    const mango = o.color || '#a8743e', metal = o.metal || '#8f979e', L = 290;
+    return {
+      ancho: 90, anclas: [], agarres: [[0, -L + 6], [0, -L + 118]],
+      atras(g, e) {
+        if (!e.enMano) contacto(g, 0, 100, 0.2);
+        forma(g, rr(-7, -L + 10, 14, L - 70, 6), mango, { sombra: 4, brillo: 3, dentro: gg => raya(gg, [[-2, -L + 30], [-2, -90]], tono(mango, -0.2), 2) });
+        forma(g, rr(-26, -L - 6, 52, 18, 8), mango, { sombra: 4, lw: 4 });
+        forma(g, rr(-10, -92, 20, 30, 5), frio(metal, 0.15), { sombra: 3, lw: 3.5 });
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-30, -68); gg.lineTo(30, -68); gg.quadraticCurveTo(34, -24, 0, 4); gg.quadraticCurveTo(-34, -24, -30, -68); gg.closePath(); }, metal, { sombra: 7, dentro: gg => raya(gg, [[-18, -58], [-6, -16]], tono(metal, 0.35), 3) });
+        const ti = e.tierra ?? 0;
+        if (ti > 0.02) forma(g, gg => { gg.beginPath(); gg.ellipse(0, -66, 28 * ti + 6, 16 * ti + 3, 0, Math.PI, 0); gg.closePath(); }, o.tierraColor || '#6b4a2f', { sombra: 4, brillo: 0, lw: 3 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.cuerda = o => {
+    const col = o.color || '#c8a96a';
+    const camino = pts => gg => { gg.beginPath(); pts.forEach((p, i) => (i ? gg.lineTo(p[0], p[1]) : gg.moveTo(p[0], p[1]))); };
+    return {
+      ancho: 160, anclas: [],
+      atras(g, e) {
+        const pts = e.tramo;
+        g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
+        if (pts && pts.length > 1) {
+          const lw = C.grosor ? C.grosor(g) : 1;
+          camino(pts)(g); g.strokeStyle = C.LINEA; g.lineWidth = 15 + 4 * lw; g.stroke();
+          camino(pts)(g); g.strokeStyle = col; g.lineWidth = 15; g.stroke();
+          camino(pts)(g); g.strokeStyle = frio(col, 0.3); g.lineWidth = 5; g.setLineDash([9, 12]); g.stroke();
+        } else {
+          contacto(g, 0, 170, 0.22);
+          for (let i = 0; i < 4; i++) forma(g, gg => { gg.beginPath(); gg.ellipse(0, -18 - i * 9, 74 - i * 6, 20, 0, 0, TAU); gg.ellipse(0, -18 - i * 9, 44 - i * 6, 10, 0, 0, TAU, true); }, i % 2 ? col : tono(col, -0.06), { sombra: 4, brillo: 2, lw: 3.5, regla: 'evenodd' });
+        }
+        g.restore();
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.cascoEspacial = o => {
+    const col = o.color || '#f2f1ec', visor = o.visor || '#1d2230', aro = o.aro || '#a6adb6';
+    return {
+      ancho: 170, anclas: [], agarres: [[-70, -78]],
+      atras(g, e) {
+        if (!e.enMano) contacto(g, 0, 150, 0.22);
+        forma(g, elip(0, -84, 84, 84), col, { sombra: 10, dentro: gg => { raya(gg, [[-70, -40], [0, -14, 70, -40]], frio(col, 0.25), 3); raya(gg, [[-20, -162], [-40, -150, -56, -130]], tono(col, 0.2), 4); } });
+        forma(g, rr(-58, -20, 116, 22, 8), aro, { sombra: 4, dentro: gg => raya(gg, [[-50, -10], [50, -10]], frio(aro, 0.3), 2.5) });
+        forma(g, gg => { gg.beginPath(); gg.ellipse(12, -92, 56, 46, -0.1, 0, Math.PI * 2); }, visor, { sombra: 0, brillo: 0, lw: 4.5, dentro: gg => { raya(gg, [[-24, -116], [-4, -132, 22, -128]], 'rgba(255,255,255,0.55)', 6); raya(gg, [[34, -76], [44, -86]], 'rgba(255,255,255,0.35)', 4); } });
+      },
+      frente() {}
+    };
+  };
+  /* Utilería agregada para "Helen Klaben" (dic 2026): avioneta, avion_estrellado, refugio_ramas, lata, trineo, raquetas,
+     cabana, sos_nieve.
+     Referencias:
+     https://en.wikipedia.org/wiki/High_wing : piezas que hacen reconocible una avioneta de ala alta (ala sobre la cabina,
+       montante diagonal, tren fijo, hélice al frente); de aquí salen la silueta y las proporciones.
+     https://en.wikipedia.org/wiki/Snowshoe : raqueta tradicional (marco ovalado de madera con cola y tejido en rejilla).
+     https://en.wikipedia.org/wiki/Log_cabin : cabaña de troncos (troncos horizontales con extremos redondos cruzados en
+       las esquinas, techo a dos aguas y chimenea), para cabana.
+     https://en.wikipedia.org/wiki/Lean-to : refugio de ramas inclinadas con una lona encima, para refugio_ramas.
+     https://developer.mozilla.org/docs/Web/API/CanvasRenderingContext2D/clip : el ocupante solo se ve por la ventana
+       de la avioneta o por la boca del refugio. */
+  const cuerpoAvioneta = (g, o, e, roto) => {
+    const col = o.color || '#d9d2c3', fr = o.franja || '#b23a2e', t = e.t || 0;
+    const fus = poli([[-380, -232], [-150, -262], [-40, -300], [190, -300], [262, -262], [318, -222], [336, -176], [316, -132], [240, -112], [60, -100], [-150, -150], [-380, -208]]);
+    forma(g, poli([[-372, -228], [-404, -352], [-332, -346], [-276, -250]]), col, { sombra: 8, dentro: gg => { gg.fillStyle = fr; gg.beginPath(); gg.moveTo(-420, -352); gg.lineTo(-320, -346); gg.lineTo(-312, -322); gg.lineTo(-414, -326); gg.fill(); } });
+    forma(g, poli([[-386, -214], [-462, -206], [-452, -188], [-330, -196]]), tono(col, -0.12), { sombra: 4, lw: 4 });
+    forma(g, fus, col, { sombra: 16, dentro: gg => { gg.fillStyle = fr; gg.beginPath(); gg.moveTo(-400, -214); gg.lineTo(340, -186); gg.lineTo(340, -166); gg.lineTo(-400, -196); gg.fill(); gg.fillStyle = frio(col, 0.14); gg.fillRect(-500, -140, 1000, 60); raya(gg, [[-60, -300], [-60, -112]], frio(col, 0.32), 2.5); raya(gg, [[220, -296], [232, -116]], frio(col, 0.32), 2.5); } });
+    if (o.matricula) { g.save(); g.font = `800 34px ${C.FUENTE || 'Arial'}`; g.fillStyle = C.LINEA; g.textAlign = 'center'; g.fillText(o.matricula, -122, -158); g.restore(); }
+    forma(g, poli([[-52, -288], [176, -290], [212, -196], [-52, -186]]), '#2f3b52', { sombra: 0, brillo: 0, lw: 4 });
+    raya(g, [[66, -290], [70, -190]], C.LINEA, 4);
+    raya(g, [[-30, -270], [20, -282]], 'rgba(255,255,255,0.45)', 5); raya(g, [[96, -276], [150, -284]], 'rgba(255,255,255,0.45)', 5);
+    forma(g, rr(250, -238, 96, 112, 30), tono(col, -0.22), { sombra: 8, dentro: gg => { for (const y of [-214, -194, -174]) raya(gg, [[262, y], [330, y]], frio(col, 0.5), 2.5); } });
+    const ala = roto ? poli([[-92, -300], [160, -304], [300, -330], [392, -258], [300, -318], [-70, -322]]) : poli([[-92, -300], [300, -306], [318, -326], [-70, -322]]);
+    forma(g, ala, tono(col, -0.06), { sombra: 7, dentro: gg => { gg.fillStyle = fr; gg.fillRect(230, -340, 120, 60); } });
+    raya(g, [[30, -112], [150, -300]], C.LINEA, 9); raya(g, [[30, -112], [150, -300]], tono(col, -0.3), 4);
+    if (o.esquis) { for (const [x, y] of [[40, -20], [-360, -150]]) { const s = x > 0 ? 1 : 0.45; raya(g, [[x, -110 * (x > 0) + y * (x < 0) + (x > 0 ? 0 : -40)], [x, y]], C.LINEA, 7 * s); forma(g, gg => { gg.beginPath(); gg.moveTo(x - 90 * s, y); gg.lineTo(x + 80 * s, y); gg.quadraticCurveTo(x + 120 * s, y, x + 118 * s, y - 26 * s); gg.lineTo(x + 104 * s, y - 24 * s); gg.quadraticCurveTo(x + 100 * s, y - 12 * s, x + 76 * s, y - 12 * s); gg.lineTo(x - 90 * s, y - 12 * s); gg.closePath(); }, '#a8b4c2', { sombra: 3, lw: 4 }); } }
+    else if (!roto) { raya(g, [[60, -112], [40, -36]], C.LINEA, 8); forma(g, elip(40, -30, 30, 30), '#2b2930', { sombra: 0, brillo: 3, lw: 4 }); forma(g, elip(40, -30, 11, 11), '#8d8a92', { sombra: 0, brillo: 0, lw: 3 }); forma(g, elip(-368, -186, 13, 13), '#2b2930', { sombra: 0, brillo: 0, lw: 3 }); }
+    if (roto) { for (const [a, l] of [[-0.9, 70], [0.5, 54]]) { g.save(); g.translate(346, -182); g.rotate(a); forma(g, gg => { gg.beginPath(); gg.moveTo(0, -8); gg.quadraticCurveTo(l * 0.6, -14, l, 10); gg.lineTo(l - 8, 18); gg.quadraticCurveTo(l * 0.5, 4, 0, 8); gg.closePath(); }, '#5a5560', { sombra: 0, brillo: 0, lw: 3.5 }); g.restore(); } }
+    else { const k = Math.abs(Math.cos(t * 37)); forma(g, elip(352, -182, 10, 20 + 90 * k), 'rgba(70,66,80,0.55)', { sombra: 0, brillo: 0, lw: 2 }); g.save(); g.globalAlpha *= 0.25; g.fillStyle = '#cfd6e0'; g.beginPath(); g.ellipse(352, -182, 12, 112, 0, 0, TAU); g.fill(); g.restore(); }
+    forma(g, elip(346, -182, 13, 15), '#3b3640', { sombra: 0, brillo: 3, lw: 3.5 });
+  };
+
+  TIPOS.avioneta = o => ({
+    ancho: 820, anclas: [],
+    atras(g, e) { if (!e.vuela) contacto(g, 0, 720, 0.24); },
+    frente(g, e) { cuerpoAvioneta(g, o, e, false); }
+  });
+
+  TIPOS.avion_estrellado = o => {
+    const ventana = gg => { gg.beginPath(); gg.moveTo(-52, -288); gg.lineTo(176, -290); gg.lineTo(212, -196); gg.lineTo(-52, -186); gg.closePath(); };
+    return {
+      ancho: 860, anclas: [{ x: 20, y: -150, escala: 0.34 }, { x: 136, y: -150, escala: 0.34 }],
+      interior(g) { ventana(g); },
+      atras(g, e) {
+        contacto(g, 0, 820, 0.3);
+        cuerpoAvioneta(g, o, e, true);
+        g.save(); ventana(g); g.clip(); const gr = g.createLinearGradient(0, -290, 0, -186); gr.addColorStop(0, '#3a3f52'); gr.addColorStop(1, '#1f2230'); g.fillStyle = gr; g.fillRect(-60, -300, 280, 120); forma(g, rr(-40, -250, 60, 90, 14), '#5b4a3c', { sombra: 4, lw: 3 }); forma(g, rr(90, -250, 60, 90, 14), '#5b4a3c', { sombra: 4, lw: 3 }); g.restore();
+      },
+      frente(g, e) {
+        g.save(); ventana(g); g.lineWidth = 7; g.strokeStyle = C.LINEA; g.stroke(); g.restore();
+        raya(g, [[66, -290], [70, -190]], C.LINEA, 6);
+        raya(g, [[150, -286], [176, -252], [168, -230]], 'rgba(255,255,255,0.75)', 3); raya(g, [[176, -252], [200, -262]], 'rgba(255,255,255,0.75)', 3);
+        const nv = '#f4f7fc';
+        masa(g, [[-330, -236, 22], [-280, -246, 28], [-225, -256, 30], [-170, -266, 32], [-115, -284, 34], [-60, -304, 34], [-5, -312, 34], [50, -316, 34], [105, -318, 34], [160, -318, 34], [215, -322, 32], [270, -326, 30], [320, -326, 26], [365, -300, 20]], nv, { sombra: 10, lw: 4 });
+        const c = Math.max(0, Math.min(1, e.cubierto ?? 0));
+        if (c > 0) {
+          const drift = [[-300, -40, 80], [-120, -30, 100], [60, -30, 110], [250, -40, 90], [380, -30, 60], [-260, -90, 90], [-60, -110, 110], [150, -100, 120], [300, -80, 90], [-330, -170, 70], [-220, -180, 90], [-90, -200, 110], [60, -210, 120], [200, -190, 110], [320, -170, 80]];
+          masa(g, drift.slice(0, Math.max(2, Math.round(c * drift.length))), nv, { sombra: 14, lw: 4 });
+          if (c > 0.45) for (let i = 0; i < 7; i++) { const x = -320 + i * 105, y = -300 + C.hash(i * 7.1) * 60, a = -0.6 + C.hash(i * 3.3) * 1.2; g.save(); g.translate(x, y); g.rotate(a); raya(g, [[-90, 0], [90, 0]], '#5a3f2a', 7); for (let k = -3; k <= 3; k++) { forma(g, poli([[k * 24, 0], [k * 24 + 22, -26], [k * 24 + 30, -4]]), '#2f5a40', { sombra: 0, brillo: 0, lw: 2.5 }); forma(g, poli([[k * 24, 0], [k * 24 + 22, 26], [k * 24 + 30, 4]]), '#2a5039', { sombra: 0, brillo: 0, lw: 2.5 }); } g.restore(); }
+        }
+      }
+    };
+  };
+
+  TIPOS.refugio_ramas = o => {
+    const lona = o.color || '#8a8f6a', W = 760, H = 430;
+    const boca = gg => { gg.moveTo(-250, 0); gg.lineTo(-210, -300); gg.quadraticCurveTo(0, -350, 210, -300); gg.lineTo(250, 0); gg.closePath(); };
+    return {
+      ancho: W, anclas: [{ x: -110, y: -10, escala: 0.8 }, { x: 115, y: -10, escala: 0.8 }],
+      interior(g) { g.beginPath(); boca(g); },
+      atras(g) {
+        contacto(g, 0, W * 1.1, 0.3);
+        g.beginPath(); boca(g); const gr = g.createLinearGradient(0, -340, 0, 0); gr.addColorStop(0, '#20211f'); gr.addColorStop(1, '#3a332b'); g.fillStyle = gr; g.fill();
+        for (const [x, c] of [[-120, '#9a4a3a'], [10, '#4a6a8a'], [130, '#9a7a3a']]) forma(g, rr(x - 70, -40, 140, 40, 14), c, { sombra: 6, lw: 4, dentro: gg => raya(gg, [[x - 56, -22], [x + 56, -22]], frio(c, 0.3), 2) });
+      },
+      frente(g) {
+        for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const x0 = s * (250 + i * 26), x1 = s * (170 - i * 10), y1 = -H + i * 22; raya(g, [[x0, 6], [x1, y1]], i % 2 ? '#5a3f2a' : '#6b4a30', 8 - i * 0.6); for (let k = 1; k < 6; k++) { const u = k / 6, x = x0 + (x1 - x0) * u, y = 6 + (y1 - 6) * u; forma(g, poli([[x, y], [x + s * 40, y - 30], [x + s * 26, y + 4]]), i % 2 ? '#2f5a40' : '#386a48', { sombra: 0, brillo: 0, lw: 2.5 }); } }
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-W / 2, 8); gg.lineTo(-200, -H); gg.quadraticCurveTo(0, -H - 50, 200, -H); gg.lineTo(W / 2, 8); gg.lineTo(250, 8); gg.lineTo(210, -300); gg.quadraticCurveTo(0, -350, -210, -300); gg.lineTo(-250, 8); gg.closePath(); }, lona, { sombra: 18, dentro: gg => { for (const x of [-120, 0, 120]) raya(gg, [[x * 0.5, -H - 20], [x * 2.6, 8]], frio(lona, 0.3), 3); raya(gg, [[-200, -H + 40], [200, -H + 40]], tono(lona, 0.2), 3); } });
+        masa(g, Array.from({ length: 11 }, (_, i) => { const u = i / 10, x = -200 + u * 400; return [x, -H + 4 - Math.sin(Math.PI * u) * 34, 30]; }), '#f4f7fc', { sombra: 8, lw: 4 });
+        for (const s of [-1, 1]) masa(g, [[s * 330, -10, 44], [s * 390, 0, 36], [s * 270, 0, 30]], '#f4f7fc', { sombra: 8, lw: 4 });
+      }
+    };
+  };
+
+  TIPOS.lata = o => {
+    const col = o.color || '#9aa3ad';
+    return {
+      ancho: 96, anclas: [], agarres: [[-46, -60], [46, -60]],
+      atras(g, e) {
+        if (!e.enMano) contacto(g, 0, 110, 0.22);
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-46, -118); gg.lineTo(-46, -8); gg.quadraticCurveTo(0, 10, 46, -8); gg.lineTo(46, -118); gg.closePath(); }, col, { sombra: 10, dentro: gg => { for (const y of [-96, -62, -28]) raya(gg, [[-48, y], [0, y + 8, 48, y]], frio(col, 0.3), 2.5); gg.fillStyle = 'rgba(255,255,255,0.35)'; gg.fillRect(-30, -114, 10, 100); } });
+        const ll = e.lleno ?? 0;
+        forma(g, elip(0, -118, 46, 12), ll > 0.02 ? '#b9cfdf' : frio(col, 0.45), { sombra: 0, brillo: ll > 0.02 ? 3 : 0, lw: 4 });
+        if (ll > 0.02) forma(g, elip(0, -118, 34, 7), 'rgba(220,236,246,0.9)', { sombra: 0, brillo: 0, lw: 0 });
+        const v = e.vapor ?? 0, t = e.t || 0;
+        if (v > 0) { g.save(); g.globalAlpha *= v * 0.7; g.lineCap = 'round'; for (let i = 0; i < 3; i++) { const ph = (t * 0.45 + i / 3) % 1, x = -20 + i * 20; g.globalAlpha = v * 0.6 * Math.sin(Math.PI * ph); g.strokeStyle = '#ffffff'; g.lineWidth = 7 - ph * 3; g.beginPath(); g.moveTo(x, -130 - ph * 40); g.bezierCurveTo(x + 18, -150 - ph * 60, x - 18, -175 - ph * 70, x + 6, -200 - ph * 90); g.stroke(); } g.restore(); }
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.trineo = o => {
+    const col = o.color || '#c9c3b6', W = 420;
+    return {
+      ancho: W, anclas: [],
+      atras(g, e) {
+        contacto(g, 0, W, 0.24);
+        if (e.carga !== false) { forma(g, rr(-150, -96, 150, 70, 20), '#5b6b8a', { sombra: 8, dentro: gg => raya(gg, [[-140, -62], [-10, -62]], frio('#5b6b8a', 0.3), 2.5) }); forma(g, rr(-20, -84, 130, 58, 18), '#9a4a3a', { sombra: 8 }); raya(g, [[-150, -70], [110, -50]], '#7a5a3a', 5); }
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-W / 2, -32); gg.lineTo(W / 2 - 60, -32); gg.quadraticCurveTo(W / 2 + 20, -36, W / 2 + 10, -96); gg.lineTo(W / 2 - 10, -92); gg.quadraticCurveTo(W / 2 - 10, -54, W / 2 - 70, -50); gg.lineTo(-W / 2, -50); gg.closePath(); }, col, { sombra: 6, lw: 4 });
+        forma(g, rr(-W / 2, -36, W - 50, 30, 10), tono(col, -0.08), { sombra: 8, dentro: gg => { for (let x = -W / 2 + 30; x < W / 2 - 60; x += 46) forma(gg, elip(x, -21, 5, 5), frio(col, 0.4), { sombra: 0, brillo: 0, lw: 0 }); raya(gg, [[-W / 2, -26], [W / 2 - 50, -26]], tono(col, 0.3), 2); } });
+        const tramo = e.tramo || [[W / 2 + 10, -90], [W / 2 + 160, -150]];
+        raya(g, tramo, '#7a5a3a', 6); raya(g, tramo, '#b08a5a', 2.5);
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.raquetas = o => {
+    const col = o.color || '#8a6a44';
+    const una = (g, x, rot, k) => {
+      g.save(); g.translate(x, 0); g.rotate(rot); g.scale(k, k);
+      forma(g, gg => { gg.beginPath(); gg.moveTo(0, -230); gg.bezierCurveTo(70, -230, 70, -80, 30, -30); gg.lineTo(0, 30); gg.lineTo(-30, -30); gg.bezierCurveTo(-70, -80, -70, -230, 0, -230); gg.closePath(); }, '#e9e2cf', { sombra: 6, lw: 9, dentro: gg => { gg.strokeStyle = '#a58a5f'; gg.lineWidth = 2.5; for (let y = -210; y < 0; y += 20) { gg.beginPath(); gg.moveTo(-60, y); gg.lineTo(60, y + 30); gg.stroke(); gg.beginPath(); gg.moveTo(60, y); gg.lineTo(-60, y + 30); gg.stroke(); } } });
+      g.save(); g.beginPath(); g.moveTo(0, -230); g.bezierCurveTo(70, -230, 70, -80, 30, -30); g.lineTo(0, 30); g.lineTo(-30, -30); g.bezierCurveTo(-70, -80, -70, -230, 0, -230); g.closePath(); g.lineWidth = 7; g.strokeStyle = col; g.stroke(); g.restore();
+      raya(g, [[-46, -150], [46, -150]], col, 6); raya(g, [[-40, -80], [40, -80]], col, 6);
+      g.restore();
+    };
+    return {
+      ancho: 260, anclas: [],
+      atras(g, e) {
+        if (e.enPie) { for (const s of [-1, 1]) { g.save(); g.translate(s * (e.sep ?? 40), s * 6); g.scale(1, 0.3); una(g, 100, -Math.PI / 2, 0.85); g.restore(); } return; }
+        contacto(g, 0, 220, 0.22); una(g, -46, -0.12, 1); una(g, 50, 0.14, 1);
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.cabana = o => {
+    const col = o.color || '#8a5a3a', W = 760, H = 360;
+    return {
+      ancho: W, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0;
+        contacto(g, 0, W * 1.1, 0.3);
+        forma(g, rr(190, -H - 250, 64, 230, 6), '#6f6a72', { sombra: 8, dentro: gg => { for (let y = -H - 230; y < -H; y += 30) raya(gg, [[190, y], [254, y]], frio('#6f6a72', 0.3), 2); } });
+        if (e.humo !== false) { g.save(); for (let i = 0; i < 5; i++) { const ph = (t * 0.18 + i / 5) % 1; g.globalAlpha = 0.5 * (1 - ph); masa(g, [[222 + Math.sin(ph * 6 + i) * 30, -H - 270 - ph * 260, 26 + ph * 40]], '#d9dde4', { sombra: 0, lw: 0 }); } g.restore(); }
+        forma(g, rr(-W / 2 + 30, -H, W - 60, H, 8), col, { sombra: 16, dentro: gg => { for (let y = -H + 36; y < 0; y += 42) { raya(gg, [[-W / 2, y], [W / 2, y]], frio(col, 0.4), 4); raya(gg, [[-W / 2, y - 14], [W / 2, y - 14]], tono(col, 0.18), 2.5); } } });
+        for (let y = -H + 22; y < 0; y += 42) for (const s of [-1, 1]) forma(g, elip(s * (W / 2 - 24), y, 22, 20), tono(col, 0.25), { sombra: 0, brillo: 0, lw: 3.5, dentro: gg => { gg.strokeStyle = frio(col, 0.3); gg.lineWidth = 2; gg.beginPath(); gg.arc(s * (W / 2 - 24), y, 10, 0, TAU); gg.stroke(); } });
+        forma(g, rr(-60, -250, 120, 250, 8), '#5a3a26', { sombra: 8, dentro: gg => { for (const x of [-30, 0, 30]) raya(gg, [[x, -244], [x, -4]], frio('#5a3a26', 0.3), 2.5); } }); forma(g, elip(38, -124, 7, 7), '#c9a24a', { sombra: 0, brillo: 0, lw: 2.5 });
+        forma(g, rr(-260, -250, 130, 100, 6), '#f0c870', { sombra: 0, brillo: 0, lw: 5, dentro: gg => { raya(gg, [[-195, -250], [-195, -150]], C.LINEA, 4); raya(gg, [[-260, -200], [-130, -200]], C.LINEA, 4); } });
+      },
+      frente(g) {
+        forma(g, poli([[-W / 2 - 40, -H + 6], [0, -H - 220], [W / 2 + 40, -H + 6]]), '#4a3a30', { sombra: 14, dentro: gg => { for (let k = 1; k < 5; k++) raya(gg, [[-W / 2 - 40 + k * 40, -H + 6 - k * 40], [W / 2 + 40 - k * 40, -H + 6 - k * 40]], frio('#4a3a30', 0.3), 3); } });
+        masa(g, Array.from({ length: 15 }, (_, i) => { const u = i / 14, x = -W / 2 - 30 + u * (W + 60); return [x, -H + 6 - (1 - Math.abs(u * 2 - 1)) * 214 - 10, 34]; }), '#f4f7fc', { sombra: 10, lw: 4 });
+        masa(g, [[-W / 2 + 20, 0, 40], [-W / 2 + 90, 6, 30], [W / 2 - 20, 0, 40], [W / 2 - 90, 6, 30]], '#f4f7fc', { sombra: 8, lw: 4 });
+      }
+    };
+  };
+
+  TIPOS.sos_nieve = o => {
+    const W = 900, h = 260, huella = (g, x, y, a) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = 'rgba(130,150,190,0.55)'; g.beginPath(); g.ellipse(0, 0, 22, 9, 0, 0, TAU); g.fill(); g.fillStyle = 'rgba(90,110,160,0.35)'; g.beginPath(); g.ellipse(2, 1, 14, 5, 0, 0, TAU); g.fill(); g.restore(); };
+    const curvaS = cx => { const p = []; for (let i = 0; i <= 48; i++) { const u = i / 48, y = -h + u * h, x = cx - 80 * Math.sin(Math.PI * 2 * u); p.push([x, y]); } return p; };
+    const curvaO = cx => { const p = []; for (let i = 0; i <= 48; i++) { const a = (i / 48) * TAU; p.push([cx + 95 * Math.sin(a), -h / 2 - (h / 2) * Math.cos(a)]); } return p; };
+    const letras = [curvaS(-300), curvaO(0), curvaS(300)];
+    return {
+      ancho: W, anclas: [], letras,
+      atras(g, e) {
+        const pr = e.progreso ?? 1;
+        const lista = e.flecha ? [[[-380, -130], [-200, -128], [0, -134], [200, -130], [300, -130]], [[300, -130], [210, -210]], [[300, -130], [210, -50]]] : letras;
+        lista.forEach((pts0, li) => {
+          const pts = e.flecha ? pts0.flatMap((q, i) => i ? Array.from({ length: 8 }, (_, k) => [pts0[i - 1][0] + (q[0] - pts0[i - 1][0]) * (k + 1) / 8, pts0[i - 1][1] + (q[1] - pts0[i - 1][1]) * (k + 1) / 8]) : [q]) : pts0;
+          const k = Math.max(0, Math.min(1, pr * lista.length - li)), n = Math.floor(k * (pts.length - 1));
+          if (n < 1) return;
+          g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); for (let i = 0; i <= n; i++) i ? g.lineTo(pts[i][0], pts[i][1]) : g.moveTo(pts[0][0], pts[0][1]);
+          g.strokeStyle = 'rgba(160,180,215,0.55)'; g.lineWidth = 58; g.stroke(); g.strokeStyle = 'rgba(205,218,240,0.9)'; g.lineWidth = 34; g.stroke(); g.restore();
+          for (let i = 1; i <= n; i += 2) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], a = Math.atan2(y1 - y0, x1 - x0); huella(g, x1 + Math.cos(a + Math.PI / 2) * (i % 4 ? 10 : -10), y1 + Math.sin(a + Math.PI / 2) * (i % 4 ? 10 : -10), a); }
+        });
+      },
+      frente() {}
+    };
+  };
+
+
+  TIPOS.libro = o => {
+    const col = o.color || '#7a2f2f';
+    return {
+      ancho: 170, anclas: [], agarres: [[-74, -40], [74, -40]],
+      atras(g, e) {
+        if (!e.enMano) contacto(g, 0, 170, 0.2);
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-86, -98); gg.lineTo(0, -88); gg.lineTo(86, -98); gg.lineTo(86, 4); gg.lineTo(0, 12); gg.lineTo(-86, 4); gg.closePath(); }, col, { sombra: 6, lw: 4.5 });
+        for (const s of [-1, 1]) forma(g, gg => { gg.beginPath(); gg.moveTo(0, -84); gg.quadraticCurveTo(s * 40, -100, s * 80, -92); gg.lineTo(s * 80, -4); gg.quadraticCurveTo(s * 40, -12, 0, 4); gg.closePath(); }, s < 0 ? '#f3ead6' : '#ebe1ca', { sombra: 4, brillo: 0, lw: 3.5, dentro: gg => { for (let y = -74; y < -10; y += 12) raya(gg, [[s * 12, y + 4], [s * 68, y - 2]], 'rgba(60,50,40,0.35)', 2); } });
+        raya(g, [[0, -86], [0, 6]], C.LINEA, 3.5);
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.tubo = o => {
+    const col = o.color || '#e9eef4', fr = o.franja || '#c8262b';
+    return {
+      ancho: 60, anclas: [], agarres: [[0, -60]],
+      atras(g, e) {
+        if (!e.enMano) contacto(g, 0, 70, 0.2);
+        forma(g, rr(-12, -24, 24, 24, 4), '#f2f2f2', { sombra: 3, lw: 3.5 });
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-22, -24); gg.lineTo(22, -24); gg.lineTo(30, -126); gg.lineTo(-30, -126); gg.closePath(); }, col, { sombra: 6, lw: 4, dentro: gg => { gg.fillStyle = fr; gg.fillRect(-40, -96, 80, 30); raya(gg, [[-30, -118], [30, -118]], frio(col, 0.3), 2); } });
+        forma(g, rr(-32, -136, 64, 12, 3), tono(col, -0.12), { sombra: 0, brillo: 0, lw: 3.5 });
+      },
+      frente() {}
+    };
+  };
+
+
+  /* Objetos agregados para Harriet Jacobs (dic 2026): carta, casa_corte, costura, dinero, goleta, rata, reja, tintero,
+     trampilla, vapor.
+     Referencias:
+     https://docsouth.unc.edu/fpn/jacobs/jacobs.html : "Incidents in the Life of a Slave Girl" (1861): el escondite bajo el
+       techo de la casa de su abuela, las cartas, la costura y la huida por barco; de ahí la lista de objetos.
+     https://en.wikipedia.org/wiki/Harriet_Jacobs : goleta y vapor de la huida al norte; trampilla y reja del escondite.
+     https://en.wikipedia.org/wiki/Schooner : velas de cuchillo y dos mástiles que hacen leer "goleta" y no velero.
+     https://developer.mozilla.org/docs/Web/API/CanvasRenderingContext2D/clip : casa_corte dibuja la casa en corte
+       (fachada abierta) recortando el interior. */
+
+  TIPOS.carta = o => {
+    const papel = o.color || '#f1e7cf', tinta = o.tinta || '#3a2f4a', sello = o.sello || '#9c2f2a', W = 240, H = 300;
+    return {
+      ancho: W, anclas: [],
+      atras(g, e) {
+        const u = C.clamp(e.escrita ?? 1), dob = C.clamp(e.doblada ?? 0);
+        contacto(g, 0, W * 1.1, 0.18);
+        if (dob > 0.5) {
+          forma(g, rr(-W / 2, -H * 0.52, W, H * 0.52, 6), tono(papel, -0.04), { sombra: 6, dentro: gg => { raya(gg, [[-W / 2, -H * 0.52], [0, -H * 0.24], [W / 2, -H * 0.52]], frio(papel, 0.22), 2.4); for (let k = 0; k < 3; k++) raya(gg, [[-60, -70 + k * 18], [60 - k * 20, -70 + k * 18]], tinta, 2.6); } });
+          forma(g, elip(0, -H * 0.26, 22, 20), sello, { sombra: 5, lw: 3.5, dentro: gg => raya(gg, [[-8, -H * 0.26 - 4], [8, -H * 0.26 + 4]], tono(sello, 0.3), 2.5) });
+          return;
+        }
+        forma(g, rr(-W / 2, -H, W, H, 4), papel, { sombra: 8, dentro: gg => { raya(gg, [[-W / 2, -H * 0.5], [W / 2, -H * 0.5]], frio(papel, 0.14), 2); const n = 11; for (let k = 0; k < n; k++) { const vis = C.clamp(u * n - k); if (vis <= 0) break; const y = -H + 34 + k * 23, x0 = -W / 2 + 24, L = (W - 48 - (k === n - 1 ? 80 : (C.hash(k) * 30))) * vis; gg.beginPath(); gg.moveTo(x0, y); for (let x = 0; x <= L; x += 9) gg.lineTo(x0 + x, y + Math.sin(x * 0.45 + k) * 2.6); gg.strokeStyle = tinta; gg.lineWidth = 2.4; gg.stroke(); } } });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.casa_corte = o => {
+    const madera = o.color || '#b98d62', papel = o.pared || '#d8c6a4', techo = o.techo || '#5a4a48', W = 1040, HC = 540, CI = -HC - 24, PICO = 230;
+    const yTecho = x => CI - PICO * (1 - Math.abs(x) / (W / 2 + 60));
+    const hueco = g => { g.beginPath(); g.moveTo(-W / 2 + 30, CI); g.lineTo(W / 2 - 30, CI); for (let x = W / 2 - 30; x >= -W / 2 + 30; x -= 40) g.lineTo(x, yTecho(x) + 22); g.closePath(); };
+    return {
+      ancho: W + 160,
+      anclas: [{ x: 200, y: CI - 70, escala: 0.82, rot: -90 }, { x: -260, y: 0, escala: 1 }, { x: 250, y: 0, escala: 1 }],
+      interior(g, i) { if (i === 0) hueco(g); else { g.beginPath(); g.rect(i === 1 ? -W / 2 + 34 : 40, -HC, i === 1 ? W / 2 - 74 : W / 2 - 74, HC); } },
+      atras(g, e) {
+        const t = e.t || 0, luz = C.clamp(e.luz ?? 1);
+        contacto(g, 0, W * 1.15, 0.3);
+        forma(g, rr(-W / 2 - 20, -18, W + 40, 34, 4), '#8d6a58', { sombra: 4, dentro: gg => { for (let x = -W / 2; x < W / 2; x += 60) raya(gg, [[x, -18], [x, 16]], frio('#8d6a58', 0.3), 2); } });
+        forma(g, rr(-W / 2, -HC, W, HC, 2), papel, { sombra: 0, brillo: 0, lw: 0, dentro: gg => { gg.fillStyle = 'rgba(255,255,255,0.08)'; for (let x = -W / 2; x < W / 2; x += 70) gg.fillRect(x, -HC, 30, HC); gg.fillStyle = tono(papel, -0.18); gg.fillRect(-W / 2, -120, W, 120); } });
+        forma(g, rr(-W / 2 + 70, -HC + 120, 160, 200, 4), '#8fb2cc', { sombra: 0, brillo: 0, lw: 4, dentro: gg => { raya(gg, [[-W / 2 + 150, -HC + 120], [-W / 2 + 150, -HC + 320]], '#f2ead8', 8); raya(gg, [[-W / 2 + 70, -HC + 220], [-W / 2 + 230, -HC + 220]], '#f2ead8', 8); } });
+        forma(g, rr(-130, -300, 150, 300, 6), '#8d6a58', { sombra: 8, dentro: gg => { gg.fillStyle = '#2a1d18'; gg.fillRect(-100, -170, 90, 170); } });
+        forma(g, rr(-150, -320, 190, 24, 4), tono('#8d6a58', -0.1), { sombra: 3, lw: 3.5 });
+        forma(g, rr(20, -HC, 24, HC, 2), tono(madera, -0.1), { sombra: 4 });
+        forma(g, hueco, '#2a201c', { sombra: 0, brillo: 0, lw: 0, dentro: gg => { gg.strokeStyle = 'rgba(120,90,60,0.35)'; gg.lineWidth = 3; for (let x = -W / 2 + 80; x < W / 2; x += 90) { gg.beginPath(); gg.moveTo(x, CI); gg.lineTo(x * 0.6, yTecho(x * 0.6)); gg.stroke(); } if (luz > 0) { const rx = W / 2 - 70, ry = CI - 46; gg.save(); gg.globalCompositeOperation = 'screen'; const gr = gg.createRadialGradient(rx, ry, 4, rx, ry, 360); gr.addColorStop(0, `rgba(255,220,160,${0.5 * luz})`); gr.addColorStop(1, 'rgba(255,220,160,0)'); gg.fillStyle = gr; gg.fillRect(rx - 380, ry - 300, 760, 500); gg.restore(); } } });
+      },
+      frente(g, e) {
+        const u = C.clamp(e.trampilla ?? 0), luz = C.clamp(e.luz ?? 1);
+        forma(g, rr(-W / 2, CI, W, 26, 3), tono(madera, -0.2), { sombra: 4, dentro: gg => { for (let x = -W / 2 + 60; x < W / 2; x += 120) raya(gg, [[x, CI + 2], [x, CI + 24]], frio(madera, 0.35), 2); } });
+        g.save(); g.translate(W / 2 - 260, CI + 26); g.rotate(-u * 1.3); forma(g, rr(0, -26, 150, 26, 3), tono(madera, 0.08), { sombra: 3, lw: 4 }); g.restore();
+        for (const s of [-1, 1]) forma(g, rr(s > 0 ? W / 2 - 34 : -W / 2 - 10, -HC - 30, 44, HC + 30, 3), madera, { sombra: 6, dentro: gg => { for (let y = -HC; y < 0; y += 46) raya(gg, [[s > 0 ? W / 2 - 34 : -W / 2 - 10, y], [s > 0 ? W / 2 + 10 : -W / 2 + 34, y]], frio(madera, 0.3), 2); } });
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-W / 2 - 90, CI + 30); gg.lineTo(0, CI - PICO - 70); gg.lineTo(W / 2 + 90, CI + 30); gg.lineTo(W / 2 + 60, CI + 48); gg.lineTo(0, CI - PICO - 30); gg.lineTo(-W / 2 - 60, CI + 48); gg.closePath(); }, techo, { sombra: 8, dentro: gg => { for (let k = 0; k < 6; k++) { const f = k / 6; raya(gg, [[-W / 2 - 70 + f * (W / 2 + 60), CI + 30 - f * (PICO + 90)], [-W / 2 - 40 + f * (W / 2 + 40), CI + 46 - f * (PICO + 70)]], frio(techo, 0.3), 2); } } });
+        forma(g, rr(-W / 2 + 180, CI - PICO - 120, 70, 150, 4), '#9c5b4a', { sombra: 6, dentro: gg => { for (let y = CI - PICO - 110; y < CI; y += 22) raya(gg, [[-W / 2 + 180, y], [-W / 2 + 250, y]], frio('#9c5b4a', 0.3), 1.8); } });
+        if (luz > 0) { const rx = W / 2 + 4, ry = CI - 46; g.save(); g.globalCompositeOperation = 'screen'; g.fillStyle = `rgba(255,236,190,${0.9 * luz})`; g.beginPath(); g.ellipse(rx, ry, 6, 9, 0, 0, TAU); g.fill(); g.restore(); }
+      }
+    };
+  };
+
+  TIPOS.costura = o => {
+    const tela = o.color || '#c9b99a', hilo = o.hilo || '#9c3b34';
+    return {
+      ancho: 280, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0, pun = C.clamp(e.puntadas ?? 1);
+        contacto(g, 0, 260, 0.2);
+        forma(g, poli([[-70, -170], [-30, -186], [30, -186], [70, -170], [124, -128], [100, -96], [70, -114], [66, 0], [-66, 0], [-70, -114], [-100, -96], [-124, -128]]), tela, { sombra: 8, dentro: gg => { raya(gg, [[-30, -186], [0, -160], [30, -186]], frio(tela, 0.3), 2.4); const n = Math.floor(10 * pun); for (let k = 0; k < n; k++) raya(gg, [[-58 + k * 12, -20], [-52 + k * 12, -20]], hilo, 3); } });
+        const yA = -40 + Math.sin(t * 3) * 10;
+        raya(g, [[-58 + Math.floor(10 * pun) * 12, -20], [40, yA - 40, 96, yA - 60]], hilo, 2.2);
+        g.save(); g.translate(96, yA - 60); g.rotate(-0.7 + Math.sin(t * 3) * 0.15); forma(g, rr(-3, -46, 6, 50, 3), '#c9ccd4', { sombra: 0, brillo: 2, lw: 2.5 }); g.restore();
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.dinero = o => {
+    const bil = o.color || '#c9d1b0', moneda = o.moneda || '#d9b45c';
+    return {
+      ancho: 300, anclas: [],
+      atras(g) {
+        contacto(g, 0, 300, 0.24);
+        for (let k = 0; k < 5; k++) forma(g, rr(-120 + k * 3, -24 - k * 16, 200, 26, 4), k % 2 ? bil : tono(bil, -0.06), { sombra: 3, brillo: 0, lw: 3, dentro: gg => { raya(gg, [[-100 + k * 3, -12 - k * 16], [60 + k * 3, -12 - k * 16]], frio(bil, 0.25), 1.6); } });
+        forma(g, rr(-40, -110, 34, 92, 4), '#8a5a3b', { sombra: 3, brillo: 0, lw: 3 });
+        for (let k = 0; k < 4; k++) forma(g, elip(110, -14 - k * 13, 40, 14), k % 2 ? moneda : tono(moneda, -0.1), { sombra: 3, brillo: 2, lw: 3, dentro: gg => raya(gg, [[90, -14 - k * 13], [128, -14 - k * 13]], frio(moneda, 0.3), 2) });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.goleta = o => {
+    const casco = o.color || '#2b2830', vela = o.vela || '#d9cfb8', L = 1200, agua = o.agua;
+    return {
+      ancho: L, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0;
+        for (const [x, h] of [[-200, 1000], [220, 900]]) {
+          forma(g, rr(x - 11, -150 - h, 22, h, 6), '#4a3526', { sombra: 4, brillo: 2 });
+          forma(g, rr(x - 160, -150 - h * 0.72, 320, 16, 6), '#4a3526', { sombra: 2, lw: 3 });
+          forma(g, gg => { gg.beginPath(); gg.moveTo(x - 150, -150 - h * 0.72 + 14); for (let k = 0; k <= 6; k++) gg.quadraticCurveTo(x - 150 + k * 50 - 25, -150 - h * 0.72 + 50, x - 150 + k * 50, -150 - h * 0.72 + 14); gg.closePath(); }, vela, { sombra: 5, lw: 3 });
+          raya(g, [[x, -150 - h], [x + (x < 0 ? -1 : 1) * 520, -150]], 'rgba(30,26,36,0.7)', 2.5);
+        }
+        g.save(); g.translate(430, -260); const k = 0.85 + 0.15 * Math.sin(t * 2.3);
+        g.save(); g.globalCompositeOperation = 'screen'; const gr = g.createRadialGradient(0, 0, 6, 0, 0, 260); gr.addColorStop(0, `rgba(255,200,110,${0.55 * k})`); gr.addColorStop(1, 'rgba(255,200,110,0)'); g.fillStyle = gr; g.fillRect(-260, -260, 520, 520); g.restore();
+        forma(g, rr(-22, -36, 44, 56, 6), '#ffd27a', { sombra: 4, lw: 3.5, dentro: gg => { raya(gg, [[-22, -8], [22, -8]], '#3d3b45', 3); } });
+        g.restore();
+      },
+      frente(g, e) {
+        const t = e.t || 0;
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-L / 2 - 40, -190); gg.lineTo(L / 2 + 120, -210); gg.quadraticCurveTo(L / 2, 30, L / 2 - 180, 40); gg.lineTo(-L / 2 + 80, 40); gg.quadraticCurveTo(-L / 2 - 30, 0, -L / 2 - 40, -190); gg.closePath(); }, casco, { sombra: 18, dentro: gg => { raya(gg, [[-L / 2 - 40, -150], [L / 2 + 100, -170]], tono(casco, 0.3), 5); for (let y = -110; y < 30; y += 40) raya(gg, [[-L / 2, y], [L / 2, y - 14]], frio(casco, 0.3), 2.2); } });
+        raya(g, [[L / 2 + 110, -205], [L / 2 + 420, -330]], '#4a3526', 12);
+        if (agua) { g.save(); g.beginPath(); g.moveTo(-L, 90); for (let x = -L; x <= L; x += 24) g.lineTo(x, 8 + Math.sin(x * 0.017 + t * 1.6) * 6); g.lineTo(L, 90); g.closePath(); aguaSuave(g, agua, L, 90); g.restore(); }
+      }
+    };
+  };
+
+  TIPOS.rata = o => {
+    const col = o.color || '#6e6670';
+    return {
+      ancho: 200, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0, c = Math.sin(t * 22);
+        contacto(g, 0, 150, 0.3);
+        raya(g, [[-60, -26], [-120, -20 + c * 8, -150, -50]], tono(col, 0.15), 6);
+        for (const [x, f] of [[-34, 0], [-18, Math.PI], [36, Math.PI * 0.5], [50, Math.PI * 1.5]]) raya(g, [[x, -14], [x + Math.sin(t * 22 + f) * 10, 0]], '#d9a5a0', 5);
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-64, -20); gg.quadraticCurveTo(-60, -72, 10, -64); gg.quadraticCurveTo(62, -58, 84, -24); gg.quadraticCurveTo(64, -6, -50, -8); gg.closePath(); }, col, { sombra: 6, lw: 3.5 });
+        forma(g, elip(42, -62, 14, 12), '#d9a5a0', { sombra: 2, brillo: 0, lw: 3 });
+        forma(g, elip(84, -24, 6, 6), '#d9a5a0', { sombra: 0, brillo: 0, lw: 2.5 });
+        g.fillStyle = C.LINEA; g.beginPath(); g.arc(62, -38, 4.5, 0, TAU); g.fill();
+      },
+      frente() {}
+    };
+  };
+
+     https://en.wikipedia.org/wiki/Schooner : goleta de dos mástiles, para el barco de la fuga (distinto del velero del video anterior). */
+  TIPOS.reja = o => {
+    const col = o.color || '#ece4d2', W = o.ancho || 760, H = 196, puertaW = 190;
+    const estaca = (g, x, h, c) => forma(g, poli([[x - 15, 0], [x + 15, 0], [x + 15, -h + 22], [x, -h], [x - 15, -h + 22]]), c, { sombra: 5, brillo: 2, lw: 3.5 });
+    return {
+      ancho: W, anclas: [],
+      atras(g) {
+        contacto(g, 0, W * 1.02, 0.2);
+        for (const y of [-H * 0.72, -H * 0.3]) forma(g, rr(-W / 2, y, W, 18, 4), tono(col, -0.12), { sombra: 3, brillo: 0, lw: 3.5 });
+        for (let x = -W / 2 + 20; x <= W / 2 - 10; x += 46) if (Math.abs(x) > puertaW / 2 + 16) estaca(g, x, H, col);
+      },
+      frente(g, e) {
+        const u = C.clamp(e.abierta ?? 0), w = puertaW * (1 - 0.75 * u);
+        for (const s of [-1, 1]) forma(g, rr(s * (puertaW / 2 + 12) - 13, -H - 30, 26, H + 30, 5), tono(col, -0.18), { sombra: 5, dentro: gg => raya(gg, [[s * (puertaW / 2 + 12), -H], [s * (puertaW / 2 + 12), -10]], frio(col, 0.25), 2) });
+        g.save(); g.translate(-puertaW / 2, 0);
+        for (const y of [-H * 0.72, -H * 0.3]) forma(g, rr(4, y, w - 8, 16, 4), tono(col, -0.08), { sombra: 3, brillo: 0, lw: 3 });
+        forma(g, poli([[8, -H * 0.3], [w - 12, -H * 0.72 + 14], [w - 4, -H * 0.72 + 22], [14, -H * 0.3 + 10]]), tono(col, -0.1), { sombra: 2, brillo: 0, lw: 3 });
+        for (let k = 0; k < 4; k++) { const x = 22 + k * (w - 44) / 3; g.save(); g.translate(x, 0); g.scale(1 - 0.6 * u, 1); estaca(g, 0, H - 14, col); g.restore(); }
+        forma(g, elip(w - 18, -H * 0.5, 7, 7), '#3d3b45', { sombra: 0, brillo: 0, lw: 2.5 });
+        g.restore();
+      }
+    };
+  };
+
+  TIPOS.tintero = o => {
+    const vid = o.color || '#2d3a4a', pluma = o.pluma || '#efe9dc';
+    return {
+      ancho: 180, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0;
+        contacto(g, 0, 150, 0.24);
+        forma(g, poli([[-46, 0], [46, 0], [38, -62], [16, -74], [-16, -74], [-38, -62]]), vid, { sombra: 8, dentro: gg => { gg.fillStyle = 'rgba(255,255,255,0.22)'; gg.fillRect(-30, -60, 10, 50); } });
+        forma(g, rr(-18, -88, 36, 16, 5), tono(vid, -0.2), { sombra: 2, lw: 3 });
+        g.save(); g.translate(6, -84); g.rotate(0.42 + Math.sin(t * 0.8) * 0.02);
+        forma(g, gg => { gg.beginPath(); gg.moveTo(0, 0); gg.quadraticCurveTo(-36, -120, 6, -250); gg.quadraticCurveTo(34, -120, 8, 0); gg.closePath(); }, pluma, { sombra: 6, dentro: gg => { raya(gg, [[3, -10], [8, -240]], frio(pluma, 0.3), 2.2); for (let k = 1; k < 7; k++) raya(gg, [[6, -30 * k], [-18, -30 * k + 18]], frio(pluma, 0.2), 1.6); } });
+        g.restore();
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.trampilla = o => {
+    const col = o.color || '#8a6142', W = 300, D = 210;
+    return {
+      ancho: W + 60, anclas: [],
+      atras(g, e) {
+        const u = C.clamp(e.abierta ?? 0);
+        forma(g, rr(-W / 2 - 22, -D - 22, W + 44, D + 44, 6), tono(col, -0.18), { sombra: 6, dentro: gg => { for (let y = -D - 22; y < 22; y += 46) raya(gg, [[-W / 2 - 22, y], [W / 2 + 22, y]], frio(col, 0.4), 2.4); } });
+        forma(g, rr(-W / 2, -D, W, D, 3), '#120d0c', { sombra: 0, brillo: 0, lw: 4 });
+        if (u > 0) { g.save(); g.globalAlpha = 0.5 * u; const gr = g.createLinearGradient(0, -D, 0, 0); gr.addColorStop(0, 'rgba(255,220,150,0.5)'); gr.addColorStop(1, 'rgba(255,220,150,0)'); g.fillStyle = gr; g.fillRect(-W / 2, -D, W, D); g.restore(); }
+      },
+      frente(g, e) {
+        const u = C.clamp(e.abierta ?? 0), h = D * (1 - u * 1.65);
+        g.save(); g.translate(0, -D);
+        const ys = [Math.min(0, h), Math.max(0, h)], alto = Math.max(8, Math.abs(h));
+        forma(g, rr(-W / 2 + 2, h < 0 ? h : 0, W - 4, alto, 3), h < 0 ? tono(col, 0.12) : col, { sombra: 8, dentro: gg => { for (let k = 1; k < 5; k++) raya(gg, [[-W / 2 + k * W / 5, ys[0]], [-W / 2 + k * W / 5, ys[0] + alto]], frio(col, 0.32), 2.4); } });
+        if (alto > 30) for (const x of [-W / 2 + 46, W / 2 - 46]) forma(g, rr(x - 22, (h < 0 ? h : 0) + alto * 0.06, 44, 14, 4), '#3d3b45', { sombra: 0, brillo: 2, lw: 2.5 });
+        if (alto > 60) forma(g, elip(0, (h < 0 ? h : 0) + alto * 0.62, 16, 16 * alto / D), 'rgba(0,0,0,0)', { sombra: 0, brillo: 0, lw: 4 });
+        g.restore();
+      }
+    };
+  };
+
+  TIPOS.vapor = o => {
+    const casco = o.color || '#2f2b33', cab = o.camarote || '#e6dcc4', rueda = o.rueda || '#9c3b34', L = 1400, agua = o.agua;
+    return {
+      ancho: L, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0;
+        for (const [x, s] of [[-120, 0], [80, 1.7]]) {
+          for (let k = 0; k < 6; k++) { const ph = (t * 0.35 + k / 6 + s * 0.1) % 1; g.save(); g.globalAlpha = 0.7 * (1 - ph); masa(g, [[x - ph * 260, -560 - ph * 380, 40 + ph * 70]], '#7c7682', { lw: 0, sombra: 8 }); g.restore(); }
+          forma(g, rr(x - 26, -560, 52, 320, 6), '#1d1b22', { sombra: 4, brillo: 3, dentro: gg => { gg.fillStyle = rueda; gg.fillRect(x - 30, -540, 60, 22); } });
+          forma(g, rr(x - 36, -580, 72, 26, 6), tono('#1d1b22', 0.2), { sombra: 2, lw: 3.5 });
+        }
+        forma(g, rr(-L / 2 + 140, -250, L - 320, 110, 6), cab, { sombra: 10, dentro: gg => { for (let x = -L / 2 + 180; x < L / 2 - 200; x += 70) forma(gg, rr(x, -226, 34, 46, 4), '#3b4a5f', { sombra: 0, brillo: 0, lw: 3 }); } });
+        forma(g, rr(-L / 2 + 120, -268, L - 280, 22, 4), tono(cab, -0.2), { sombra: 3, lw: 3.5 });
+      },
+      frente(g, e) {
+        const t = e.t || 0;
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-L / 2, -150); gg.lineTo(L / 2 + 80, -160); gg.quadraticCurveTo(L / 2, 20, L / 2 - 160, 30); gg.lineTo(-L / 2 + 60, 30); gg.quadraticCurveTo(-L / 2 - 10, 0, -L / 2, -150); gg.closePath(); }, casco, { sombra: 16, dentro: gg => { raya(gg, [[-L / 2, -120], [L / 2 + 60, -130]], tono(cab, -0.1), 6); } });
+        g.save(); g.translate(-20, -90);
+        forma(g, gg => { gg.beginPath(); gg.arc(0, 0, 190, Math.PI, 0); gg.lineTo(190, 70); gg.lineTo(-190, 70); gg.closePath(); }, rueda, { sombra: 10, dentro: gg => { for (let k = 0; k < 9; k++) { const a = Math.PI + k * Math.PI / 8 + (t * 0.8) % (Math.PI / 8); raya(gg, [[0, 0], [Math.cos(a) * 180, Math.sin(a) * 180]], tono(rueda, -0.3), 5); } gg.beginPath(); gg.arc(0, 0, 150, Math.PI, 0); gg.strokeStyle = tono(rueda, 0.25); gg.lineWidth = 5; gg.stroke(); } });
+        g.restore();
+        if (agua) { g.save(); g.beginPath(); g.moveTo(-L, 90); for (let x = -L; x <= L; x += 24) g.lineTo(x, 8 + Math.sin(x * 0.015 + t * 2) * 7); g.lineTo(L, 90); g.closePath(); aguaSuave(g, agua, L, 90); g.restore(); }
+      }
+    };
+  };
+
+  /* Objetos agregados para Las hermanas Mirabal (dic 2026): casa_campo, reja_carcel, camion, garita, mariposa.
+     Referencias:
+     https://es.wikipedia.org/wiki/Casa_Museo_Hermanas_Mirabal : casa de campo de una planta con portal al frente, que es lo
+       que identifica una casa rural dominicana (fachada de tablas pintadas, techo de zinc, persianas de madera).
+     https://en.wikipedia.org/wiki/Corrugated_galvanised_iron : el techo de zinc se reconoce por sus canales paralelos;
+       por eso el techo lleva rayas verticales repetidas y un tono plateado.
+     https://en.wikipedia.org/wiki/Prison_cell : frente de celda con barrotes verticales, travesaño y puerta corrediza con candado.
+     https://en.wikipedia.org/wiki/Stake_truck : camión de redilas de los años 50 (cabina con cofre, caja de carga con estacas
+       de madera, faros redondos).
+     https://en.wikipedia.org/wiki/Sentry_box : garita de guardia (caseta angosta con techo a dos aguas y ventanilla) junto a
+       una pluma de paso pintada a rayas, lo que hace leer "entrada de base militar".
+     https://en.wikipedia.org/wiki/Monarch_butterfly : alas anaranjadas con borde negro y puntos blancos; el aleteo se dibuja
+       encogiendo las alas en x (vista de frente), a menos de 6 ciclos por segundo. */
+
+  TIPOS.casa_campo = o => {
+    const col = o.color || '#7fb3a8', marco = o.marco || '#f1ead8', zinc = o.techo || '#a3a8ad', pta = o.puerta || '#8a5a3a', W = 1300;
+    const vent = [150, -500, 300, 280], door = [-330, -490, 210, 490];
+    const hueco = (g, r) => { g.beginPath(); g.rect(r[0], r[1], r[2], r[3]); };
+    return {
+      ancho: 1560, anclas: [{ x: vent[0] + vent[2] / 2, y: -10, escala: 1 }, { x: door[0] + door[2] / 2, y: 0, escala: 1 }],
+      interior(g, i) { hueco(g, i === 1 ? door : vent); },
+      atras(g, e) {
+        contacto(g, 0, 1700, 0.3);
+        forma(g, poli([[-700, -640], [700, -640], [560, -900], [-560, -900]]), zinc, { sombra: 12, dentro: gg => { for (let x = -680; x <= 680; x += 30) raya(gg, [[x, -642], [x * 0.8, -898]], frio(zinc, 0.3), 2.5); } });
+        forma(g, rr(-W / 2, -640, W, 640, 4), col, { sombra: 14, dentro: gg => { for (let y = -590; y < 0; y += 52) raya(gg, [[-W / 2 + 6, y], [W / 2 - 6, y]], frio(col, 0.28), 2.4); for (const x of [-560, 40, 560]) raya(gg, [[x, -636], [x, -4]], frio(col, 0.2), 2); } });
+        forma(g, rr(-W / 2 - 10, -24, W + 20, 24, 3), tono(col, -0.25), { sombra: 4 });
+        const luz = C.clamp(e.luz ?? 0), adentro = luz > 0 ? `rgb(${Math.round(42 + 213 * luz)},${Math.round(36 + 181 * luz)},${Math.round(32 + 106 * luz)})` : '#2a2420';
+        for (const r of [vent, door]) forma(g, rr(r[0], r[1], r[2], r[3], 2), adentro, { sombra: 0, brillo: 0, lw: 3 });
+      },
+      frente(g, e) {
+        const ab = C.clamp(e.abierta ?? 0);
+        const [vx, vy, vw, vh] = vent;
+        forma(g, rr(vx - 14, vy - 14, vw + 28, 22, 4), marco, { sombra: 4 }); forma(g, rr(vx - 22, vy + vh - 6, vw + 44, 24, 4), marco, { sombra: 5 });
+        for (const s of [0, 1]) { const x0 = s ? vx + vw + 8 : vx - 8 - 118; forma(g, rr(x0, vy, 118, vh, 4), tono(pta, 0.12), { sombra: 6, dentro: gg => { for (let y = vy + 22; y < vy + vh - 10; y += 26) raya(gg, [[x0 + 12, y], [x0 + 106, y + 8]], frio(pta, 0.35), 3); } }); }
+        raya(g, [[vx + vw / 2, vy + 4], [vx + vw / 2, vy + vh - 4]], marco, 8);
+        const [dx, dy, dw, dh] = door;
+        forma(g, rr(dx - 16, dy - 16, dw + 32, 22, 4), marco, { sombra: 4 });
+        for (const x of [dx - 16, dx + dw]) forma(g, rr(x, dy, 16, dh, 2), marco, { sombra: 3, brillo: 0 });
+        const hw = dw * (1 - ab * 0.82);
+        forma(g, rr(dx, dy, hw, dh, 3), pta, { sombra: 8, dentro: gg => { raya(gg, [[dx + 20, dy + 30], [dx + hw - 20, dy + 30]], frio(pta, 0.3), 3); for (const y of [dy + 60, dy + 270]) gg.strokeRect && forma(gg, rr(dx + 24, y, Math.max(8, hw - 48), 170, 6), tono(pta, -0.08), { sombra: 3, brillo: 2, lw: 2.5 }); } });
+        forma(g, elip(dx + hw - 24, dy + dh * 0.52, 9, 9), '#c9a640', { sombra: 2, brillo: 2, lw: 2.5 });
+        forma(g, poli([[-760, -560], [760, -560], [700, -660], [-700, -660]]), tono(zinc, 0.06), { sombra: 9, dentro: gg => { for (let x = -740; x <= 740; x += 30) raya(gg, [[x, -562], [x * 0.93, -658]], frio(zinc, 0.3), 2.2); } });
+        for (const x of [-730, -10, 730]) forma(g, rr(x - 13, -560, 26, 560, 4), '#7a5a3e', { sombra: 5, dentro: gg => raya(gg, [[x - 4, -540], [x - 4, -20]], frio('#7a5a3e', 0.3), 2) });
+      }
+    };
+  };
+
+  TIPOS.reja_carcel = o => {
+    const fierro = o.color || '#7d838d', muro = o.muro || '#3e3a37', W = 560, Hh = 560, xs = [-210, -158, -105, -52, 0, 52, 105, 158, 210];
+    const barra = (g, x, y0, y1) => forma(g, rr(x - 8, y0, 16, y1 - y0, 7), fierro, { sombra: 4, brillo: 3, lw: 3.5 });
+    return {
+      ancho: W + 60, anclas: [{ x: -120, y: -14, escala: 1 }, { x: 120, y: -14, escala: 1 }],
+      interior(g) { g.beginPath(); g.rect(-W / 2 + 24, -Hh + 30, W - 48, Hh - 30); },
+      atras(g) {
+        contacto(g, 0, W * 1.15, 0.32);
+        forma(g, rr(-W / 2, -Hh, W, Hh, 2), muro, { sombra: 0, brillo: 0, lw: 3, dentro: gg => { for (let y = -Hh + 70, f = 0; y < 0; y += 72, f++) { raya(gg, [[-W / 2, y], [W / 2, y]], frio(muro, 0.35), 3); for (let x = -W / 2 + (f % 2 ? 60 : 0); x < W / 2; x += 120) raya(gg, [[x, y], [x, y - 72]], frio(muro, 0.35), 3); } const gr = gg.createLinearGradient(0, -Hh, 0, 0); gr.addColorStop(0, 'rgba(10,8,8,0.55)'); gr.addColorStop(1, 'rgba(10,8,8,0.1)'); gg.fillStyle = gr; gg.fillRect(-W / 2, -Hh, W, Hh); } });
+      },
+      frente(g, e) {
+        const ab = C.clamp(e.abierta ?? 0), dx = ab * 230;
+        forma(g, rr(-W / 2 - 30, -Hh - 30, 34, Hh + 30, 3), tono(muro, 0.12), { sombra: 6 });
+        forma(g, rr(W / 2 - 4, -Hh - 30, 34, Hh + 30, 3), tono(muro, 0.12), { sombra: 6 });
+        forma(g, rr(-W / 2 - 30, -Hh - 40, W + 60, 40, 3), tono(muro, 0.18), { sombra: 7 });
+        for (const x of xs) if (x < -110 || x > 110) barra(g, x, -Hh, 0);
+        g.save(); g.beginPath(); g.rect(-W / 2 + 4, -Hh - 10, W - 8, Hh + 20); g.clip(); g.translate(dx, 0);
+        for (const x of xs) if (x >= -110 && x <= 110) barra(g, x, -Hh + 6, -6);
+        for (const y of [-Hh + 40, -290, -40]) forma(g, rr(-122, y - 9, 244, 18, 6), tono(fierro, 0.08), { sombra: 3, brillo: 2, lw: 3 });
+        g.restore();
+        for (const y of [-Hh + 40, -40]) { forma(g, rr(-W / 2 + 4, y - 9, 140, 18, 6), tono(fierro, 0.08), { sombra: 3, brillo: 2, lw: 3 }); forma(g, rr(W / 2 - 144, y - 9, 140, 18, 6), tono(fierro, 0.08), { sombra: 3, brillo: 2, lw: 3 }); }
+        if (ab < 0.05) { raya(g, [[124, -316], [124, -340, 146, -340], [168, -340, 168, -316]], '#8a8f98', 7); forma(g, rr(110, -318, 72, 62, 10), '#c9a640', { sombra: 5, brillo: 3, lw: 3.5, dentro: gg => forma(gg, elip(146, -290, 6, 9), '#4a3a1a', { sombra: 0, brillo: 0, lw: 0 }) }); }
+      }
+    };
+  };
+
+  TIPOS.camion = o => {
+    const col = o.color || '#5b6f4a', mad = o.madera || '#9a7a52', llanta = '#2b2930', vidrio = '#2f3b52';
+    const ven = [[96, -330], [236, -330], [236, -220], [96, -220]];
+    const rueda = (g, x, giro) => {
+      forma(g, elip(x, -60, 60, 60), llanta, { sombra: 6, brillo: 0 });
+      forma(g, elip(x, -60, 32, 32), '#a9aeb6', { sombra: 4, lw: 3.5 });
+      g.save(); g.translate(x, -60); g.rotate(giro); for (let i = 0; i < 6; i++) { g.rotate(TAU / 6); raya(g, [[0, 8], [0, 26]], '#7a808c', 4.5); } g.restore();
+    };
+    return {
+      ancho: 860, anclas: [{ x: 168, y: -66, escala: 0.62 }],
+      interior(g) { poli(ven)(g); },
+      atras(g) {
+        contacto(g, 0, 920, 0.3);
+        forma(g, rr(-430, -130, 820, 44, 6), '#3a3a40', { sombra: 4 });
+        forma(g, rr(-430, -330, 470, 210, 6), mad, { sombra: 10, dentro: gg => { for (let y = -300; y < -125; y += 44) raya(gg, [[-426, y], [36, y]], frio(mad, 0.35), 3); } });
+        for (const x of [-420, -270, -120, 26]) forma(g, rr(x - 4, -380, 22, 260, 4), tono(mad, -0.18), { sombra: 4 });
+        forma(g, poli([[60, -120], [60, -344], [240, -344], [262, -300], [262, -120]]), col, { sombra: 12, brillo: 5 });
+        forma(g, poli(ven), vidrio, { sombra: 0, brillo: 0, lw: 4 });
+      },
+      frente(g, e) {
+        const giro = e.giro ?? 0, fa = C.clamp(e.faros ?? 0);
+        g.save(); poli(ven)(g); g.clip(); g.fillStyle = 'rgba(190,220,255,0.14)'; g.fillRect(90, -340, 160, 130); raya(g, [[130, -226], [170, -326]], 'rgba(255,255,255,0.35)', 12); g.restore();
+        forma(g, poli([[262, -120], [262, -236], [400, -226], [418, -200], [418, -120]]), col, { sombra: 10, brillo: 5, dentro: gg => { for (let y = -214; y < -130; y += 18) raya(gg, [[372, y], [412, y]], frio(col, 0.4), 3); } });
+        forma(g, rr(70, -300, 8, 60, 3), '#2a2a30', { sombra: 0, brillo: 0, lw: 2.5 });
+        forma(g, elip(392, -196, 20, 20), fa > 0 ? `rgb(255,${Math.round(233 + 20 * fa)},${Math.round(166 + 80 * fa)})` : '#d9d2b0', { sombra: 3, brillo: 2, lw: 3.5 });
+        forma(g, rr(250, -110, 186, 24, 9), '#8f96a3', { sombra: 4, brillo: 3, lw: 3.5 });
+        for (const x of [-290, 300]) { g.save(); g.beginPath(); g.arc(x, -60, 74, Math.PI, 0); g.closePath(); g.fillStyle = frio(col, 0.55); g.fill(); g.restore(); rueda(g, x, giro); }
+      }
+    };
+  };
+
+  TIPOS.garita = o => {
+    const col = o.color || '#d6cfbd', techo = o.techo || '#8a4a3a', ven = [-86, -400, 172, 140];
+    return {
+      ancho: 900, anclas: [{ x: 0, y: -40, escala: 0.9 }],
+      interior(g) { g.beginPath(); g.rect(ven[0], ven[1], ven[2], ven[3]); },
+      atras(g) {
+        contacto(g, 160, 980, 0.28);
+        forma(g, rr(680, -760, 14, 760, 5), '#8a8f98', { sombra: 3, brillo: 2, lw: 3 });
+        forma(g, rr(694, -744, 150, 50, 2), '#2b4c8c', { sombra: 3, brillo: 0, lw: 3, dentro: gg => { gg.fillStyle = '#c8262b'; gg.fillRect(769, -744, 75, 25); gg.fillRect(694, -719, 75, 25); gg.fillStyle = '#f2f2f2'; gg.fillRect(694, -723, 150, 8); gg.fillRect(765, -744, 8, 50); } });
+        forma(g, rr(190, -250, 40, 250, 4), '#5a5e66', { sombra: 5 });
+        forma(g, rr(210, -222, 440, 30, 12), '#f2f2f2', { sombra: 5, dentro: gg => { gg.fillStyle = '#c8262b'; for (let x = 250; x < 650; x += 120) gg.fillRect(x, -222, 60, 30); } });
+        forma(g, rr(-140, -540, 280, 540, 4), col, { sombra: 12, dentro: gg => { for (let x = -110; x < 140; x += 48) raya(gg, [[x, -536], [x, -6]], frio(col, 0.22), 2.4); } });
+        forma(g, rr(ven[0], ven[1], ven[2], ven[3], 2), '#2a2622', { sombra: 0, brillo: 0, lw: 3 });
+      },
+      frente(g) {
+        forma(g, rr(ven[0] - 14, ven[1] + ven[3] - 4, ven[2] + 28, 22, 4), tono(col, -0.15), { sombra: 4 });
+        forma(g, rr(ven[0] - 10, ven[1] - 12, ven[2] + 20, 16, 4), tono(col, -0.15), { sombra: 3 });
+        forma(g, poli([[-196, -520], [196, -520], [0, -690]]), techo, { sombra: 10, dentro: gg => { for (let k = 1; k < 5; k++) raya(gg, [[-196 + k * 39, -520 - k * 34], [196 - k * 39, -520 - k * 34]], frio(techo, 0.3), 2.5); } });
+        forma(g, rr(-150, -20, 300, 20, 3), tono(col, -0.25), { sombra: 3 });
+      }
+    };
+  };
+
+  TIPOS.mariposa = o => {
+    const col = o.color || '#e8902a', borde = '#1f1a1a';
+    const ala = (g, s, k, sup) => {
+      const p = sup ? [[0, -4], [s * 34 * k, -46], [s * 62 * k, -40], [s * 58 * k, -6], [0, 2]] : [[0, 2], [s * 46 * k, 6], [s * 40 * k, 34], [s * 14 * k, 30]];
+      forma(g, poli(p), col, { sombra: 3, brillo: 2, lw: 2.5, dentro: gg => { raya(gg, p.slice(1, -1), borde, 6); for (const [px, py] of sup ? [[50, -38], [56, -16]] : [[38, 24]]) { gg.fillStyle = '#ffffff'; gg.beginPath(); gg.arc(s * px * k, py, 3, 0, TAU); gg.fill(); } } });
+    };
+    return {
+      ancho: 130, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0, k = e.quieta ? 0.25 + 0.15 * Math.abs(Math.sin(t * 1.1)) : 0.2 + 0.8 * Math.abs(Math.cos(t * Math.PI * 2.6));
+        for (const s of [-1, 1]) { ala(g, s, k, true); ala(g, s, k, false); }
+      },
+      frente(g) {
+        forma(g, rr(-5, -28, 10, 58, 5), borde, { sombra: 0, brillo: 0, lw: 2 });
+        raya(g, [[-2, -28], [-14, -48]], borde, 2.5); raya(g, [[2, -28], [14, -48]], borde, 2.5);
+      }
+    };
+  };
+
+
+  /* Objetos de primer plano para Las hermanas Mirabal (dic 2026): dobladillo (tela, aguja, hilo y papel enrollado) y papel.
+     Referencias:
+     https://elnuevodiario.com.do/patria-y-pedrito-la-pareja-que-dio-hogar-a-la-resistencia-contra-trujillo/ : según el museo
+       de la resistencia, Patria descosía el dobladillo de su ropa, metía papeles enrollados y lo volvía a coser.
+     https://en.wikipedia.org/wiki/Hem_(sewing) : el dobladillo es el borde de la tela doblado y cosido con puntadas; las
+       puntadas visibles en línea punteada son lo que hace leer "costura".
+     https://developer.mozilla.org/docs/Web/API/CanvasRenderingContext2D/setLineDash : puntadas como trazo discontinuo que
+       crece con la opción "cosido". */
+  TIPOS.dobladillo = o => {
+    const tela = o.color || '#6b7a8f', W = 720, flor = o.flor || '#e8dcc0';
+    const borde = g => { g.beginPath(); g.moveTo(-W / 2, -250); for (let x = -W / 2; x <= W / 2; x += 40) g.quadraticCurveTo(x + 20, -268 + (Math.abs(x / 40) % 2) * 10, x + 40, -250); g.lineTo(W / 2 - 8, -10); g.lineTo(-W / 2 + 6, 0); g.closePath(); };
+    return {
+      ancho: W, anclas: [],
+      atras(g, e) {
+        const pap = C.clamp(e.papel ?? 0);
+        contacto(g, 0, W, 0.2);
+        forma(g, borde, tela, { sombra: 10, dentro: gg => { for (let x = -300; x < W / 2; x += 90) raya(gg, [[x, -250], [x + 12, -150, x + 30, -40]], frio(tela, 0.3), 4); gg.fillStyle = flor; for (let i = 0; i < 26; i++) { const fx = -W / 2 + 30 + C.hash(i) * (W - 60), fy = -235 + C.hash(i * 3.1) * 90; for (let k = 0; k < 5; k++) { gg.beginPath(); gg.arc(fx + Math.cos(k * 1.26) * 7, fy + Math.sin(k * 1.26) * 7, 4, 0, TAU); gg.fill(); } } } });
+        if (pap > 0) { const x0 = -W / 2 - 250 + pap * 330; forma(g, rr(x0, -112, 300, 40, 20), '#f4ecd6', { sombra: 5, brillo: 2, lw: 3.5, dentro: gg => { for (let k = 1; k < 5; k++) raya(gg, [[x0 + k * 60, -110], [x0 + k * 60 - 8, -74]], 'rgba(120,90,50,0.4)', 2.5); } }); }
+      },
+      frente(g, e) {
+        const cos = C.clamp(e.cosido ?? 1);
+        forma(g, poli([[-W / 2 + 6, -150], [W / 2 - 4, -144], [W / 2 - 10, -10], [-W / 2 + 6, 0]]), tono(tela, -0.12), { sombra: 7, dentro: gg => raya(gg, [[-W / 2 + 8, -146], [W / 2 - 6, -140]], tono(tela, 0.25), 5) });
+        g.save(); g.setLineDash([22, 14]); g.strokeStyle = '#f4ecd6'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(-W / 2 + 30, -122); g.lineTo(-W / 2 + 30 + (W - 70) * cos, -122 + 5 * cos); g.stroke(); g.restore();
+        const nx = -W / 2 + 30 + (W - 70) * cos;
+        raya(g, [[nx, -122], [nx + 60, -200, nx + 150, -184]], '#f4ecd6', 4);
+        forma(g, rr(nx + 140, -192, 130, 11, 5), '#c9ced6', { sombra: 2, brillo: 2, lw: 3 });
+        forma(g, elip(nx + 255, -186, 7, 4), '#2a2622', { sombra: 0, brillo: 0, lw: 0 });
+      }
+    };
+  };
+
+  TIPOS.papel = o => {
+    const col = o.color || '#efe6cf';
+    return {
+      ancho: 120, anclas: [],
+      atras(g) { forma(g, poli([[-46, -130], [46, -126], [44, 0], [-44, -4]]), col, { sombra: 4, brillo: 2, lw: 3, dentro: gg => { for (let y = -104; y < -16; y += 18) raya(gg, [[-30, y], [30, y + 2]], 'rgba(60,50,40,0.45)', 3); } }); },
+      frente() {}
+    };
+  };
+
+
+  TIPOS.furgoneta = o => {
+    const col = o.color || '#eceeea', llanta = '#2b2930', rin = '#c9ced6', vidrio = '#2f3b52';
+    const VC = [[176, -298], [212, -298], [284, -200], [176, -200]];
+    const cuerpo = g => { g.beginPath(); g.moveTo(-336, -66); g.lineTo(-336, -298); g.quadraticCurveTo(-336, -322, -312, -322); g.lineTo(196, -322); g.quadraticCurveTo(224, -322, 240, -300); g.lineTo(306, -196); g.quadraticCurveTo(348, -186, 350, -140); g.lineTo(352, -66); g.closePath(); };
+    const rueda = (g, x, giro) => {
+      forma(g, elip(x, -50, 50, 50), llanta, { sombra: 6, brillo: 0 });
+      forma(g, elip(x, -50, 28, 28), rin, { sombra: 4, lw: 3.5 });
+      g.save(); g.translate(x, -50); g.rotate(giro); for (let i = 0; i < 5; i++) { g.rotate(TAU / 5); raya(g, [[0, 6], [0, 24]], '#8a909c', 4.5); } g.restore();
+      forma(g, elip(x, -50, 7, 7), '#55505c', { sombra: 0, brillo: 0, lw: 3 });
+    };
+    return {
+      ancho: 720, anclas: [{ x: 232, y: -96, escala: 0.5 }],
+      interior(g) { poli(VC)(g); },
+      atras(g, e) {
+        const ab = C.clamp(e.abierta ?? 0, 0, 1);
+        contacto(g, 0, 780, 0.3);
+        forma(g, cuerpo, col, { sombra: 14, brillo: 6, dentro: gg => { raya(gg, [[-320, -120], [340, -120]], frio(col, 0.18), 2.4); raya(gg, [[-318, -300], [-318, -80]], frio(col, 0.25), 2.4); raya(gg, [[160, -300], [160, -80]], frio(col, 0.3), 2.6); } });
+        forma(g, poli(VC), vidrio, { sombra: 0, brillo: 0, lw: 4 });
+        if (ab > 0.01) forma(g, rr(-70, -292, 196, 216, 6), '#15131c', { sombra: 0, brillo: 0, lw: 4, dentro: gg => { gg.fillStyle = 'rgba(80,80,100,0.35)'; gg.fillRect(-70, -110, 196, 34); } });
+        const dx = -168 * ab;
+        forma(g, rr(-70 + dx, -294, 200, 220, 6), tono(col, -0.04), { sombra: 8, brillo: 4, dentro: gg => { raya(gg, [[-60 + dx, -248], [120 + dx, -248]], frio(col, 0.2), 2.2); raya(gg, [[-60 + dx, -200], [120 + dx, -200]], frio(col, 0.2), 2.2); } });
+        forma(g, rr(90 + dx, -196, 30, 10, 4), '#6a6f78', { sombra: 0, brillo: 0, lw: 2.5 });
+        raya(g, [[-70, -300], [140, -300]], frio(col, 0.4), 3);
+      },
+      frente(g, e) {
+        const giro = e.giro ?? 0;
+        g.save(); this.interior(g); g.clip(); g.fillStyle = 'rgba(190,220,255,0.16)'; g.fillRect(170, -310, 130, 120); g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(230, -300); g.lineTo(270, -230); g.stroke(); g.restore();
+        poli(VC)(g); g.lineWidth = 4; g.strokeStyle = C.LINEA; g.lineJoin = 'round'; g.stroke();
+        forma(g, rr(290, -232, 20, 40, 6), '#3d3b45', { sombra: 2, brillo: 0, lw: 3 });
+        forma(g, rr(318, -150, 32, 24, 8), '#ffe9a6', { sombra: 3, brillo: 0, lw: 3.5 });
+        forma(g, rr(-342, -170, 16, 40, 5), '#e2574c', { sombra: 3, brillo: 0, lw: 3.5 });
+        forma(g, rr(-346, -80, 702, 22, 9), '#8f96a3', { sombra: 4, brillo: 3, lw: 3.5 });
+        for (const x of [-220, 226]) { g.save(); g.beginPath(); g.arc(x, -50, 62, Math.PI, 0); g.closePath(); g.fillStyle = frio(col, 0.55); g.fill(); g.restore(); rueda(g, x, giro); }
+      }
+    };
+  };
+
+  TIPOS.casa_garaje = o => {
+    const col = o.color || '#e8dcc2', techo = o.techo || '#a8483a', portonCol = o.porton || '#b9b4aa', tierra = '#6b5240', muro = '#8c8a86';
+    const CU = [128, 48, 236, 226];
+    return {
+      ancho: 900, anclas: [{ x: 246, y: 268, escala: 0.52 }],
+      interior(g) { g.beginPath(); g.rect(CU[0], CU[1], CU[2], CU[3]); },
+      atras(g, e) {
+        const k = C.clamp(e.corte ?? 0, 0, 1), luz = e.luz ?? 0;
+        contacto(g, -40, 980, 0.26);
+        forma(g, rr(60, -300, 360, 300, 4), col, { sombra: 12, dentro: gg => raya(gg, [[70, -250], [410, -250]], frio(col, 0.2), 2.4) });
+        forma(g, rr(48, -318, 384, 26, 4), tono(col, -0.18), { sombra: 4, brillo: 0 });
+        forma(g, rr(98, -236, 284, 236, 4), portonCol, { sombra: 10, dentro: gg => { for (let y = -206; y < 0; y += 30) raya(gg, [[100, y], [380, y]], frio(portonCol, 0.3), 2.5); } });
+        forma(g, rr(220, -60, 40, 10, 4), '#5d5a60', { sombra: 0, brillo: 0, lw: 2.5 });
+        forma(g, rr(-450, -430, 480, 430, 4), col, { sombra: 14, dentro: gg => { raya(gg, [[-440, -40], [20, -40]], frio(col, 0.18), 2.4); } });
+        forma(g, poli([[-488, -424], [-210, -612], [68, -424]]), techo, { sombra: 12, dentro: gg => { for (let i = 1; i < 6; i++) { const y = -612 + i * 32; raya(gg, [[-210 - (y + 612) * 1.48, y], [-210 + (y + 612) * 1.48, y]], frio(techo, 0.25), 2.4); } } });
+        forma(g, rr(-150, -250, 110, 250, 6), '#7a4e34', { sombra: 8, dentro: gg => { raya(gg, [[-140, -200], [-50, -200]], frio('#7a4e34', 0.3), 2.4); raya(gg, [[-140, -110], [-50, -110]], frio('#7a4e34', 0.3), 2.4); } });
+        forma(g, elip(-60, -124, 7, 7), '#e2c170', { sombra: 0, brillo: 0, lw: 2.5 });
+        forma(g, rr(-400, -340, 190, 140, 6), luz > 0 ? '#ffe2a0' : '#9fc0d8', { sombra: 0, brillo: 0, lw: 5, dentro: gg => { raya(gg, [[-305, -340], [-305, -200]], C.LINEA, 4); raya(gg, [[-400, -270], [-210, -270]], C.LINEA, 4); } });
+        forma(g, rr(-414, -206, 218, 16, 4), tono(col, -0.2), { sombra: 3, brillo: 0 });
+        forma(g, rr(-260, -560, 40, 70, 3), '#7a6a62', { sombra: 4 });
+        if (k > 0.01) {
+          g.save(); g.globalAlpha *= k;
+          forma(g, rr(-500, 4, 1000, 340, 0), tierra, { sombra: 0, brillo: 0, lw: 0, dentro: gg => { gg.fillStyle = 'rgba(0,0,0,0.12)'; for (let i = 0; i < 40; i++) { gg.beginPath(); gg.arc(-490 + C.hash(i * 3.3) * 980, 20 + C.hash(i * 7.1) * 310, 4 + C.hash(i) * 7, 0, TAU); gg.fill(); } } });
+          forma(g, rr(78, 4, 44, 150, 0), '#4a4440', { sombra: 0, brillo: 0, lw: 3, dentro: gg => { for (let y = 26; y < 150; y += 24) raya(gg, [[82, y], [118, y]], '#8a8278', 4); } });
+          forma(g, rr(CU[0], CU[1], CU[2], CU[3], 0), muro, { sombra: 0, brillo: 0, lw: 4, dentro: gg => { gg.strokeStyle = 'rgba(40,40,46,0.22)'; gg.lineWidth = 2.5; for (let r = 0; r < 9; r++) { const y = CU[1] + r * 26; gg.beginPath(); gg.moveTo(CU[0], y); gg.lineTo(CU[0] + CU[2], y); gg.stroke(); for (let c = 0; c < 6; c++) { const x = CU[0] + c * 48 + (r % 2) * 24; gg.beginPath(); gg.moveTo(x, y); gg.lineTo(x, y + 26); gg.stroke(); } } } });
+          g.restore();
+        }
+      },
+      frente(g, e) {
+        const k = C.clamp(e.corte ?? 0, 0, 1);
+        raya(g, [[-520, 2], [520, 2]], C.LINEA, 5);
+        if (k > 0.01) {
+          g.save(); g.globalAlpha *= k;
+          g.strokeStyle = C.LINEA; g.lineWidth = 6; g.strokeRect(CU[0], CU[1], CU[2], CU[3]);
+          forma(g, rr(CU[0] - 4, CU[1] + 70, 26, 110, 2), '#6f747c', { sombra: 4, brillo: 2, lw: 3, dentro: gg => { for (const y of [CU[1] + 86, CU[1] + 164]) { gg.fillStyle = '#3d4048'; gg.beginPath(); gg.arc(CU[0] + 9, y, 3.5, 0, TAU); gg.fill(); } } });
+          raya(g, [[CU[0] + CU[2] / 2, CU[1]], [CU[0] + CU[2] / 2, CU[1] + 26]], '#2a2830', 2.5);
+          forma(g, elip(CU[0] + CU[2] / 2, CU[1] + 34, 9, 11), e.foco === false ? '#8a8578' : '#fff2b0', { sombra: 0, brillo: 0, lw: 2.5 });
+          g.restore();
+        }
+      }
+    };
+  };
+
+  TIPOS.armario = o => {
+    const col = o.color || '#8a5a3a', W = 280, H = 440;
+    return {
+      ancho: W + 60, anclas: [],
+      atras(g, e) {
+        const c = C.clamp(e.corrido ?? 0, 0, 1);
+        if (c > 0.01) {
+          forma(g, rr(-112, -300, 224, 300, 4), '#1a1820', { sombra: 0, brillo: 0, lw: 4 });
+          forma(g, rr(-94, -284, 188, 280, 4), '#7c828c', { sombra: 8, brillo: 4, lw: 4, dentro: gg => { for (const [x, y] of [[-80, -270], [80, -270], [-80, -20], [80, -20], [-80, -145], [80, -145]]) { gg.fillStyle = '#4a4e58'; gg.beginPath(); gg.arc(x, y, 5, 0, TAU); gg.fill(); } raya(gg, [[-60, -140], [60, -140]], '#5a5f6a', 3); } });
+          forma(g, rr(50, -160, 16, 36, 5), '#3d4048', { sombra: 0, brillo: 0, lw: 2.5 });
+        }
+        g.save(); g.translate(c * (W + 30), 0);
+        contacto(g, 0, W * 1.1, 0.26);
+        forma(g, rr(-W / 2 + 8, -18, 26, 18, 3), tono(col, -0.3), { sombra: 0, brillo: 0, lw: 3 }); forma(g, rr(W / 2 - 34, -18, 26, 18, 3), tono(col, -0.3), { sombra: 0, brillo: 0, lw: 3 });
+        forma(g, rr(-W / 2, -H, W, H - 16, 6), col, { sombra: 14, dentro: gg => { raya(gg, [[0, -H + 40], [0, -36]], frio(col, 0.4), 3); for (const x of [-100, 40]) { raya(gg, [[x, -H + 70], [x + 30, -H + 160]], frio(col, 0.18), 2); raya(gg, [[x + 20, -200], [x + 50, -120]], frio(col, 0.18), 2); } } });
+        forma(g, rr(-W / 2 - 12, -H - 22, W + 24, 30, 6), tono(col, -0.15), { sombra: 5 });
+        forma(g, rr(-W / 2 + 18, -H + 26, W / 2 - 30, H - 76, 4), tono(col, 0.06), { sombra: 6, brillo: 3, lw: 3 });
+        forma(g, rr(12, -H + 26, W / 2 - 30, H - 76, 4), tono(col, 0.06), { sombra: 6, brillo: 3, lw: 3 });
+        forma(g, rr(-26, -250, 12, 46, 5), '#d9b45a', { sombra: 2, brillo: 2, lw: 2.5 }); forma(g, rr(14, -250, 12, 46, 5), '#d9b45a', { sombra: 2, brillo: 2, lw: 2.5 });
+        g.restore();
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.tele = o => {
+    const col = o.color || '#3f3c44', mueble = o.mueble || '#8a6446';
+    return {
+      ancho: 270, anclas: [],
+      atras(g, e) {
+        const on = e.encendida ?? 0, t = e.t || 0;
+        contacto(g, 0, 270, 0.24);
+        forma(g, rr(-120, -190, 240, 190, 6), mueble, { sombra: 10, dentro: gg => { raya(gg, [[-108, -96], [108, -96]], frio(mueble, 0.35), 3); } });
+        forma(g, rr(-100, -84, 200, 70, 4), tono(mueble, -0.25), { sombra: 0, brillo: 0, lw: 3 });
+        forma(g, rr(-128, -398, 256, 210, 18), col, { sombra: 12, dentro: gg => { for (let i = 0; i < 4; i++) raya(gg, [[78, -260 + i * 14], [114, -260 + i * 14]], frio(col, 0.4), 3); } });
+        const sc = on > 0 ? `rgb(${Math.round(120 + 60 * on + 20 * Math.sin(t * 3))},${Math.round(150 + 60 * on)},${Math.round(190 + 50 * on)})` : '#2c3440';
+        forma(g, rr(-110, -380, 172, 170, 22), sc, { sombra: 0, brillo: on > 0 ? 6 : 3, lw: 5 });
+        if (on > 0) { g.save(); rr(-110, -380, 172, 170, 22)(g); g.clip(); g.fillStyle = 'rgba(255,255,255,0.12)'; for (let y = -380; y < -210; y += 8) g.fillRect(-110, y, 172, 3); g.restore(); }
+        for (const y of [-350, -306]) forma(g, elip(96, y, 12, 12), '#8a8690', { sombra: 2, lw: 3 });
+        raya(g, [[-10, -398], [-70, -470]], '#55525c', 4); raya(g, [[10, -398], [70, -476]], '#55525c', 4);
+        forma(g, elip(0, -402, 22, 10), '#55525c', { sombra: 0, brillo: 0, lw: 3 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.radio = o => {
+    const col = o.color || '#4a4f5a';
+    return {
+      ancho: 200, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0, on = e.encendida ?? 0;
+        contacto(g, 0, 200, 0.22);
+        raya(g, [[-60, -96], [-60, -130], [60, -130], [60, -96]], '#2f3138', 8);
+        raya(g, [[70, -96], [116, -196]], '#8a8f98', 3);
+        forma(g, rr(-96, -100, 192, 100, 14), col, { sombra: 10, dentro: gg => raya(gg, [[-86, -70], [86, -70]], frio(col, 0.3), 2) });
+        for (const x of [-52, 52]) { forma(g, elip(x, -40, 30, 30), '#2a2c33', { sombra: 0, brillo: 0, lw: 3.5 }); forma(g, elip(x, -40, 12 + (on ? 2 * Math.sin(t * 9 + x) : 0), 12 + (on ? 2 * Math.sin(t * 9 + x) : 0)), '#55585f', { sombra: 0, brillo: 2, lw: 3 }); }
+        forma(g, rr(-24, -90, 48, 22, 4), on ? '#bfe7c4' : '#9aa0a8', { sombra: 0, brillo: 0, lw: 3 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.interfono = o => {
+    const col = o.color || '#d8d2c2';
+    return {
+      ancho: 110, anclas: [],
+      atras(g, e) {
+        const h = C.clamp(e.habla ?? 0, 0, 1);
+        forma(g, rr(-46, -150, 92, 150, 12), col, { sombra: 10, dentro: gg => { for (let y = -128; y < -60; y += 12) raya(gg, [[-28, y], [28, y]], frio(col, 0.45), 4); } });
+        forma(g, elip(0, -34, 14, 14), '#8a8478', { sombra: 3, brillo: 2, lw: 3 });
+        forma(g, elip(30, -138, 6, 6), h > 0.05 ? '#ff4a3a' : '#7a3a34', { sombra: 0, brillo: 0, lw: 2 });
+        if (h > 0.05) { g.save(); g.globalCompositeOperation = 'screen'; const gr = g.createRadialGradient(30, -138, 2, 30, -138, 30); gr.addColorStop(0, `rgba(255,80,60,${0.7 * h})`); gr.addColorStop(1, 'rgba(255,80,60,0)'); g.fillStyle = gr; g.fillRect(0, -168, 60, 60); g.restore(); for (let i = 0; i < 3; i++) raya(g, [[56 + i * 14, -120 + i * 2], [62 + i * 16, -94, 56 + i * 14, -68 - i * 2]], `rgba(255,240,200,${0.8 * h})`, 4); }
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.aspiradora = o => {
+    const col = o.color || '#c8453a';
+    return {
+      ancho: 330, anclas: [],
+      atras(g, e) {
+        const on = e.encendida ?? 0, t = e.t || 0, v = on ? Math.sin(t * 40) * 1.5 : 0;
+        contacto(g, 40, 260, 0.26);
+        raya(g, [[30, -100], [-60, -40, -140, -150], [-150, -186]], '#2f3138', 13);
+        raya(g, [[30, -100], [-60, -40, -140, -150], [-150, -186]], '#55585f', 7);
+        forma(g, rr(-170, -226, 34, 50, 10), '#3d3f46', { sombra: 3, brillo: 2, lw: 3 });
+        g.save(); g.translate(v, 0);
+        forma(g, rr(10, -150, 170, 120, 40), col, { sombra: 12, dentro: gg => { raya(gg, [[24, -96], [166, -96]], frio(col, 0.3), 2.5); raya(gg, [[60, -144], [60, -34]], frio(col, 0.25), 2.2); } });
+        forma(g, rr(60, -176, 70, 30, 12), '#3d3f46', { sombra: 3, lw: 3 });
+        forma(g, elip(150, -74, 12, 12), on ? '#9fe08a' : '#5a6a50', { sombra: 0, brillo: 0, lw: 2.5 });
+        g.restore();
+        for (const x of [36, 156]) forma(g, elip(x, -18, 18, 18), '#2b2930', { sombra: 0, brillo: 2, lw: 3 });
+        if (on) for (let i = 0; i < 3; i++) { const a = 0.5 + 0.5 * Math.sin(t * 5 + i * 2); raya(g, [[196 + i * 16, -130], [204 + i * 16, -96, 196 + i * 16, -60]], `rgba(255,255,255,${0.75 * a})`, 4); }
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.botella = o => {
+    const col = o.color || '#8fc6e6';
+    return {
+      ancho: 50, anclas: [], agarres: [[0, -46]],
+      atras(g, e) {
+        if (!e.enMano) contacto(g, 0, 50, 0.2);
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-17, -4); gg.lineTo(-17, -66); gg.quadraticCurveTo(-17, -82, -8, -90); gg.lineTo(-8, -98); gg.lineTo(8, -98); gg.lineTo(8, -90); gg.quadraticCurveTo(17, -82, 17, -66); gg.lineTo(17, -4); gg.closePath(); }, col, { sombra: 6, brillo: 4, lw: 3.5, dentro: gg => { gg.fillStyle = 'rgba(60,120,180,0.35)'; gg.fillRect(-17, -46, 34, 46); raya(gg, [[-17, -46], [17, -46]], 'rgba(255,255,255,0.7)', 2); } });
+        forma(g, rr(-10, -110, 20, 14, 3), '#2f6aa8', { sombra: 0, brillo: 0, lw: 3 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.telefono = o => {
+    const col = o.color || '#ece4d2';
+    return {
+      ancho: 170, anclas: [],
+      atras(g, e) {
+        const s = e.suena ?? 0, t = e.t || 0, sac = s > 0 ? Math.sin(t * 38) * 4 * s : 0;
+        contacto(g, 0, 170, 0.22);
+        forma(g, poli([[-70, 0], [70, 0], [52, -70], [-52, -70]]), col, { sombra: 8, dentro: gg => { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { gg.fillStyle = frio(col, 0.4); gg.beginPath(); gg.arc(-22 + j * 22, -48 + i * 15, 4.5, 0, TAU); gg.fill(); } } });
+        g.save(); g.translate(0, sac);
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-84, -82); gg.quadraticCurveTo(-84, -104, -64, -104); gg.lineTo(64, -104); gg.quadraticCurveTo(84, -104, 84, -82); gg.lineTo(60, -72); gg.lineTo(40, -88); gg.lineTo(-40, -88); gg.lineTo(-60, -72); gg.closePath(); }, tono(col, -0.06), { sombra: 6, lw: 4 });
+        g.restore();
+        raya(g, [[70, -10], [100, -6, 96, 12], [90, 26, 110, 30]], '#6a665e', 3);
+        if (s > 0) for (const sg of [-1, 1]) for (let i = 0; i < 2; i++) { const a = 0.5 + 0.5 * Math.sin(t * 8 + i * 2.5); raya(g, [[sg * (100 + i * 20), -120 - i * 6], [sg * (118 + i * 24), -84, sg * (100 + i * 20), -48 + i * 6]], `rgba(255,214,74,${a * s})`, 6); }
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.porton = o => {
+    const col = o.color || '#c9b28a', W = o.ancho || 760, H = 230;
+    return {
+      ancho: W, anclas: [],
+      atras(g, e) {
+        const ab = C.clamp(e.abierta ?? 0, 0, 1), gw = 240, x0 = -gw / 2;
+        contacto(g, 0, W, 0.16);
+        const tramo = (a, b) => { forma(g, rr(a, -H * 0.62, b - a, 16, 3), tono(col, -0.12), { sombra: 2, brillo: 0, lw: 3 }); forma(g, rr(a, -H * 0.26, b - a, 16, 3), tono(col, -0.12), { sombra: 2, brillo: 0, lw: 3 }); for (let x = a + 6; x < b - 20; x += 38) forma(g, poli([[x, -6], [x, -H + 22], [x + 12, -H], [x + 24, -H + 22], [x + 24, -6]]), col, { sombra: 4, brillo: 2, lw: 3 }); };
+        tramo(-W / 2, x0 - 18); tramo(-x0 + 18, W / 2);
+        for (const x of [-W / 2 - 10, x0 - 26, -x0 + 10, W / 2 - 6]) forma(g, rr(x, -H - 30, 18, H + 30, 4), tono(col, -0.28), { sombra: 4, brillo: 2, lw: 3.5 });
+        g.save(); g.translate(x0 - 8, 0); g.scale(Math.cos(ab * 1.25), 1);
+        forma(g, rr(0, -H + 10, gw, 16, 3), tono(col, -0.18), { sombra: 2, brillo: 0, lw: 3 }); forma(g, rr(0, -30, gw, 16, 3), tono(col, -0.18), { sombra: 2, brillo: 0, lw: 3 });
+        raya(g, [[6, -24], [gw - 6, -H + 18]], tono(col, -0.3), 9);
+        for (let x = 6; x < gw - 20; x += 36) forma(g, rr(x, -H + 4, 22, H - 8, 4), col, { sombra: 4, brillo: 2, lw: 3 });
+        forma(g, elip(gw - 22, -H / 2, 7, 7), '#4a4e58', { sombra: 0, brillo: 0, lw: 2.5 });
+        g.restore();
+      },
+      frente() {}
+    };
+  };
+
+
+  TIPOS.celular = o => {
+    const col = o.color || '#3f434c';
+    return {
+      ancho: 40, anclas: [], agarres: [[0, -22]],
+      atras(g, e) {
+        const s = e.suena ?? 0, t = e.t || 0;
+        if (!e.enMano) contacto(g, 0, 40, 0.2);
+        forma(g, rr(-16, -76, 32, 76, 9), col, { sombra: 5, brillo: 3, lw: 3, dentro: gg => { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { gg.fillStyle = frio(col, -0.5); gg.fillRect(-10 + j * 8, -30 + i * 8, 5, 5); } } });
+        forma(g, rr(-11, -68, 22, 26, 3), s > 0 ? '#c9f0b4' : '#8fa89a', { sombra: 0, brillo: 0, lw: 2.5 });
+        forma(g, rr(6, -88, 7, 14, 3), col, { sombra: 0, brillo: 0, lw: 2.5 });
+        if (s > 0) for (const sg of [-1, 1]) for (let i = 0; i < 2; i++) { const a = 0.5 + 0.5 * Math.sin(t * 8 + i * 2.5); raya(g, [[sg * (26 + i * 14), -66], [sg * (36 + i * 16), -42, sg * (26 + i * 14), -18]], `rgba(255,214,74,${a * s})`, 4); }
+      },
+      frente() {}
+    };
+  };
+
+  /* ---- Historia de Violet Jessop (23 nov 2026): barco, cepillo, bulto con manta, teléfono, mina y demás ---- */
+  const sen = Math.sin;
+
+  TIPOS.transatlantico = o => {
+    const L = o.largo || 1100, casco = o.casco || '#2d3442', franja = o.franja || '#b5523b', sup = o.cubierta || '#efe7d6', chi = o.chimenea || '#c9a15a', punta = o.punta || '#22202a';
+    const n = o.chimeneas ?? 4, humo = o.humo !== false, agua = o.agua, fondo = o.fondo || '#8e3b2e', luces = !!o.luces, hel = !!o.helice, hH = L * 0.115, ven = luces ? '#ffe39a' : '#9cb9cc';
+    const fy = o.franjaAncha ? [-0.74, -0.46] : [-0.3, -0.12], py = o.franjaAncha ? -0.88 : -0.62;
+    const cuerpo = g => { g.beginPath(); g.moveTo(-L / 2, -hH); g.lineTo(L / 2 + 24, -hH - L * 0.022); g.quadraticCurveTo(L / 2 + 8, -hH * 0.4, L / 2 - 90, 0); g.lineTo(-L / 2 + 70, 0); g.quadraticCurveTo(-L / 2 + 8, -hH * 0.25, -L / 2, -hH); g.closePath(); };
+    const quilla = g => { g.beginPath(); g.moveTo(-L / 2 + 70, -2); g.lineTo(L / 2 - 90, -2); g.quadraticCurveTo(L / 2 - 140, hH * 0.3, L / 2 - 260, hH * 0.4); g.lineTo(-L / 2 + 170, hH * 0.4); g.quadraticCurveTo(-L / 2 + 100, hH * 0.25, -L / 2 + 70, -2); g.closePath(); };
+    const yC = -hH - L * 0.115, xs = Array.from({ length: n }, (_, i) => n === 1 ? -L * 0.02 : -L * 0.2 + i * (L * 0.34 / (n - 1))), topF = yC - L * 0.15;
+    const ventanas = (gg, x0, x1, y0, h) => { for (let x = x0 + L * 0.018; x < x1 - L * 0.02; x += L * 0.032) { gg.fillStyle = ven; gg.fillRect(x, y0 + h * 0.3, L * 0.016, h * 0.4); } };
+    return {
+      ancho: L, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0;
+        if (hel) { g.save(); g.translate(-L / 2 + 100, hH * 0.2); const r = L * 0.055; forma(g, rr(-26, -hH * 0.2 - 4, 28, hH * 0.55, 4), '#6b3a2e', { sombra: 3, brillo: 0, lw: 3 }); for (let k = 0; k < 3; k++) { g.save(); g.rotate(t * 6 + k * TAU / 3); forma(g, elip(0, -r * 0.55, r * 0.2, r * 0.55), '#b98a4a', { sombra: 4, brillo: 2, lw: 3 }); g.restore(); } forma(g, elip(0, 0, r * 0.2, r * 0.2), '#8a6a3a', { sombra: 0, brillo: 1, lw: 3 }); g.restore(); }
+        forma(g, quilla, fondo, { sombra: 6, brillo: 0 });
+        for (const [x, h] of [[L * 0.33, L * 0.2], [-L * 0.38, L * 0.15]]) { forma(g, rr(x - 5, -hH - h, 10, h, 3), '#4a4650', { sombra: 3, brillo: 2, lw: 3 }); raya(g, [[x, -hH - h + 6], [x + L * 0.12, -hH - L * 0.02]], 'rgba(40,36,48,0.7)', 2); raya(g, [[x, -hH - h + 6], [x - L * 0.12, -hH - L * 0.02]], 'rgba(40,36,48,0.7)', 2); }
+        const tiers = [[-0.4, 0.3, 0.045], [-0.34, 0.24, 0.04], [-0.2, 0.12, 0.03]]; let yy = -hH;
+        for (const [a, b, hh] of tiers) { const h = L * hh; forma(g, rr(L * a, yy - h, L * (b - a), h, 5), tono(sup, -0.04 * tiers.findIndex(q => q[0] === a)), { sombra: 7, dentro: gg => { ventanas(gg, L * a, L * b, yy - h, h); raya(gg, [[L * a, yy - h * 0.12], [L * b, yy - h * 0.12]], frio(sup, 0.3), 2.2); } }); yy -= h; }
+        forma(g, rr(L * 0.12, yC - L * 0.034, L * 0.1, L * 0.034, 4), tono(sup, -0.1), { sombra: 5, dentro: gg => ventanas(gg, L * 0.12, L * 0.22, yC - L * 0.034, L * 0.034) });
+        xs.forEach(x => {
+          forma(g, poli([[x - L * 0.034, yC], [x + L * 0.034, yC], [x + L * 0.016, topF], [x - L * 0.04, topF]]), chi, { sombra: 9, dentro: gg => { gg.fillStyle = punta; gg.fillRect(x - L * 0.08, topF, L * 0.16, L * 0.032); raya(gg, [[x - L * 0.012, yC], [x - L * 0.024, topF]], tono(chi, 0.4), 3); } });
+          forma(g, elip(x - L * 0.012, topF, L * 0.028, L * 0.007), '#15131a', { sombra: 0, brillo: 0, lw: 2.5 });
+          if (humo) for (let j = 0; j < 6; j++) { const ph = ((t * 0.3 + j / 6 + C.hash(x) * 0.3) % 1 + 1) % 1; g.save(); g.globalAlpha = (1 - ph) * 0.85; masa(g, [[x - L * 0.012 - ph * L * 0.34, topF - 14 - ph * L * 0.06, 20 + ph * 54]], '#6a6a78', { lw: 0, sombra: 0 }); g.restore(); }
+        });
+      },
+      frente(g, e) {
+        const t = e.t || 0;
+        forma(g, cuerpo, casco, { sombra: 12, dentro: gg => {
+          gg.fillStyle = franja; gg.fillRect(-L, hH * fy[0], L * 2, hH * (fy[1] - fy[0]));
+          for (let x = -L * 0.43; x < L * 0.43; x += L * 0.05) { gg.beginPath(); gg.arc(x, hH * py, L * 0.0085, 0, TAU); gg.fillStyle = luces ? '#ffe39a' : '#bcd2e0'; gg.fill(); gg.lineWidth = 2; gg.strokeStyle = C.LINEA; gg.stroke(); }
+          raya(gg, [[-L / 2, -hH + 14], [L / 2 + 24, -hH - L * 0.022 + 14]], tono(casco, 0.28), 3);
+        } });
+        raya(g, [[-L / 2, -hH - 5], [L / 2 + 22, -hH - L * 0.022 - 5]], tono(sup, -0.1), 4);
+        if (agua) {
+          const W = L * 0.9; g.save(); g.beginPath(); g.moveTo(-W, 70);
+          for (let x = -W; x <= W; x += 24) g.lineTo(x, -8 + sen(x * 0.02 + t * 2) * 6 + sen(x * 0.047 - t * 1.3) * 3);
+          g.lineTo(W, 70); g.closePath(); aguaSuave(g, agua, W, 70);
+          g.strokeStyle = 'rgba(255,255,255,0.6)'; g.lineWidth = 3.5; g.lineCap = 'round'; g.beginPath(); for (let k = 0; k < 6; k++) { const x0 = -L * 0.45 + k * L * 0.18 + sen(t + k) * 14, y = -4 + sen(t * 2 + k) * 3; g.moveTo(x0 - 36, y); g.quadraticCurveTo(x0, y - 8, x0 + 36, y); } g.stroke(); g.restore();
+        }
+      }
+    };
+  };
+
+  TIPOS.cepillo = o => {
+    const col = o.color || '#3f93c7', cerda = o.cerdas || '#f7f4ec';
+    return {
+      ancho: 300, anclas: [],
+      atras(g) {
+        contacto(g, 0, 300, 0.2);
+        forma(g, rr(-150, -24, 196, 24, 12), col, { sombra: 6, dentro: gg => { for (let x = -120; x < -30; x += 18) raya(gg, [[x, -18], [x + 8, -6]], frio(col, 0.35), 2.5); } });
+        forma(g, poli([[40, -24], [78, -18], [78, 0], [40, 0]]), tono(col, -0.05), { sombra: 4 });
+        forma(g, rr(70, -28, 70, 28, 10), tono(col, 0.1), { sombra: 5 });
+        for (let i = 0; i < 6; i++) forma(g, rr(76 + i * 10.5, -66, 9, 42, 3), cerda, { sombra: 3, brillo: 0, lw: 2.6, dentro: gg => { gg.fillStyle = col; gg.fillRect(70 + i * 10.5, -66, 14, 11); } });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.vaso = o => {
+    const colC = o.colorCepillo || '#3f93c7';
+    return {
+      ancho: 150, anclas: [],
+      atras(g, e = {}) {
+        contacto(g, 0, 150, 0.22);
+        if (o.cepillo !== false && !e.sinCepillo) { g.save(); g.translate(6, -4); g.rotate(0.2); forma(g, rr(-9, -178, 18, 178, 8), colC, { sombra: 4, lw: 3.5 }); forma(g, rr(-16, -70, 32, 56, 6), '#f7f4ec', { sombra: 2, brillo: 0, lw: 3 }); g.restore(); }
+      },
+      frente() { /* el vidrio tapa la parte baja del cepillo */ }
+    };
+  };
+  {
+    const base = TIPOS.vaso;
+    TIPOS.vaso = o => {
+      const ob = base(o), at = ob.atras;
+      ob.atras = (g, e) => {
+        at(g, e);
+        const vidrio = rr(-52, -132, 104, 132, 12);
+        forma(g, vidrio, 'rgba(200,230,244,0.5)', { sombra: 0, brillo: 0, lw: 3.5 });
+        forma(g, rr(-48, -96, 96, 92, 10), 'rgba(110,176,214,0.55)', { sombra: 0, brillo: 0, lw: 0 });
+        raya(g, [[-38, -118], [-38, -26]], 'rgba(255,255,255,0.7)', 5);
+      };
+      return ob;
+    };
+  }
+
+  TIPOS.bulto = o => {
+    const col = o.color || '#e6d8bd', fr = o.franja || '#c9a77c';
+    return {
+      ancho: 190, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0, r = 1 + 0.025 * sen(t * 2.2);
+        g.save(); g.scale(1, r);
+        if (e.suelo) contacto(g, 0, 200, 0.2);
+        forma(g, elip(0, -46, 92, 46), col, { sombra: 10, dentro: gg => { raya(gg, [[-80, -80, -20, -30, 20, -4]], frio(col, 0.35), 3); raya(gg, [[-90, -50, -30, -12, 10, 6]], frio(col, 0.35), 3); gg.strokeStyle = fr; gg.lineWidth = 9; gg.beginPath(); gg.ellipse(0, -46, 80, 34, 0, 0.5, 2.6); gg.stroke(); } });
+        forma(g, elip(66, -54, 34, 30), tono(col, 0.1), { sombra: 7, dentro: gg => raya(gg, [[44, -66, 66, -46, 90, -62]], frio(col, 0.3), 3) });
+        g.restore();
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.telefono = o => {
+    const col = o.color || '#d8c7a4', neg = '#2f2c34';
+    return {
+      ancho: 200, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0, v = e.suena ? sen(t * 30) * 2.6 : 0;
+        contacto(g, 0, 220, 0.22);
+        forma(g, rr(-92, -46, 184, 46, 14), col, { sombra: 8, dentro: gg => { gg.beginPath(); gg.arc(0, -24, 20, 0, TAU); gg.fillStyle = tono(col, -0.18); gg.fill(); for (let k = 0; k < 8; k++) { const a = k * 0.62 - 0.3 + Math.PI * 0.75; gg.beginPath(); gg.arc(Math.cos(a) * 11, -24 + Math.sin(a) * 11, 2.2, 0, TAU); gg.fillStyle = '#f4efe2'; gg.fill(); } } });
+        forma(g, rr(-70, -66, 16, 24, 4), neg, { sombra: 0, brillo: 0, lw: 3 }); forma(g, rr(54, -66, 16, 24, 4), neg, { sombra: 0, brillo: 0, lw: 3 });
+        if (!e.sinAuricular) {
+        g.save(); g.translate(0, -66); g.rotate(v * 0.02); g.translate(0, v);
+        forma(g, rr(-94, -32, 188, 26, 13), neg, { sombra: 5, dentro: gg => raya(gg, [[-80, -26], [80, -26]], 'rgba(255,255,255,0.22)', 3) });
+        forma(g, elip(-80, -19, 26, 24), neg, { sombra: 3, lw: 3.5 }); forma(g, elip(80, -19, 26, 24), neg, { sombra: 3, lw: 3.5 });
+        g.restore(); }
+        raya(g, [[96, -20, 120, 0, 100, 0]], neg, 5);
+      },
+      frente() {}
+    };
+  };
+
+
+  TIPOS.auricular = o => {
+    const neg = '#2f2c34';
+    return {
+      ancho: 220, anclas: [],
+      atras(g, e) {
+        raya(g, [[96, -4, 130, 30, 100, 50, 110, 90]], neg, 4);
+        forma(g, rr(-94, -32, 188, 26, 13), neg, { sombra: 5, dentro: gg => raya(gg, [[-80, -26], [80, -26]], 'rgba(255,255,255,0.22)', 3) });
+        forma(g, elip(-80, -19, 26, 24), neg, { sombra: 3, lw: 3.5 }); forma(g, elip(80, -19, 26, 24), neg, { sombra: 3, lw: 3.5 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.mina = o => {
+    const col = o.color || '#464a54', R = o.radio || 84;
+    return {
+      ancho: R * 3, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0, cy = -R * 1.05 + sen(t * 1.4) * 4;
+        for (let k = 0; k < 9; k++) { const a = -Math.PI / 2 + (k - 4) * 0.62 + (k > 4 ? 0 : 0); g.save(); g.translate(0, cy); g.rotate(a + Math.PI / 2); forma(g, poli([[-12, -R + 6], [12, -R + 6], [0, -R - 34]]), tono(col, 0.22), { sombra: 3, brillo: 1, lw: 3.5 }); g.restore(); }
+        forma(g, elip(0, cy, R, R), col, { sombra: 14, dentro: gg => { raya(gg, [[-R, cy], [R, cy]], frio(col, 0.4), 3); raya(gg, [[0, cy - R], [0, cy + R]], frio(col, 0.4), 3); for (const [x, y] of [[-40, -34], [40, -34], [-40, 34], [40, 34]]) { gg.beginPath(); gg.arc(x, cy + y, 4, 0, TAU); gg.fillStyle = frio(col, 0.45); gg.fill(); } } });
+        raya(g, [[0, cy + R], [8, cy + R + 40], [-6, cy + R + 80]], '#2a2830', 5);
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.chaleco = o => {
+    const tela = o.tela || '#e9e2cf', corcho = o.corcho || '#b98a54', cor = '#4a3a2c';
+    const panel = s => g => { g.beginPath(); g.moveTo(s * 8, 4); g.lineTo(s * 74, -6); g.lineTo(s * 82, 40); g.lineTo(s * 70, 146); g.lineTo(s * 8, 150); g.closePath(); };
+    return {
+      ancho: 170, anclas: [],
+      atras() {},
+      frente(g) {
+        for (const s of [-1, 1]) {
+          forma(g, panel(s), tela, { sombra: 6, dentro: gg => { for (const [y0, y1] of [[22, 62], [70, 110]]) { gg.fillStyle = corcho; gg.beginPath(); gg.moveTo(s * 14, y0); gg.lineTo(s * 72, y0 - 4); gg.lineTo(s * 74, y1 - 4); gg.lineTo(s * 14, y1); gg.closePath(); gg.fill(); gg.lineWidth = 2.5; gg.strokeStyle = frio(corcho, 0.5); gg.stroke(); } } });
+        }
+        forma(g, rr(-82, 112, 164, 14, 5), cor, { sombra: 3, brillo: 1, lw: 3 });
+        forma(g, rr(-10, 108, 20, 22, 4), '#c9a15a', { sombra: 2, brillo: 1, lw: 3 });
+        raya(g, [[-30, 6], [-8, 10], [8, 6], [30, 2]], cor, 6);
+      }
+    };
+  };
+
+  TIPOS.maleta = o => {
+    const col = o.color || '#8a5a3b';
+    return {
+      ancho: 240, anclas: [],
+      atras(g) {
+        contacto(g, 0, 270, 0.24);
+        raya(g, [[-40, -150, -40, -176, 0, -176], [40, -176, 40, -150]], '#3a2a20', 9);
+        forma(g, rr(-114, -150, 228, 150, 14), col, { sombra: 10, dentro: gg => { for (const x of [-60, 60]) { gg.fillStyle = tono(col, -0.28); gg.fillRect(x - 10, -150, 20, 150); } raya(gg, [[-114, -76], [114, -76]], frio(col, 0.35), 2.5); gg.fillStyle = '#c9a15a'; for (const [x, y] of [[-100, -136], [100, -136], [-100, -14], [100, -14]]) gg.fillRect(x - 10, y - 10, 20, 20); } });
+        forma(g, rr(-14, -90, 28, 24, 5), '#c9a15a', { sombra: 2, brillo: 1, lw: 3 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.gallina = o => {
+    const col = o.color || '#f1ece0', cola = tono(col, -0.12), fase = o.fase || 0;
+    return {
+      ancho: 150, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0, pica = e.pica ?? Math.pow(Math.max(0, sen(t * 3.4 + fase * 6)), 3), hx = 50, hy = -104 + pica * 62;
+        contacto(g, 0, 130, 0.22);
+        for (const x of [-8, 14]) { raya(g, [[x, -34], [x, 0], [x + 14, 0]], '#d9a23a', 5); raya(g, [[x, 0], [x + 6, -6]], '#d9a23a', 4); }
+        forma(g, poli([[-44, -70], [-82, -118], [-62, -60]]), cola, { sombra: 3, lw: 3.5 }); forma(g, poli([[-40, -62], [-92, -92], [-60, -44]]), tono(col, -0.2), { sombra: 3, lw: 3.5 });
+        forma(g, elip(0, -62, 54, 40), col, { sombra: 8, dentro: gg => raya(gg, [[-20, -62, 0, -48, 24, -62]], frio(col, 0.4), 3) });
+        forma(g, rr(34, hy + 14, 22, Math.max(6, -hy - 60), 9), col, { sombra: 3, brillo: 0, lw: 3.5 });
+        forma(g, elip(hx, hy, 18, 17), col, { sombra: 4, lw: 3.5 });
+        forma(g, poli([[hx + 14, hy - 3], [hx + 36, hy + 3], [hx + 14, hy + 9]]), '#e8a935', { sombra: 0, brillo: 0, lw: 3 });
+        for (const dx of [-8, 2, 12]) forma(g, elip(hx + dx - 4, hy - 20, 6, 8), '#d6453d', { sombra: 0, brillo: 0, lw: 2.8 });
+        g.beginPath(); g.arc(hx + 5, hy - 3, 3, 0, TAU); g.fillStyle = C.LINEA; g.fill();
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.gallinero = o => {
+    const col = o.color || '#9b6a45', techo = o.techo || '#6d4636';
+    return {
+      ancho: 330, anclas: [],
+      atras(g) {
+        contacto(g, 0, 360, 0.24);
+        forma(g, poli([[40, 0], [150, 0], [150, -10], [90, -52], [40, -52]]), '#b88c5a', { sombra: 4, brillo: 1, dentro: gg => { for (let x = 52; x < 130; x += 18) raya(gg, [[x, -50], [x + 10, -4]], frio('#b88c5a', 0.4), 2.5); } });
+        forma(g, rr(-130, -170, 260, 170, 6), col, { sombra: 12, dentro: gg => { for (let x = -130; x < 130; x += 40) raya(gg, [[x, -170], [x, 0]], frio(col, 0.4), 3); } });
+        forma(g, rr(-62, -126, 78, 100, 8), '#2b2220', { sombra: 0, brillo: 0, lw: 4 });
+        forma(g, poli([[-160, -160], [0, -250], [160, -160], [150, -148], [0, -230], [-150, -148]]), techo, { sombra: 8, lw: 4 });
+        forma(g, rr(60, -110, 54, 54, 6), '#2b2220', { sombra: 0, brillo: 0, lw: 4 });
+        raya(g, [[60, -83], [114, -83]], '#7b5a3a', 3);
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.libro_abierto = o => {
+    const col = o.color || '#3f5f7a';
+    return {
+      ancho: 190, anclas: [],
+      atras(g) {
+        contacto(g, 0, 210, 0.22);
+        forma(g, rr(-78, -228, 168, 228, 6), '#f4f0e4', { sombra: 4, brillo: 0, dentro: gg => { for (let y = -216; y < -8; y += 9) raya(gg, [[-78, y], [90, y]], 'rgba(120,110,90,0.25)', 1.5); } });
+        forma(g, rr(-86, -234, 168, 228, 8), col, { sombra: 10, dentro: gg => { gg.fillStyle = tono(col, -0.22); gg.fillRect(-86, -234, 24, 228); raya(gg, [[-62, -234], [-62, -6]], frio(col, 0.4), 3); raya(gg, [[-40, -200], [58, -200]], tono(col, 0.35), 3); raya(gg, [[-40, -40], [58, -40]], tono(col, 0.35), 3); } });
+        raya(g, [[30, -6, 34, 20, 26, 34]], '#b5523b', 7);
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.taza = o => {
+    const col = o.color || '#f2efe6', te = o.te || '#8a5a34';
+    return {
+      ancho: 220, anclas: [],
+      atras(g, e) {
+        const v = e.vuelca || 0, t = e.t || 0;
+        contacto(g, 0, 210, 0.2);
+        if (v > 0.25) { const k = C.clamp((v - 0.25) / 0.5); g.save(); g.globalAlpha = 0.85; g.fillStyle = te; g.beginPath(); g.ellipse(60 * k, 2, 20 + 80 * k, 4 + 8 * k, 0, 0, TAU); g.fill(); g.restore(); }
+        forma(g, elip(0, -5, 92, 13), tono(col, -0.03), { sombra: 4, brillo: 2, lw: 3.5 });
+        g.save(); g.translate(0, -8); g.rotate(v * 1.4);
+        raya(g, [[48, -74, 90, -76, 88, -44], [86, -26, 46, -22]], C.LINEA, 15); raya(g, [[48, -74, 90, -76, 88, -44], [86, -26, 46, -22]], col, 8);
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-50, -84); gg.lineTo(50, -84); gg.quadraticCurveTo(48, -6, 20, 0); gg.lineTo(-20, 0); gg.quadraticCurveTo(-48, -6, -50, -84); gg.closePath(); }, col, { sombra: 8, dentro: gg => raya(gg, [[-34, -70], [-30, -24]], 'rgba(255,255,255,0.7)', 4) });
+        if (v < 0.3) { forma(g, elip(0, -82, 44, 7), te, { sombra: 0, brillo: 0, lw: 2.5 }); }
+        g.restore();
+        if (v < 0.1) { g.save(); g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 4; g.lineCap = 'round'; for (const x of [-18, 6, 28]) { g.beginPath(); for (let y = 0; y < 5; y++) g.lineTo(x + sen(t * 2 + y + x) * 6, -100 - y * 12); g.stroke(); } g.restore(); }
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.balanza = o => {
+    const col = o.color || '#b98a4a', A = o.brazo || 190, y0 = -330, H = 150;
+    const ob = {
+      ancho: A * 2 + 200, anclas: [],
+      bandejas: inc => [-1, 1].map(s => ({ x: s * A * Math.cos(inc), y: y0 + s * A * sen(inc) + H + 22 })),
+      atras(g, e) {
+        const inc = e.incl || 0;
+        contacto(g, 0, 240, 0.24);
+        forma(g, poli([[-84, 0], [84, 0], [52, -30], [-52, -30]]), '#4a3a2c', { sombra: 5 }); forma(g, rr(-11, y0, 22, -y0 - 24, 6), col, { sombra: 4, brillo: 3 });
+        g.save(); g.translate(0, y0); g.rotate(inc); forma(g, rr(-A - 12, -9, 2 * A + 24, 18, 9), col, { sombra: 4, brillo: 3 }); for (const s of [-1, 1]) forma(g, elip(s * A, 0, 9, 9), tono(col, 0.2), { sombra: 0, brillo: 1, lw: 3 }); g.restore();
+        forma(g, elip(0, y0, 15, 15), tono(col, 0.18), { sombra: 2, brillo: 2, lw: 3.5 });
+        ob.bandejas(inc).forEach((p, i) => { const s = i ? 1 : -1, xe = s * A * Math.cos(inc), ye = y0 + s * A * sen(inc); raya(g, [[xe, ye], [xe - 76, ye + H]], '#4a3a2c', 3); raya(g, [[xe, ye], [xe + 76, ye + H]], '#4a3a2c', 3); forma(g, gg => { gg.beginPath(); gg.moveTo(xe - 88, ye + H); gg.quadraticCurveTo(xe, ye + H + 56, xe + 88, ye + H); gg.closePath(); }, col, { sombra: 6, dentro: gg => raya(gg, [[xe - 60, ye + H + 14], [xe + 60, ye + H + 14]], tono(col, 0.35), 3) }); });
+      },
+      frente() {}
+    };
+    return ob;
+  };
+
+  TIPOS.portilla = o => {
+    const ext = o.exterior || 'noche';
+    const cielo = { noche: ['#0b1030', '#2a3868'], dia: ['#8fc4e8', '#dff0f7'], tarde: ['#f6a65b', '#fbe3b4'] }[ext];
+    return {
+      ancho: 190, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0;
+        forma(g, elip(0, -84, 82, 82), '#b88b4a', { sombra: 12, brillo: 4, dentro: gg => { for (let k = 0; k < 8; k++) { const a = k * TAU / 8 + 0.2; gg.beginPath(); gg.arc(Math.cos(a) * 70, -84 + Math.sin(a) * 70, 5, 0, TAU); gg.fillStyle = tono('#b88b4a', 0.3); gg.fill(); gg.lineWidth = 2; gg.strokeStyle = C.LINEA; gg.stroke(); } } });
+        forma(g, elip(0, -84, 56, 56), cielo[0], { sombra: 0, brillo: 0, lw: 4, dentro: gg => {
+          const gr = gg.createLinearGradient(0, -140, 0, -28); gr.addColorStop(0, cielo[0]); gr.addColorStop(1, cielo[1]); gg.fillStyle = gr; gg.fillRect(-60, -144, 120, 120);
+          if (ext === 'noche') { gg.fillStyle = '#f5f1d8'; gg.beginPath(); gg.arc(22, -106, 12, 0, TAU); gg.fill(); for (let i = 0; i < 7; i++) { gg.globalAlpha = 0.5 + 0.5 * sen(t * 1.5 + i * 2); gg.fillRect(-40 + i * 12, -128 + ((i * 29) % 40), 2.5, 2.5); } gg.globalAlpha = 1; }
+          gg.fillStyle = ext === 'noche' ? '#1d3a78' : '#2f7fa6'; gg.beginPath(); gg.moveTo(-60, -66); for (let x = -60; x <= 60; x += 10) gg.lineTo(x, -66 + sen(x * 0.12 + t * 1.6) * 3); gg.lineTo(60, -20); gg.lineTo(-60, -20); gg.fill();
+          gg.fillStyle = 'rgba(255,255,255,0.14)'; gg.beginPath(); gg.moveTo(-50, -128); gg.lineTo(-18, -128); gg.lineTo(-48, -60); gg.closePath(); gg.fill();
+        } });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.lamina = o => ({
+    ancho: 280, anclas: [],
+    atras(g) {
+      contacto(g, 0, 300, 0.2);
+      forma(g, rr(-130, -350, 260, 350, 8), '#f1ead8', { sombra: 8, dentro: gg => {
+        gg.strokeStyle = '#6b6258'; gg.lineWidth = 4; gg.fillStyle = '#e9dfc8';
+        gg.beginPath(); gg.ellipse(0, -220, 82, 74, 0, 0, TAU); gg.fill(); gg.stroke();
+        gg.beginPath(); gg.moveTo(-46, -160); gg.lineTo(-40, -112); gg.lineTo(40, -112); gg.lineTo(46, -160); gg.fill(); gg.stroke();
+        for (const s of [-1, 1]) { gg.beginPath(); gg.ellipse(s * 32, -214, 20, 19, 0, 0, TAU); gg.fillStyle = '#6b6258'; gg.fill(); }
+        gg.beginPath(); gg.moveTo(0, -192); gg.lineTo(-9, -170); gg.lineTo(9, -170); gg.closePath(); gg.fill();
+        for (let x = -34; x <= 34; x += 17) raya(gg, [[x, -138], [x, -114]], '#6b6258', 2.5);
+        raya(gg, [[-100, -310], [100, -310]], '#a79c88', 3); raya(gg, [[-100, -50], [-20, -50]], '#a79c88', 3);
+        if (o.linea !== false) raya(gg, [[-70, -260, -40, -232, -26, -262], [-10, -290, 8, -254, 30, -280]], '#b5523b', 3.5);
+      } });
+    },
+    frente() {}
+  });
+
+  TIPOS.hoja = o => {
+    const W = o.ancho || 300, Hh = o.alto || 400, n = o.filas ?? 7;
+    return {
+      ancho: W, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0, ink = '#2a3a6a';
+        forma(g, rr(-W / 2, -Hh, W, Hh, 5), '#f6f1e2', { sombra: 8, dentro: gg => {
+          if (o.manuscrita) { gg.strokeStyle = ink; gg.lineWidth = 3.2; gg.lineCap = 'round'; for (let r = 0; r < n; r++) { const y = -Hh + 70 + r * (Hh - 110) / n; gg.beginPath(); gg.moveTo(-W / 2 + 28, y); for (let x = -W / 2 + 28; x < W / 2 - 30 - (r % 3) * 30; x += 12) gg.lineTo(x + 6, y + sen(x * 0.55 + r) * 6 - (x % 24 < 12 ? 4 : 0)); gg.stroke(); } }
+          else { for (let r = 0; r < n; r++) { const y = -Hh + 70 + r * (Hh - 110) / n; if (e.resalta === r) { gg.fillStyle = 'rgba(255,214,74,0.55)'; gg.fillRect(-W / 2 + 14, y - 26, W - 28, 40); } raya(gg, [[-W / 2 + 20, y + 14], [W / 2 - 20, y + 14]], 'rgba(120,110,90,0.4)', 2); } }
+          for (const [i, s] of (e.textos || []).entries()) { const y = -Hh + 70 + i * (Hh - 110) / n; gg.fillStyle = '#26262e'; gg.font = `600 ${Math.round(W * 0.085)}px ${C.FUENTE}`; gg.textAlign = 'left'; gg.textBaseline = 'alphabetic'; gg.fillText(s, -W / 2 + 26, y + 6); }
+        } });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.peluca = o => {
+    const col = o.color || '#b8662f', piel = o.piel || '#cfc0ae';
+    return {
+      ancho: 320, anclas: [],
+      atras(g) {
+        contacto(g, 0, 300, 0.22);
+        forma(g, rr(-26, -130, 52, 130, 8), tono(piel, -0.14), { sombra: 5 }); forma(g, rr(-70, -22, 140, 22, 8), '#6b6258', { sombra: 4 });
+        forma(g, elip(0, -250, 100, 130), piel, { sombra: 10 });
+        forma(g, gg => { gg.beginPath(); gg.moveTo(-108, -190); gg.quadraticCurveTo(-130, -330, 0, -386); gg.quadraticCurveTo(130, -330, 108, -190); gg.quadraticCurveTo(100, -250, 74, -276); gg.quadraticCurveTo(0, -322, -74, -276); gg.quadraticCurveTo(-100, -250, -108, -190); gg.closePath(); }, col, { sombra: 12, dentro: gg => { for (let k = -3; k <= 3; k++) raya(gg, [[k * 24, -380, k * 34, -330, k * 44, -280]], frio(col, 0.4), 3); } });
+        for (const s of [-1, 1]) forma(g, elip(s * 112, -196, 18, 32), col, { sombra: 5, lw: 3.5 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.pescante = o => {
+    const alt = o.altura || 280, alc = o.alcance || 190, col = o.color || '#3f434d';
+    return {
+      ancho: alc + 80, anclas: [],
+      atras(g, e) {
+        contacto(g, 0, 120, 0.2);
+        forma(g, rr(-26, -16, 52, 16, 4), col, { sombra: 3, lw: 3.5 });
+        const arco = [[0, -16], [0, -alt, alc * 0.5, -alt - 40], [alc, -alt + 4]];
+        raya(g, arco, C.LINEA, 20); raya(g, arco, col, 13);
+        forma(g, elip(alc, -alt + 4, 13, 13), tono(col, 0.2), { sombra: 2, brillo: 1, lw: 3.5 });
+        const len = e.cuerda ?? 160; for (const dx of [-8, 8]) raya(g, [[alc + dx, -alt + 10], [alc + dx, -alt + 10 + len]], '#8a7a5a', 3.4);
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.celular = o => {
+    const caja = o.color || '#23252e';
+    return {
+      ancho: 150, anclas: [],
+      atras(g, e) {
+        const n = Math.round(e.n ?? 0), t = e.t || 0;
+        forma(g, rr(-75, -300, 150, 300, 22), caja, { sombra: 6, brillo: 4 });
+        forma(g, rr(-64, -286, 128, 272, 12), '#0f1420', { sombra: 0, brillo: 0.01, lw: 2.5, dentro: gg => {
+          const gr = gg.createLinearGradient(0, -286, 0, -14); gr.addColorStop(0, '#1d2a44'); gr.addColorStop(1, '#0e1322'); gg.fillStyle = gr; gg.fillRect(-64, -286, 128, 272);
+          gg.fillStyle = 'rgba(255,255,255,0.5)'; gg.fillRect(-20, -278, 40, 6);
+          gg.save(); gg.translate(0, -190); gg.strokeStyle = '#e8485a'; gg.lineWidth = 13; gg.lineCap = 'round'; gg.beginPath(); gg.arc(0, 14, 26, Math.PI * 1.18, Math.PI * 1.82); gg.stroke(); gg.fillStyle = '#e8485a'; for (const s2 of [-1, 1]) { gg.beginPath(); gg.ellipse(s2 * 24, 4, 10, 7, s2 * 0.5, 0, TAU); gg.fill(); } gg.restore();
+          gg.fillStyle = '#ffffff'; gg.textAlign = 'center'; gg.textBaseline = 'middle'; gg.font = `800 64px ${C.FUENTE}`; gg.fillText(String(n), 0, -118);
+          gg.font = `600 15px ${C.FUENTE}`; gg.fillStyle = '#e8485a'; gg.fillText('llamadas', 0, -72); gg.fillText('perdidas', 0, -54);
+          if (n > 0) { const p = 0.5 + 0.5 * sen(t * 7); gg.fillStyle = `rgba(232,72,90,${0.18 + 0.18 * p})`; gg.fillRect(-64, -286, 128, 272); }
+        } });
+        forma(g, rr(-18, -12, 36, 4, 2), '#5a5d6a', { sombra: 0, brillo: 0, lw: 0 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.bicicleta = o => {
+    const col = o.color || '#3f6fb0', neg = '#26252c';
+    const rueda = (g, x, t) => { g.save(); g.translate(x, -62); g.beginPath(); g.arc(0, 0, 60, 0, TAU); g.lineWidth = 11 * C.grosor(g); g.strokeStyle = neg; g.stroke(); g.beginPath(); g.arc(0, 0, 52, 0, TAU); g.lineWidth = 3; g.strokeStyle = '#8a8c96'; g.stroke(); g.rotate(t); g.beginPath(); for (let k = 0; k < 8; k++) { const a = k * TAU / 8; g.moveTo(0, 0); g.lineTo(Math.cos(a) * 50, Math.sin(a) * 50); } g.lineWidth = 2; g.strokeStyle = '#b8bac4'; g.stroke(); g.beginPath(); g.arc(0, 0, 8, 0, TAU); g.fillStyle = '#9a9ca6'; g.fill(); g.restore(); };
+    return {
+      ancho: 290, anclas: [],
+      atras(g, e) {
+        const gira = (e.gira || 0);
+        contacto(g, 0, 300, 0.24);
+        rueda(g, -92, gira); rueda(g, 92, gira);
+        const P = [[-92, -62], [-14, -64], [-36, -142], [62, -146], [92, -62]];
+        const tubo = (a, b, w) => raya(g, [a, b], C.LINEA, w + 5 * C.grosor(g)) || raya(g, [a, b], col, w);
+        tubo(P[0], P[1], 9); tubo(P[1], P[2], 10); tubo(P[0], P[2], 8); tubo(P[2], P[3], 10); tubo(P[1], P[3], 11); tubo(P[3], P[4], 9);
+        raya(g, [[-36, -142], [-40, -168]], neg, 8); forma(g, rr(-66, -182, 52, 16, 8), neg, { sombra: 3, brillo: 2, lw: 3 });
+        raya(g, [[62, -146], [56, -186], [34, -192]], neg, 7); raya(g, [[56, -186], [76, -190]], neg, 7);
+        g.beginPath(); g.arc(-14, -64, 15, 0, TAU); g.fillStyle = '#6a6c76'; g.fill(); g.lineWidth = 3; g.strokeStyle = C.LINEA; g.stroke();
+        if (e.candado) { g.save(); g.lineWidth = 6; g.strokeStyle = '#9ea2ac'; g.setLineDash([9, 5]); g.beginPath(); g.ellipse(-92, -84, 24, 46, 0.3, 0, TAU); g.stroke(); g.setLineDash([]); g.restore(); forma(g, rr(-104, -48, 26, 24, 5), '#c9a43a', { sombra: 3, brillo: 2, lw: 3 }); raya(g, [[-100, -48], [-100, -58, -91, -66], [-82, -58], [-82, -48]], '#9ea2ac', 5); }
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.cerca = o => {
+    const L = o.largo || 900, col = o.color || '#8a6a4a';
+    return {
+      ancho: L, anclas: [],
+      atras(g) {
+        contacto(g, 0, L, 0.18);
+        for (let x = -L / 2; x <= L / 2 + 1; x += 150) forma(g, rr(x - 10, -150, 20, 156, 5), tono(col, -0.12), { sombra: 4, brillo: 2, lw: 3.5 });
+        forma(g, rr(-L / 2 - 10, -132, L + 20, 18, 6), col, { sombra: 4, brillo: 3, lw: 3.5 });
+        forma(g, rr(-L / 2 - 10, -76, L + 20, 18, 6), col, { sombra: 4, brillo: 3, lw: 3.5 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.mochila = o => {
+    const col = o.color || '#c05a3a';
+    return {
+      ancho: 90, anclas: [],
+      atras(g) {
+        contacto(g, 0, 100, 0.26);
+        forma(g, rr(-44, -108, 88, 108, 26), col, { sombra: 8, brillo: 5 });
+        forma(g, rr(-34, -54, 68, 46, 12), tono(col, -0.14), { sombra: 4, brillo: 3, lw: 3.5 });
+        raya(g, [[-26, -40], [26, -40]], tono(col, -0.4), 3);
+        raya(g, [[-20, -108], [-14, -126, 14, -126], [20, -108]], tono(col, -0.3), 7);
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.botines = o => {
+    const col = o.color || '#2a2b33', fr = o.franja || '#e6e6ea';
+    const bota = (g, dx) => { g.save(); g.translate(dx, 0); forma(g, poli([[-46, -8], [-42, -40], [-14, -48], [6, -40], [40, -28], [48, -12], [46, -4]]), col, { sombra: 5, brillo: 3, lw: 3.5, dentro: gg => raya(gg, [[-16, -40], [14, -14]], fr, 5) }); for (const x of [-34, -18, 14, 32]) forma(g, rr(x - 4, -6, 8, 8, 2), '#8a8c96', { sombra: 0, brillo: 0, lw: 2 }); g.restore(); };
+    return { ancho: 160, anclas: [], atras(g) { contacto(g, 0, 170, 0.24); bota(g, -42); bota(g, 46); }, frente() {} };
+  };
+
+  TIPOS.tambor = o => {
+    const col = o.color || '#a3482e', cuero = '#e6d2a8';
+    return {
+      ancho: 150, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0, gol = e.toca ? Math.max(0, sen(t * 9)) : 0;
+        contacto(g, 0, 150, 0.26);
+        forma(g, poli([[-50, 0], [-30, -40], [30, -40], [50, 0]]), '#4a3424', { sombra: 4, brillo: 2, lw: 3.5 });
+        forma(g, g => { g.beginPath(); g.moveTo(-62, -168); g.quadraticCurveTo(-80, -104, -60, -40); g.lineTo(60, -40); g.quadraticCurveTo(80, -104, 62, -168); g.closePath(); }, col, { sombra: 9, brillo: 5, dentro: gg => { for (const y of [-150, -60]) raya(gg, [[-80, y], [80, y]], '#e0b040', 6); for (let x = -54; x <= 54; x += 18) raya(gg, [[x, -150], [x * 1.1, -104], [x, -60]], 'rgba(40,20,10,0.35)', 2.5); } });
+        forma(g, elip(0, -168, 62, 15 - gol * 2), cuero, { sombra: 3, brillo: 2, lw: 3.5 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.red = o => {
+    const palo = '#8a6a4a', aro = o.color || '#d8c27a';
+    return {
+      ancho: 220, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0, s = sen(t * 1.6) * 4;
+        raya(g, [[0, 0], [70, -250]], C.LINEA, 14); raya(g, [[0, 0], [70, -250]], palo, 9);
+        g.save(); g.translate(96, -330);
+        g.beginPath(); g.moveTo(-82, 0); g.quadraticCurveTo(-60 + s, 150, 0 + s, 170); g.quadraticCurveTo(60 + s, 150, 82, 0); g.closePath(); g.fillStyle = 'rgba(240,235,215,0.28)'; g.fill();
+        g.save(); g.clip(); g.strokeStyle = 'rgba(245,240,220,0.9)'; g.lineWidth = 3; for (let k = -10; k <= 10; k++) { g.beginPath(); g.moveTo(k * 18, -10); g.lineTo(k * 18 + 90, 200); g.moveTo(k * 18, -10); g.lineTo(k * 18 - 90, 200); g.stroke(); } g.restore();
+        g.beginPath(); g.ellipse(0, 0, 84, 22, 0, 0, TAU); g.lineWidth = 12 * C.grosor(g); g.strokeStyle = C.LINEA; g.stroke(); g.lineWidth = 7; g.strokeStyle = aro; g.stroke();
+        g.restore();
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.linterna = o => {
+    const col = o.color || '#e0a52a';
+    return {
+      ancho: 90, anclas: [],
+      atras(g, e) {
+        forma(g, rr(-44, -14, 64, 28, 10), col, { sombra: 4, brillo: 3, lw: 3.5 });
+        forma(g, poli([[18, -20], [44, -26], [44, 26], [18, 20]]), tono(col, -0.15), { sombra: 3, brillo: 2, lw: 3.5 });
+        forma(g, elip(44, 0, 7, 25), e.apagada ? '#9aa0a8' : '#fffbe0', { sombra: 0, brillo: 0, lw: 3 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.tanque = o => {
+    const col = o.color || '#8f949c', fr = o.franja;
+    return {
+      ancho: 52, anclas: [],
+      atras(g) {
+        forma(g, rr(-26, -176, 52, 176, 24), col, { sombra: 8, brillo: 5, dentro: fr ? gg => { gg.fillStyle = fr; gg.fillRect(-30, -128, 60, 24); } : null });
+        forma(g, rr(-10, -198, 20, 24, 5), '#3a3c44', { sombra: 3, brillo: 2, lw: 3.5 });
+        forma(g, elip(0, -204, 16, 8), '#5a5c66', { sombra: 2, brillo: 2, lw: 3 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.casco = o => {
+    const col = o.color || '#2a2c33', vid = '#1d3a52';
+    return {
+      ancho: 150, anclas: [],
+      atras(g, e) {
+        const gi = e.giro || 0, dx = gi * 26;
+        forma(g, g => { g.beginPath(); g.ellipse(0, -6, 72, 70, 0, Math.PI * 1.02, Math.PI * 1.98); g.lineTo(70, -2); g.lineTo(-70, -2); g.closePath(); }, col, { sombra: 8, brillo: 5 });
+        forma(g, rr(-72, -10, 144, 14, 6), tono(col, -0.2), { sombra: 2, brillo: 2, lw: 3.5 });
+        forma(g, rr(-50 + dx, -2, 100, 54, 22), vid, { sombra: 4, brillo: 0, dentro: gg => { const gr = gg.createLinearGradient(-50, 0, 50, 50); gr.addColorStop(0, 'rgba(140,200,240,0.55)'); gr.addColorStop(0.45, 'rgba(140,200,240,0.08)'); gr.addColorStop(1, 'rgba(140,200,240,0.2)'); gg.fillStyle = gr; gg.fillRect(-60 + dx, -4, 120, 60); raya(gg, [[-34 + dx, 6], [-8 + dx, 6]], 'rgba(255,255,255,0.7)', 5); } });
+        forma(g, rr(-14 + dx * 1.1, 48, 28, 22, 8), '#3a3c44', { sombra: 2, brillo: 2, lw: 3 });
+        raya(g, [[14 + dx, 60], [52, 74, 60, 110]], '#22232a', 8);
+        forma(g, rr(-18 + dx * 0.6, -86, 36, 28, 8), '#3a3c44', { sombra: 3, brillo: 2, lw: 3.5 });
+        forma(g, elip(dx * 0.6, -72, 12, 10), e.apagada ? '#8a8e96' : '#fff6cf', { sombra: 0, brillo: 0, lw: 3 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.cuerda_guia = o => {
+    const L = o.largo || 1000, col = o.color || '#e8c33a';
+    return {
+      ancho: L, anclas: [],
+      atras(g, e) {
+        const c = e.comba ?? 40, t = e.t || 0, v = sen(t * 2) * 6;
+        raya(g, [[0, 0], [L / 2, c * 2 + v, L, 0]], C.LINEA, 11);
+        raya(g, [[0, 0], [L / 2, c * 2 + v, L, 0]], col, 6);
+        g.save(); g.setLineDash([6, 10]); raya(g, [[0, -1], [L / 2, c * 2 + v - 1, L, -1]], tono(col, -0.3), 2); g.restore();
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.bomba = o => {
+    const col = o.color || '#3f7a5a', man = '#2b3a4a';
+    return {
+      ancho: 220, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0;
+        contacto(g, 0, 240, 0.28);
+        forma(g, rr(-100, -110, 150, 110, 14), col, { sombra: 8, brillo: 5, dentro: gg => { for (let y = -96; y < -20; y += 14) raya(gg, [[-86, y], [-30, y]], tono(col, -0.3), 4); } });
+        forma(g, elip(30, -60, 34, 34), tono(col, -0.12), { sombra: 5, brillo: 3, lw: 4 });
+        forma(g, rr(-90, -126, 50, 18, 6), '#3a3c44', { sombra: 3, brillo: 2, lw: 3 });
+        raya(g, [[60, -60], [130, -60, 150, -140], [168, -210]], C.LINEA, 30); raya(g, [[60, -60], [130, -60, 150, -140], [168, -210]], man, 22);
+        g.save(); for (let k = 0; k < 26; k++) { const ph = ((t * 1.3 + k / 26) % 1), x = 172 + ph * 260, y = -214 - ph * 120 + ph * ph * 300; g.globalAlpha = 0.85 * (1 - ph); g.fillStyle = k % 2 ? '#9fc7dc' : '#d8ecf6'; g.beginPath(); g.arc(x + sen(k * 3.1) * 6, y, 8 + ph * 12, 0, TAU); g.fill(); } g.restore();
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.perforadora = o => {
+    const col = o.color || '#d8a133', met = '#6a6e78';
+    return {
+      ancho: 320, anclas: [],
+      atras(g, e) {
+        const t = e.t || 0, gir = t * 6;
+        contacto(g, 0, 360, 0.3);
+        raya(g, [[-130, 0], [0, -430], [130, 0]], C.LINEA, 22); raya(g, [[-130, 0], [0, -430], [130, 0]], met, 15);
+        raya(g, [[-90, -140], [90, -140]], met, 10); raya(g, [[-50, -280], [50, -280]], met, 10);
+        forma(g, rr(-14, -430, 28, 420, 8), '#4a4e58', { sombra: 4, brillo: 2, lw: 4, dentro: gg => { for (let k = 0; k < 14; k++) { const y = -430 + ((k * 34 + gir * 10) % 420); raya(gg, [[-14, y], [14, y + 10]], 'rgba(255,255,255,0.25)', 3); } } });
+        forma(g, rr(60, -96, 120, 96, 12), col, { sombra: 8, brillo: 5, dentro: gg => { for (let x = 74; x < 170; x += 16) raya(gg, [[x, -84], [x, -24]], tono(col, -0.28), 4); } });
+        forma(g, rr(-46, -460, 92, 40, 10), col, { sombra: 4, brillo: 3, lw: 4 });
+        g.save(); for (let k = 0; k < 4; k++) { const ph = ((t * 0.4 + k / 4) % 1); g.globalAlpha = 0.35 * (1 - ph); g.fillStyle = '#d0d0d6'; g.beginPath(); g.arc(160 + ph * 30, -110 - ph * 140, 14 + ph * 30, 0, TAU); g.fill(); } g.restore();
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.camilla = o => {
+    const sab = o.color || '#9cc6d8', met = '#b8bcc6';
+    return {
+      ancho: 300, anclas: [],
+      atras(g, e) {
+        contacto(g, 0, 300, 0.26);
+        for (const x of [-130, 120]) raya(g, [[x, 0], [x, -96]], met, 9);
+        forma(g, rr(-150, -118, 300, 30, 8), met, { sombra: 4, brillo: 3, lw: 3.5 });
+        forma(g, rr(-146, -150, 292, 36, 14), '#f2f2f0', { sombra: 4, brillo: 3, lw: 3.5 });
+        forma(g, rr(-150, -246, 22, 150, 8), met, { sombra: 3, brillo: 2, lw: 3.5 });
+        forma(g, rr(-128, -178, 80, 32, 14), '#ffffff', { sombra: 3, brillo: 2, lw: 3 });
+        if (e.ocupada) forma(g, elip(-92, -196, 32, 30), '#1d1b20', { sombra: 4, brillo: 2, lw: 3 });
+        forma(g, g => { g.beginPath(); g.moveTo(-70, -150); g.bezierCurveTo(-60, e.ocupada ? -206 : -170, 100, e.ocupada ? -190 : -168, 146, -152); g.lineTo(146, -116); g.lineTo(-70, -116); g.closePath(); }, sab, { sombra: 6, brillo: 4 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.pastel = o => {
+    const col = o.color || '#f2d4dc', crema = '#fff6f2';
+    return {
+      ancho: 200, anclas: [],
+      atras(g) {
+        forma(g, elip(0, -6, 110, 18), '#f4f4f6', { sombra: 3, brillo: 2, lw: 3.5 });
+        forma(g, rr(-86, -110, 172, 100, 18), col, { sombra: 8, brillo: 5, dentro: gg => { gg.fillStyle = crema; gg.beginPath(); gg.moveTo(-90, -110); for (let x = -90; x <= 90; x += 20) gg.quadraticCurveTo(x + 10, -78, x + 20, -100); gg.lineTo(90, -120); gg.closePath(); gg.fill(); for (let k = 0; k < 7; k++) { gg.fillStyle = ['#e8485a', '#4a9ad8', '#f6d24a'][k % 3]; gg.beginPath(); gg.arc(-66 + k * 22, -40 + (k % 2) * 16, 5, 0, TAU); gg.fill(); } } });
+        forma(g, elip(0, -110, 86, 16), crema, { sombra: 2, brillo: 2, lw: 3.5 });
+        for (let k = 0; k < 8; k++) { const x = -60 + k * 17, y = -114 + (k % 2) * 6; forma(g, rr(x - 4, y - 38, 8, 38, 3), ['#6ab0e8', '#f2a2b8', '#f6d24a'][k % 3], { sombra: 0, brillo: 1, lw: 2.5 }); raya(g, [[x, y - 38], [x, y - 46]], '#26252c', 2.5); }
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.foto = o => {
+    const marco = o.color || '#6a4a2a';
+    return {
+      ancho: 220, anclas: [],
+      atras(g) {
+        raya(g, [[-60, 0], [0, -150], [60, 0]], '#4a3424', 8);
+        forma(g, rr(-104, -340, 208, 260, 10), marco, { sombra: 6, brillo: 4 });
+        forma(g, rr(-86, -322, 172, 224, 4), '#e8e2d2', { sombra: 0, brillo: 0.01, lw: 3, dentro: gg => { const gr = gg.createLinearGradient(0, -322, 0, -98); gr.addColorStop(0, '#cfd6de'); gr.addColorStop(1, '#a9b3be'); gg.fillStyle = gr; gg.fillRect(-90, -330, 180, 240); gg.fillStyle = '#3a3d48'; gg.beginPath(); gg.arc(0, -236, 40, 0, TAU); gg.fill(); gg.beginPath(); gg.moveTo(-74, -96); gg.quadraticCurveTo(-70, -186, 0, -186); gg.quadraticCurveTo(70, -186, 74, -96); gg.closePath(); gg.fill(); } });
+        for (const s of [-1, 1]) forma(g, poli([[s * 104, -340], [s * 60, -340], [s * 104, -296]]), '#17161c', { sombra: 0, brillo: 0, lw: 2.5 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.habito = o => {
+    const col = o.color || '#e0892a';
+    return {
+      ancho: 200, anclas: [],
+      atras(g) {
+        forma(g, rr(-100, -18, 200, 18, 6), '#b89a5a', { sombra: 3, brillo: 2, lw: 3.5 });
+        for (let k = 0; k < 3; k++) forma(g, rr(-82 + k * 4, -46 - k * 26, 164 - k * 8, 30, 10), tono(col, -0.08 * k), { sombra: 5, brillo: 3, lw: 3.5, dentro: gg => raya(gg, [[-60, -32 - k * 26], [60, -32 - k * 26]], tono(col, -0.25), 2.5) });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.huellas = o => {
+    const col = o.color || '#4a3424';
+    const mano = (g, x, y, r, s) => { g.save(); g.translate(x, y); g.rotate(r); g.scale(s, s); g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, 22, 26, 0, 0, TAU); g.fill(); for (const [dx, dy, a] of [[-20, -30, -0.5], [-7, -40, -0.15], [7, -40, 0.1], [19, -32, 0.4], [30, 2, 1.1]]) { g.save(); g.translate(dx, dy); g.rotate(a); g.beginPath(); g.ellipse(0, -8, 6, 15, 0, 0, TAU); g.fill(); g.restore(); } g.restore(); };
+    const pie = (g, x, y, r) => { g.save(); g.translate(x, y); g.rotate(r); g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, 18, 38, 0, 0, TAU); g.fill(); for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(-12 + k * 6, -44 + Math.abs(k - 1) * 2, 4.5 - k * 0.5, 0, TAU); g.fill(); } g.restore(); };
+    return {
+      ancho: 420, anclas: [],
+      atras(g, e) {
+        const a = e.aparece ?? 1;
+        g.save(); g.globalAlpha = 0.85 * a;
+        mano(g, -150, -320, -0.3, 1); mano(g, -60, -360, 0.2, 0.9); mano(g, 60, -300, -0.1, 1.05); mano(g, 150, -350, 0.35, 0.85);
+        pie(g, -100, -60, -0.2); pie(g, -20, -110, 0.15); pie(g, 70, -50, -0.1); pie(g, 140, -100, 0.2);
+        g.restore();
+      },
+      frente() {}
+    };
+  };
+
   /* ---- Agregados 26 nov 2026 (historia de Amelia Earhart): radio, papeles, barco, aviones, isla y oficina. ----
      Papeles con letra: la letra a mano usa la fuente "Caveat" (módulo letra_mano); lo mecanografiado, monoespaciada.
      Opciones que sí cambian al dibujar: abierto, escrito, prog, texto, hora, nivel, aguja, luz, sello, abierta, viejo. */

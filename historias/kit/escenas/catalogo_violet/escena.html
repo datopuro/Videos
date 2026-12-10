@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__CARICATURA__</script>
+<script>__MOD:utileria__</script>
+<script>
+const D = __DATA__; C.datos(D); const g = C.lienzo();
+const N = C.probarUtileria(g);
+const nuevos = ['transatlantico','cepillo','vaso','bulto','telefono','mina','chaleco','maleta','gallina','gallinero','libro_abierto','taza','balanza','portilla','lamina','hoja','peluca','pescante'];
+const rec = { transatlantico: { agua: 'rgba(58,120,150,0.92)', helice: true, luces: true, chimeneas: 4 }, hoja: { manuscrita: false } };
+const objs = nuevos.map(tp => C.utileria(tp, rec[tp] || {}));
+const ref = C.personaje3({ id: 'ref', piel: '#e2c4a8', pelo: { estilo: 'corto', color: '#4a3a30' }, ropa: { arriba: { tipo: 'playera', color: '#9aa3b0' }, abajo: { tipo: 'pantalon', color: '#5b6270' }, pies: { color: '#f2f2f2' } } });
+const COLS = 3, FILAS = 6, CW = C.W / COLS, CH = C.H / FILAS;
+const ALTO = { transatlantico: 520, balanza: 360, peluca: 400, lamina: 350, hoja: 400, libro_abierto: 240, gallinero: 250, pescante: 300, mina: 180, vaso: 190, portilla: 170, chaleco: 160 };
+window.renderAt = t => {
+  g.limpiar(); g.fillStyle = '#e9e1d2'; g.fillRect(0, 0, C.W, C.H);
+  objs.forEach((ob, i) => {
+    const cx = (i % COLS + 0.5) * CW, y0 = Math.floor(i / COLS) * CH, alto = ALTO[ob.tipo] || 160;
+    const k = Math.min((CW - 30) / ob.ancho, (CH - 60) / alto, 1.4), piso = y0 + CH - 24 - (ob.tipo === 'chaleco' ? -150 * k : 0) - (ob.tipo === 'transatlantico' ? 40 : 0);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = (i + Math.floor(i / COLS)) % 2 ? '#e4dbc9' : '#efe8da'; g.fillRect(cx - CW / 2, y0, CW, CH);
+    g.save(); g.beginPath(); g.rect(cx - CW / 2, y0, CW, CH); g.clip();
+    const yy = ob.tipo === 'chaleco' ? y0 + 70 : piso;
+    ob.dibujar(g, { x: cx, y: yy, escala: k, t, suena: Math.sin(t * 2) > 0, incl: 0.2 * Math.sin(t), vuelca: 0.5 + 0.5 * Math.sin(t * 0.8), resalta: 2, textos: ['bebé: 1', 'bote 16'], cuerda: 90 });
+    g.restore();
+    g.setTransform(1, 0, 0, 1, 0, 0); g.font = '700 22px Arial, sans-serif'; g.fillStyle = '#1d1b22'; g.textAlign = 'left'; g.fillText(ob.tipo, cx - CW / 2 + 10, y0 + 26);
+  });
+};
+window.listo = true;
+</script></body></html>

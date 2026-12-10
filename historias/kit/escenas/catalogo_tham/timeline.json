@@ -1,0 +1,5274 @@
+{
+ "sr": 44100,
+ "total": 283.0337641723356,
+ "bloques": {
+  "01": {
+   "ini": 0.05,
+   "fin": 62.82,
+   "segmentos": [
+    {
+     "texto": "Violet Jessop está en su litera cuando el Titanic choca con un iceberg.",
+     "ini": 0.05,
+     "fin": 3.98
+    },
+    {
+     "texto": "No es la primera vez que su barco choca.",
+     "ini": 4.71,
+     "fin": 6.57
+    },
+    {
+     "texto": "Siete meses antes, el Olympic, gemelo del Titanic, chocó con un buque de guerra, y ella iba a bordo.",
+     "ini": 7.12,
+     "fin": 13.55
+    },
+    {
+     "texto": "Ese barco logró volver al puerto sin ayuda.",
+     "ini": 14.24,
+     "fin": 16.46
+    },
+    {
+     "texto": "Violet tiene veinticuatro años.",
+     "ini": 17.57,
+     "fin": 19.62
+    },
+    {
+     "texto": "Nació en Argentina, es la mayor de nueve hijos, y desde los veintiuno mantiene a su familia trabajando de camarera en barcos.",
+     "ini": 19.93,
+     "fin": 27.36
+    },
+    {
+     "texto": "Hay quien dice que es la mujer con peor suerte del mundo.",
+     "ini": 28.02,
+     "fin": 31.03
+    },
+    {
+     "texto": "Otros, que con la mejor.",
+     "ini": 31.71,
+     "fin": 33.08
+    },
+    {
+     "texto": "Le dicen que suba a cubierta, con el chaleco puesto, para dar ejemplo a los pasajeros que no entienden inglés.",
+     "ini": 34.21,
+     "fin": 40.39
+    },
+    {
+     "texto": "Arriba, la gente pasea con calma.",
+     "ini": 41.01,
+     "fin": 43.0
+    },
+    {
+     "texto": "Ella trata de tranquilizar a los pasajeros.",
+     "ini": 43.72,
+     "fin": 45.99
+    },
+    {
+     "texto": "Después, la mandan a subir primero a un bote, para que las mujeres vean que es seguro.",
+     "ini": 46.74,
+     "fin": 51.49
+    },
+    {
+     "texto": "Es el bote dieciséis.",
+     "ini": 52.11,
+     "fin": 53.52
+    },
+    {
+     "texto": "Según cuenta en sus memorias, justo cuando el bote empieza a bajar, un oficial le da un bebé para que lo cuide.",
+     "ini": 54.4,
+     "fin": 60.69
+    },
+    {
+     "texto": "Un bebé que ella no conoce.",
+     "ini": 61.29,
+     "fin": 62.82
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Violet Jessop está en su",
+     "ini": 0.05,
+     "fin": 1.6,
+     "palabras": [
+      {
+       "w": "Violet",
+       "ini": 0.05,
+       "fin": 0.56
+      },
+      {
+       "w": "Jessop",
+       "ini": 0.59,
+       "fin": 1.2
+      },
+      {
+       "w": "está",
+       "ini": 1.2,
+       "fin": 1.36
+      },
+      {
+       "w": "en",
+       "ini": 1.36,
+       "fin": 1.44
+      },
+      {
+       "w": "su",
+       "ini": 1.44,
+       "fin": 1.6
+      }
+     ]
+    },
+    {
+     "texto": "litera cuando el Titanic",
+     "ini": 1.6,
+     "fin": 2.89,
+     "palabras": [
+      {
+       "w": "litera",
+       "ini": 1.6,
+       "fin": 2.16
+      },
+      {
+       "w": "cuando",
+       "ini": 2.16,
+       "fin": 2.32
+      },
+      {
+       "w": "el",
+       "ini": 2.32,
+       "fin": 2.4
+      },
+      {
+       "w": "Titanic",
+       "ini": 2.44,
+       "fin": 2.89
+      }
+     ]
+    },
+    {
+     "texto": "choca con un iceberg.",
+     "ini": 2.96,
+     "fin": 3.98,
+     "palabras": [
+      {
+       "w": "choca",
+       "ini": 2.96,
+       "fin": 3.36
+      },
+      {
+       "w": "con",
+       "ini": 3.36,
+       "fin": 3.52
+      },
+      {
+       "w": "un",
+       "ini": 3.52,
+       "fin": 3.68
+      },
+      {
+       "w": "iceberg.",
+       "ini": 3.68,
+       "fin": 3.98
+      }
+     ]
+    },
+    {
+     "texto": "No es la primera vez",
+     "ini": 4.71,
+     "fin": 5.6,
+     "palabras": [
+      {
+       "w": "No",
+       "ini": 4.71,
+       "fin": 4.8
+      },
+      {
+       "w": "es",
+       "ini": 4.8,
+       "fin": 4.96
+      },
+      {
+       "w": "la",
+       "ini": 4.96,
+       "fin": 5.12
+      },
+      {
+       "w": "primera",
+       "ini": 5.12,
+       "fin": 5.44
+      },
+      {
+       "w": "vez",
+       "ini": 5.44,
+       "fin": 5.6
+      }
+     ]
+    },
+    {
+     "texto": "que su barco choca.",
+     "ini": 5.6,
+     "fin": 6.57,
+     "palabras": [
+      {
+       "w": "que",
+       "ini": 5.6,
+       "fin": 5.76
+      },
+      {
+       "w": "su",
+       "ini": 5.76,
+       "fin": 6.0
+      },
+      {
+       "w": "barco",
+       "ini": 6.0,
+       "fin": 6.32
+      },
+      {
+       "w": "choca.",
+       "ini": 6.32,
+       "fin": 6.57
+      }
+     ]
+    },
+    {
+     "texto": "Siete meses antes,",
+     "ini": 7.12,
+     "fin": 8.16,
+     "palabras": [
+      {
+       "w": "Siete",
+       "ini": 7.12,
+       "fin": 7.44
+      },
+      {
+       "w": "meses",
+       "ini": 7.44,
+       "fin": 7.75
+      },
+      {
+       "w": "antes,",
+       "ini": 7.76,
+       "fin": 8.16
+      }
+     ]
+    },
+    {
+     "texto": "el Olympic,",
+     "ini": 8.47,
+     "fin": 9.15,
+     "palabras": [
+      {
+       "w": "el",
+       "ini": 8.47,
+       "fin": 8.53
+      },
+      {
+       "w": "Olympic,",
+       "ini": 8.48,
+       "fin": 9.15
+      }
+     ]
+    },
+    {
+     "texto": "gemelo del Titanic,",
+     "ini": 9.4,
+     "fin": 10.34,
+     "palabras": [
+      {
+       "w": "gemelo",
+       "ini": 9.4,
+       "fin": 9.84
+      },
+      {
+       "w": "del",
+       "ini": 9.84,
+       "fin": 9.92
+      },
+      {
+       "w": "Titanic,",
+       "ini": 9.96,
+       "fin": 10.34
+      }
+     ]
+    },
+    {
+     "texto": "chocó con un buque de guerra,",
+     "ini": 10.77,
+     "fin": 12.03,
+     "palabras": [
+      {
+       "w": "chocó",
+       "ini": 10.77,
+       "fin": 11.01
+      },
+      {
+       "w": "con",
+       "ini": 11.04,
+       "fin": 11.12
+      },
+      {
+       "w": "un",
+       "ini": 11.12,
+       "fin": 11.28
+      },
+      {
+       "w": "buque",
+       "ini": 11.28,
+       "fin": 11.68
+      },
+      {
+       "w": "de",
+       "ini": 11.68,
+       "fin": 11.76
+      },
+      {
+       "w": "guerra,",
+       "ini": 11.76,
+       "fin": 12.03
+      }
+     ]
+    },
+    {
+     "texto": "y ella iba a bordo.",
+     "ini": 12.37,
+     "fin": 13.55,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 12.37,
+       "fin": 12.48
+      },
+      {
+       "w": "ella",
+       "ini": 12.48,
+       "fin": 12.8
+      },
+      {
+       "w": "iba",
+       "ini": 12.8,
+       "fin": 13.2
+      },
+      {
+       "w": "a",
+       "ini": 13.2,
+       "fin": 13.28
+      },
+      {
+       "w": "bordo.",
+       "ini": 13.28,
+       "fin": 13.55
+      }
+     ]
+    },
+    {
+     "texto": "Ese barco logró volver",
+     "ini": 14.24,
+     "fin": 15.44,
+     "palabras": [
+      {
+       "w": "Ese",
+       "ini": 14.24,
+       "fin": 14.32
+      },
+      {
+       "w": "barco",
+       "ini": 14.32,
+       "fin": 14.72
+      },
+      {
+       "w": "logró",
+       "ini": 14.72,
+       "fin": 15.12
+      },
+      {
+       "w": "volver",
+       "ini": 15.12,
+       "fin": 15.44
+      }
+     ]
+    },
+    {
+     "texto": "al puerto sin ayuda.",
+     "ini": 15.44,
+     "fin": 16.46,
+     "palabras": [
+      {
+       "w": "al",
+       "ini": 15.44,
+       "fin": 15.6
+      },
+      {
+       "w": "puerto",
+       "ini": 15.6,
+       "fin": 16.0
+      },
+      {
+       "w": "sin",
+       "ini": 16.0,
+       "fin": 16.24
+      },
+      {
+       "w": "ayuda.",
+       "ini": 16.24,
+       "fin": 16.46
+      }
+     ]
+    },
+    {
+     "texto": "Violet tiene veinticuatro años.",
+     "ini": 17.57,
+     "fin": 19.62,
+     "palabras": [
+      {
+       "w": "Violet",
+       "ini": 17.57,
+       "fin": 18.11
+      },
+      {
+       "w": "tiene",
+       "ini": 18.2,
+       "fin": 18.52
+      },
+      {
+       "w": "veinticuatro",
+       "ini": 18.52,
+       "fin": 19.24
+      },
+      {
+       "w": "años.",
+       "ini": 19.24,
+       "fin": 19.62
+      }
+     ]
+    },
+    {
+     "texto": "Nació en Argentina,",
+     "ini": 19.93,
+     "fin": 20.94,
+     "palabras": [
+      {
+       "w": "Nació",
+       "ini": 19.93,
+       "fin": 20.2
+      },
+      {
+       "w": "en",
+       "ini": 20.2,
+       "fin": 20.36
+      },
+      {
+       "w": "Argentina,",
+       "ini": 20.36,
+       "fin": 20.94
+      }
+     ]
+    },
+    {
+     "texto": "es la mayor de nueve hijos,",
+     "ini": 21.36,
+     "fin": 22.98,
+     "palabras": [
+      {
+       "w": "es",
+       "ini": 21.36,
+       "fin": 21.48
+      },
+      {
+       "w": "la",
+       "ini": 21.48,
+       "fin": 21.64
+      },
+      {
+       "w": "mayor",
+       "ini": 21.64,
+       "fin": 22.0
+      },
+      {
+       "w": "de",
+       "ini": 22.04,
+       "fin": 22.2
+      },
+      {
+       "w": "nueve",
+       "ini": 22.2,
+       "fin": 22.6
+      },
+      {
+       "w": "hijos,",
+       "ini": 22.6,
+       "fin": 22.98
+      }
+     ]
+    },
+    {
+     "texto": "y desde los veintiuno mantiene",
+     "ini": 23.39,
+     "fin": 24.92,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 23.39,
+       "fin": 23.45
+      },
+      {
+       "w": "desde",
+       "ini": 23.4,
+       "fin": 23.61
+      },
+      {
+       "w": "los",
+       "ini": 23.64,
+       "fin": 23.87
+      },
+      {
+       "w": "veintiuno",
+       "ini": 23.88,
+       "fin": 24.44
+      },
+      {
+       "w": "mantiene",
+       "ini": 24.44,
+       "fin": 24.92
+      }
+     ]
+    },
+    {
+     "texto": "a su familia trabajando",
+     "ini": 24.92,
+     "fin": 25.96,
+     "palabras": [
+      {
+       "w": "a",
+       "ini": 24.92,
+       "fin": 25.0
+      },
+      {
+       "w": "su",
+       "ini": 25.0,
+       "fin": 25.16
+      },
+      {
+       "w": "familia",
+       "ini": 25.16,
+       "fin": 25.51
+      },
+      {
+       "w": "trabajando",
+       "ini": 25.56,
+       "fin": 25.96
+      }
+     ]
+    },
+    {
+     "texto": "de camarera en barcos.",
+     "ini": 25.96,
+     "fin": 27.36,
+     "palabras": [
+      {
+       "w": "de",
+       "ini": 25.96,
+       "fin": 26.12
+      },
+      {
+       "w": "camarera",
+       "ini": 26.12,
+       "fin": 26.76
+      },
+      {
+       "w": "en",
+       "ini": 26.76,
+       "fin": 26.92
+      },
+      {
+       "w": "barcos.",
+       "ini": 26.92,
+       "fin": 27.36
+      }
+     ]
+    },
+    {
+     "texto": "Hay quien dice que es la mujer",
+     "ini": 28.02,
+     "fin": 29.48,
+     "palabras": [
+      {
+       "w": "Hay",
+       "ini": 28.02,
+       "fin": 28.08
+      },
+      {
+       "w": "quien",
+       "ini": 28.04,
+       "fin": 28.36
+      },
+      {
+       "w": "dice",
+       "ini": 28.36,
+       "fin": 28.64
+      },
+      {
+       "w": "que",
+       "ini": 28.68,
+       "fin": 28.84
+      },
+      {
+       "w": "es",
+       "ini": 28.84,
+       "fin": 29.0
+      },
+      {
+       "w": "la",
+       "ini": 29.0,
+       "fin": 29.08
+      },
+      {
+       "w": "mujer",
+       "ini": 29.08,
+       "fin": 29.48
+      }
+     ]
+    },
+    {
+     "texto": "con peor suerte del mundo.",
+     "ini": 29.48,
+     "fin": 31.03,
+     "palabras": [
+      {
+       "w": "con",
+       "ini": 29.48,
+       "fin": 29.63
+      },
+      {
+       "w": "peor",
+       "ini": 29.72,
+       "fin": 30.12
+      },
+      {
+       "w": "suerte",
+       "ini": 30.12,
+       "fin": 30.58
+      },
+      {
+       "w": "del",
+       "ini": 30.6,
+       "fin": 30.92
+      },
+      {
+       "w": "mundo.",
+       "ini": 30.92,
+       "fin": 31.03
+      }
+     ]
+    },
+    {
+     "texto": "Otros, que con la mejor.",
+     "ini": 31.71,
+     "fin": 33.08,
+     "palabras": [
+      {
+       "w": "Otros,",
+       "ini": 31.71,
+       "fin": 32.04
+      },
+      {
+       "w": "que",
+       "ini": 32.37,
+       "fin": 32.44
+      },
+      {
+       "w": "con",
+       "ini": 32.44,
+       "fin": 32.68
+      },
+      {
+       "w": "la",
+       "ini": 32.68,
+       "fin": 32.84
+      },
+      {
+       "w": "mejor.",
+       "ini": 32.84,
+       "fin": 33.08
+      }
+     ]
+    },
+    {
+     "texto": "Le dicen que suba a cubierta,",
+     "ini": 34.21,
+     "fin": 35.8,
+     "palabras": [
+      {
+       "w": "Le",
+       "ini": 34.21,
+       "fin": 34.27
+      },
+      {
+       "w": "dicen",
+       "ini": 34.19,
+       "fin": 34.59
+      },
+      {
+       "w": "que",
+       "ini": 34.59,
+       "fin": 34.83
+      },
+      {
+       "w": "suba",
+       "ini": 34.83,
+       "fin": 35.23
+      },
+      {
+       "w": "a",
+       "ini": 35.23,
+       "fin": 35.31
+      },
+      {
+       "w": "cubierta,",
+       "ini": 35.31,
+       "fin": 35.8
+      }
+     ]
+    },
+    {
+     "texto": "con el chaleco puesto,",
+     "ini": 36.08,
+     "fin": 37.19,
+     "palabras": [
+      {
+       "w": "con",
+       "ini": 36.08,
+       "fin": 36.14
+      },
+      {
+       "w": "el",
+       "ini": 36.11,
+       "fin": 36.19
+      },
+      {
+       "w": "chaleco",
+       "ini": 36.19,
+       "fin": 36.91
+      },
+      {
+       "w": "puesto,",
+       "ini": 36.91,
+       "fin": 37.19
+      }
+     ]
+    },
+    {
+     "texto": "para dar ejemplo a los pasajeros",
+     "ini": 37.49,
+     "fin": 39.02,
+     "palabras": [
+      {
+       "w": "para",
+       "ini": 37.49,
+       "fin": 37.63
+      },
+      {
+       "w": "dar",
+       "ini": 37.63,
+       "fin": 37.79
+      },
+      {
+       "w": "ejemplo",
+       "ini": 37.79,
+       "fin": 38.19
+      },
+      {
+       "w": "a",
+       "ini": 38.19,
+       "fin": 38.35
+      },
+      {
+       "w": "los",
+       "ini": 38.35,
+       "fin": 38.43
+      },
+      {
+       "w": "pasajeros",
+       "ini": 38.45,
+       "fin": 39.02
+      }
+     ]
+    },
+    {
+     "texto": "que no entienden inglés.",
+     "ini": 39.07,
+     "fin": 40.39,
+     "palabras": [
+      {
+       "w": "que",
+       "ini": 39.07,
+       "fin": 39.23
+      },
+      {
+       "w": "no",
+       "ini": 39.23,
+       "fin": 39.39
+      },
+      {
+       "w": "entienden",
+       "ini": 39.39,
+       "fin": 40.03
+      },
+      {
+       "w": "inglés.",
+       "ini": 40.03,
+       "fin": 40.39
+      }
+     ]
+    },
+    {
+     "texto": "Arriba,",
+     "ini": 41.01,
+     "fin": 41.44,
+     "palabras": [
+      {
+       "w": "Arriba,",
+       "ini": 41.01,
+       "fin": 41.44
+      }
+     ]
+    },
+    {
+     "texto": "la gente pasea con calma.",
+     "ini": 41.78,
+     "fin": 43.0,
+     "palabras": [
+      {
+       "w": "la",
+       "ini": 41.78,
+       "fin": 41.84
+      },
+      {
+       "w": "gente",
+       "ini": 41.79,
+       "fin": 42.11
+      },
+      {
+       "w": "pasea",
+       "ini": 42.11,
+       "fin": 42.67
+      },
+      {
+       "w": "con",
+       "ini": 42.67,
+       "fin": 42.83
+      },
+      {
+       "w": "calma.",
+       "ini": 42.83,
+       "fin": 43.0
+      }
+     ]
+    },
+    {
+     "texto": "Ella trata de tranquilizar",
+     "ini": 43.72,
+     "fin": 45.07,
+     "palabras": [
+      {
+       "w": "Ella",
+       "ini": 43.72,
+       "fin": 43.93
+      },
+      {
+       "w": "trata",
+       "ini": 44.01,
+       "fin": 44.27
+      },
+      {
+       "w": "de",
+       "ini": 44.27,
+       "fin": 44.42
+      },
+      {
+       "w": "tranquilizar",
+       "ini": 44.46,
+       "fin": 45.07
+      }
+     ]
+    },
+    {
+     "texto": "a los pasajeros.",
+     "ini": 45.07,
+     "fin": 45.99,
+     "palabras": [
+      {
+       "w": "a",
+       "ini": 45.07,
+       "fin": 45.23
+      },
+      {
+       "w": "los",
+       "ini": 45.23,
+       "fin": 45.39
+      },
+      {
+       "w": "pasajeros.",
+       "ini": 45.39,
+       "fin": 45.99
+      }
+     ]
+    },
+    {
+     "texto": "Después,",
+     "ini": 46.74,
+     "fin": 47.25,
+     "palabras": [
+      {
+       "w": "Después,",
+       "ini": 46.74,
+       "fin": 47.25
+      }
+     ]
+    },
+    {
+     "texto": "la mandan a subir",
+     "ini": 47.59,
+     "fin": 48.51,
+     "palabras": [
+      {
+       "w": "la",
+       "ini": 47.59,
+       "fin": 47.65
+      },
+      {
+       "w": "mandan",
+       "ini": 47.63,
+       "fin": 47.95
+      },
+      {
+       "w": "a",
+       "ini": 47.95,
+       "fin": 48.11
+      },
+      {
+       "w": "subir",
+       "ini": 48.11,
+       "fin": 48.51
+      }
+     ]
+    },
+    {
+     "texto": "primero a un bote,",
+     "ini": 48.51,
+     "fin": 49.38,
+     "palabras": [
+      {
+       "w": "primero",
+       "ini": 48.51,
+       "fin": 48.83
+      },
+      {
+       "w": "a",
+       "ini": 48.83,
+       "fin": 48.99
+      },
+      {
+       "w": "un",
+       "ini": 48.99,
+       "fin": 49.15
+      },
+      {
+       "w": "bote,",
+       "ini": 49.15,
+       "fin": 49.38
+      }
+     ]
+    },
+    {
+     "texto": "para que las mujeres",
+     "ini": 49.73,
+     "fin": 50.51,
+     "palabras": [
+      {
+       "w": "para",
+       "ini": 49.73,
+       "fin": 49.87
+      },
+      {
+       "w": "que",
+       "ini": 49.87,
+       "fin": 50.03
+      },
+      {
+       "w": "las",
+       "ini": 50.03,
+       "fin": 50.19
+      },
+      {
+       "w": "mujeres",
+       "ini": 50.19,
+       "fin": 50.51
+      }
+     ]
+    },
+    {
+     "texto": "vean que es seguro.",
+     "ini": 50.51,
+     "fin": 51.49,
+     "palabras": [
+      {
+       "w": "vean",
+       "ini": 50.51,
+       "fin": 50.89
+      },
+      {
+       "w": "que",
+       "ini": 50.95,
+       "fin": 51.07
+      },
+      {
+       "w": "es",
+       "ini": 51.07,
+       "fin": 51.23
+      },
+      {
+       "w": "seguro.",
+       "ini": 51.23,
+       "fin": 51.49
+      }
+     ]
+    },
+    {
+     "texto": "Es el bote dieciséis.",
+     "ini": 52.11,
+     "fin": 53.52,
+     "palabras": [
+      {
+       "w": "Es",
+       "ini": 52.11,
+       "fin": 52.17
+      },
+      {
+       "w": "el",
+       "ini": 52.11,
+       "fin": 52.27
+      },
+      {
+       "w": "bote",
+       "ini": 52.27,
+       "fin": 52.75
+      },
+      {
+       "w": "dieciséis.",
+       "ini": 52.75,
+       "fin": 53.52
+      }
+     ]
+    },
+    {
+     "texto": "Según cuenta en sus memorias,",
+     "ini": 54.4,
+     "fin": 55.92,
+     "palabras": [
+      {
+       "w": "Según",
+       "ini": 54.4,
+       "fin": 54.67
+      },
+      {
+       "w": "cuenta",
+       "ini": 54.67,
+       "fin": 55.043
+      },
+      {
+       "w": "en",
+       "ini": 55.043,
+       "fin": 55.23
+      },
+      {
+       "w": "sus",
+       "ini": 55.23,
+       "fin": 55.39
+      },
+      {
+       "w": "memorias,",
+       "ini": 55.39,
+       "fin": 55.92
+      }
+     ]
+    },
+    {
+     "texto": "justo cuando el bote",
+     "ini": 56.28,
+     "fin": 57.31,
+     "palabras": [
+      {
+       "w": "justo",
+       "ini": 56.28,
+       "fin": 56.51
+      },
+      {
+       "w": "cuando",
+       "ini": 56.51,
+       "fin": 56.75
+      },
+      {
+       "w": "el",
+       "ini": 56.75,
+       "fin": 56.91
+      },
+      {
+       "w": "bote",
+       "ini": 56.91,
+       "fin": 57.31
+      }
+     ]
+    },
+    {
+     "texto": "empieza a bajar,",
+     "ini": 57.31,
+     "fin": 58.22,
+     "palabras": [
+      {
+       "w": "empieza",
+       "ini": 57.31,
+       "fin": 57.71
+      },
+      {
+       "w": "a",
+       "ini": 57.71,
+       "fin": 57.87
+      },
+      {
+       "w": "bajar,",
+       "ini": 57.87,
+       "fin": 58.22
+      }
+     ]
+    },
+    {
+     "texto": "un oficial le da un bebé",
+     "ini": 58.61,
+     "fin": 59.91,
+     "palabras": [
+      {
+       "w": "un",
+       "ini": 58.61,
+       "fin": 58.67
+      },
+      {
+       "w": "oficial",
+       "ini": 58.67,
+       "fin": 59.15
+      },
+      {
+       "w": "le",
+       "ini": 59.15,
+       "fin": 59.31
+      },
+      {
+       "w": "da",
+       "ini": 59.31,
+       "fin": 59.55
+      },
+      {
+       "w": "un",
+       "ini": 59.55,
+       "fin": 59.63
+      },
+      {
+       "w": "bebé",
+       "ini": 59.63,
+       "fin": 59.91
+      }
+     ]
+    },
+    {
+     "texto": "para que lo cuide.",
+     "ini": 59.95,
+     "fin": 60.69,
+     "palabras": [
+      {
+       "w": "para",
+       "ini": 59.95,
+       "fin": 60.11
+      },
+      {
+       "w": "que",
+       "ini": 60.11,
+       "fin": 60.27
+      },
+      {
+       "w": "lo",
+       "ini": 60.27,
+       "fin": 60.36
+      },
+      {
+       "w": "cuide.",
+       "ini": 60.46,
+       "fin": 60.69
+      }
+     ]
+    },
+    {
+     "texto": "Un bebé que ella no conoce.",
+     "ini": 61.29,
+     "fin": 62.82,
+     "palabras": [
+      {
+       "w": "Un",
+       "ini": 61.29,
+       "fin": 61.35
+      },
+      {
+       "w": "bebé",
+       "ini": 61.31,
+       "fin": 61.7
+      },
+      {
+       "w": "que",
+       "ini": 61.75,
+       "fin": 61.95
+      },
+      {
+       "w": "ella",
+       "ini": 61.95,
+       "fin": 62.27
+      },
+      {
+       "w": "no",
+       "ini": 62.27,
+       "fin": 62.37
+      },
+      {
+       "w": "conoce.",
+       "ini": 62.43,
+       "fin": 62.82
+      }
+     ]
+    }
+   ]
+  },
+  "02": {
+   "ini": 63.57,
+   "fin": 146.54,
+   "segmentos": [
+    {
+     "texto": "Según Violet, una mujer corre hacia ella, le arrebata al bebé y se va sin decir una palabra.",
+     "ini": 63.57,
+     "fin": 69.65
+    },
+    {
+     "texto": "Antes, Violet pasó unas ocho horas en el bote dieciséis, lleno de gente, sobre un mar helado.",
+     "ini": 70.73,
+     "fin": 77.22
+    },
+    {
+     "texto": "Envolvió al bebé en una manta, y el bebé se durmió.",
+     "ini": 78.07,
+     "fin": 80.99
+    },
+    {
+     "texto": "Entonces tuvo miedo de que muriera en sus brazos.",
+     "ini": 81.75,
+     "fin": 84.18
+    },
+    {
+     "texto": "Por la mañana, el Carpathia los rescata.",
+     "ini": 85.41,
+     "fin": 87.65
+    },
+    {
+     "texto": "Violet supone que esa mujer era la madre, y se pregunta por qué ni siquiera le dio las gracias.",
+     "ini": 88.23,
+     "fin": 94.14
+    },
+    {
+     "texto": "Lo primero que extraña es su cepillo de dientes.",
+     "ini": 95.15,
+     "fin": 97.82
+    },
+    {
+     "texto": "Sus amigos se ríen de ella por quejarse.",
+     "ini": 98.25,
+     "fin": 100.42
+    },
+    {
+     "texto": "Alguien le dice que no se meta en otro desastre sin asegurarse de tener su cepillo.",
+     "ini": 101.05,
+     "fin": 105.31
+    },
+    {
+     "texto": "Pero la historia del bebé sale solo de la memoria de Violet.",
+     "ini": 106.31,
+     "fin": 109.71
+    },
+    {
+     "texto": "Los registros anotan un único bebé en ese bote, Assad Thomas, al cuidado de otra pasajera.",
+     "ini": 110.28,
+     "fin": 116.57
+    },
+    {
+     "texto": "Entonces, ¿de quién era el bebé de Violet?",
+     "ini": 117.35,
+     "fin": 120.0
+    },
+    {
+     "texto": "Los registros no lo aclaran.",
+     "ini": 120.61,
+     "fin": 122.11
+    },
+    {
+     "texto": "Años después, según ella, recibe una llamada.",
+     "ini": 123.21,
+     "fin": 126.21
+    },
+    {
+     "texto": "Una voz le pregunta si cuidó a un bebé la noche del Titanic.",
+     "ini": 126.82,
+     "fin": 129.96
+    },
+    {
+     "texto": "Ella dice que sí.",
+     "ini": 130.81,
+     "fin": 131.68
+    },
+    {
+     "texto": "La voz responde que era ese bebé, y cuelga.",
+     "ini": 132.33,
+     "fin": 135.56
+    },
+    {
+     "texto": "El historiador que editó sus memorias sospechó una broma.",
+     "ini": 136.76,
+     "fin": 139.88
+    },
+    {
+     "texto": "Violet le aseguró que esa historia no se la había contado a nadie.",
+     "ini": 140.44,
+     "fin": 144.08
+    },
+    {
+     "texto": "Todavía no se sabe quién llamó.",
+     "ini": 144.81,
+     "fin": 146.54
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Según Violet,",
+     "ini": 63.57,
+     "fin": 64.31,
+     "palabras": [
+      {
+       "w": "Según",
+       "ini": 63.57,
+       "fin": 63.79
+      },
+      {
+       "w": "Violet,",
+       "ini": 63.79,
+       "fin": 64.31
+      }
+     ]
+    },
+    {
+     "texto": "una mujer corre hacia ella,",
+     "ini": 64.7,
+     "fin": 66.21,
+     "palabras": [
+      {
+       "w": "una",
+       "ini": 64.7,
+       "fin": 64.91
+      },
+      {
+       "w": "mujer",
+       "ini": 64.91,
+       "fin": 65.21
+      },
+      {
+       "w": "corre",
+       "ini": 65.35,
+       "fin": 65.63
+      },
+      {
+       "w": "hacia",
+       "ini": 65.63,
+       "fin": 65.95
+      },
+      {
+       "w": "ella,",
+       "ini": 65.95,
+       "fin": 66.21
+      }
+     ]
+    },
+    {
+     "texto": "le arrebata al bebé y se va",
+     "ini": 66.53,
+     "fin": 68.35,
+     "palabras": [
+      {
+       "w": "le",
+       "ini": 66.53,
+       "fin": 66.59
+      },
+      {
+       "w": "arrebata",
+       "ini": 66.59,
+       "fin": 67.23
+      },
+      {
+       "w": "al",
+       "ini": 67.23,
+       "fin": 67.39
+      },
+      {
+       "w": "bebé",
+       "ini": 67.39,
+       "fin": 67.65
+      },
+      {
+       "w": "y",
+       "ini": 67.86,
+       "fin": 67.95
+      },
+      {
+       "w": "se",
+       "ini": 67.95,
+       "fin": 68.11
+      },
+      {
+       "w": "va",
+       "ini": 68.11,
+       "fin": 68.35
+      }
+     ]
+    },
+    {
+     "texto": "sin decir una palabra.",
+     "ini": 68.35,
+     "fin": 69.65,
+     "palabras": [
+      {
+       "w": "sin",
+       "ini": 68.35,
+       "fin": 68.67
+      },
+      {
+       "w": "decir",
+       "ini": 68.67,
+       "fin": 68.99
+      },
+      {
+       "w": "una",
+       "ini": 68.99,
+       "fin": 69.31
+      },
+      {
+       "w": "palabra.",
+       "ini": 69.31,
+       "fin": 69.65
+      }
+     ]
+    },
+    {
+     "texto": "Antes, Violet pasó unas ocho",
+     "ini": 70.73,
+     "fin": 72.98,
+     "palabras": [
+      {
+       "w": "Antes,",
+       "ini": 70.73,
+       "fin": 71.2
+      },
+      {
+       "w": "Violet",
+       "ini": 71.54,
+       "fin": 71.92
+      },
+      {
+       "w": "pasó",
+       "ini": 72.02,
+       "fin": 72.42
+      },
+      {
+       "w": "unas",
+       "ini": 72.42,
+       "fin": 72.59
+      },
+      {
+       "w": "ocho",
+       "ini": 72.66,
+       "fin": 72.98
+      }
+     ]
+    },
+    {
+     "texto": "horas en el bote dieciséis,",
+     "ini": 72.98,
+     "fin": 74.53,
+     "palabras": [
+      {
+       "w": "horas",
+       "ini": 72.98,
+       "fin": 73.22
+      },
+      {
+       "w": "en",
+       "ini": 73.22,
+       "fin": 73.3
+      },
+      {
+       "w": "el",
+       "ini": 73.3,
+       "fin": 73.46
+      },
+      {
+       "w": "bote",
+       "ini": 73.46,
+       "fin": 73.94
+      },
+      {
+       "w": "dieciséis,",
+       "ini": 73.94,
+       "fin": 74.53
+      }
+     ]
+    },
+    {
+     "texto": "lleno de gente,",
+     "ini": 74.74,
+     "fin": 75.71,
+     "palabras": [
+      {
+       "w": "lleno",
+       "ini": 74.74,
+       "fin": 75.22
+      },
+      {
+       "w": "de",
+       "ini": 75.22,
+       "fin": 75.38
+      },
+      {
+       "w": "gente,",
+       "ini": 75.38,
+       "fin": 75.71
+      }
+     ]
+    },
+    {
+     "texto": "sobre un mar helado.",
+     "ini": 75.96,
+     "fin": 77.22,
+     "palabras": [
+      {
+       "w": "sobre",
+       "ini": 75.96,
+       "fin": 76.26
+      },
+      {
+       "w": "un",
+       "ini": 76.26,
+       "fin": 76.5
+      },
+      {
+       "w": "mar",
+       "ini": 76.5,
+       "fin": 76.75
+      },
+      {
+       "w": "helado.",
+       "ini": 76.84,
+       "fin": 77.22
+      }
+     ]
+    },
+    {
+     "texto": "Envolvió al bebé en una manta,",
+     "ini": 78.07,
+     "fin": 79.6,
+     "palabras": [
+      {
+       "w": "Envolvió",
+       "ini": 78.07,
+       "fin": 78.58
+      },
+      {
+       "w": "al",
+       "ini": 78.58,
+       "fin": 78.66
+      },
+      {
+       "w": "bebé",
+       "ini": 78.66,
+       "fin": 78.98
+      },
+      {
+       "w": "en",
+       "ini": 78.98,
+       "fin": 79.06
+      },
+      {
+       "w": "una",
+       "ini": 79.06,
+       "fin": 79.3
+      },
+      {
+       "w": "manta,",
+       "ini": 79.3,
+       "fin": 79.6
+      }
+     ]
+    },
+    {
+     "texto": "y el bebé se durmió.",
+     "ini": 80.01,
+     "fin": 80.99,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 80.01,
+       "fin": 80.07
+      },
+      {
+       "w": "el",
+       "ini": 80.02,
+       "fin": 80.1
+      },
+      {
+       "w": "bebé",
+       "ini": 80.1,
+       "fin": 80.5
+      },
+      {
+       "w": "se",
+       "ini": 80.5,
+       "fin": 80.63
+      },
+      {
+       "w": "durmió.",
+       "ini": 80.66,
+       "fin": 80.99
+      }
+     ]
+    },
+    {
+     "texto": "Entonces tuvo miedo",
+     "ini": 81.75,
+     "fin": 82.82,
+     "palabras": [
+      {
+       "w": "Entonces",
+       "ini": 81.75,
+       "fin": 82.18
+      },
+      {
+       "w": "tuvo",
+       "ini": 82.18,
+       "fin": 82.58
+      },
+      {
+       "w": "miedo",
+       "ini": 82.58,
+       "fin": 82.82
+      }
+     ]
+    },
+    {
+     "texto": "de que muriera en sus brazos.",
+     "ini": 82.82,
+     "fin": 84.18,
+     "palabras": [
+      {
+       "w": "de",
+       "ini": 82.82,
+       "fin": 82.97
+      },
+      {
+       "w": "que",
+       "ini": 83.02,
+       "fin": 83.14
+      },
+      {
+       "w": "muriera",
+       "ini": 83.14,
+       "fin": 83.62
+      },
+      {
+       "w": "en",
+       "ini": 83.62,
+       "fin": 83.78
+      },
+      {
+       "w": "sus",
+       "ini": 83.78,
+       "fin": 83.93
+      },
+      {
+       "w": "brazos.",
+       "ini": 83.94,
+       "fin": 84.18
+      }
+     ]
+    },
+    {
+     "texto": "Por la mañana,",
+     "ini": 85.41,
+     "fin": 86.08,
+     "palabras": [
+      {
+       "w": "Por",
+       "ini": 85.41,
+       "fin": 85.47
+      },
+      {
+       "w": "la",
+       "ini": 85.44,
+       "fin": 85.6
+      },
+      {
+       "w": "mañana,",
+       "ini": 85.6,
+       "fin": 86.08
+      }
+     ]
+    },
+    {
+     "texto": "el Carpathia los rescata.",
+     "ini": 86.08,
+     "fin": 87.65,
+     "palabras": [
+      {
+       "w": "el",
+       "ini": 86.08,
+       "fin": 86.32
+      },
+      {
+       "w": "Carpathia",
+       "ini": 86.32,
+       "fin": 87.04
+      },
+      {
+       "w": "los",
+       "ini": 87.04,
+       "fin": 87.2
+      },
+      {
+       "w": "rescata.",
+       "ini": 87.2,
+       "fin": 87.65
+      }
+     ]
+    },
+    {
+     "texto": "Violet supone",
+     "ini": 88.23,
+     "fin": 89.2,
+     "palabras": [
+      {
+       "w": "Violet",
+       "ini": 88.23,
+       "fin": 88.72
+      },
+      {
+       "w": "supone",
+       "ini": 88.72,
+       "fin": 89.2
+      }
+     ]
+    },
+    {
+     "texto": "que esa mujer era la madre,",
+     "ini": 89.2,
+     "fin": 90.73,
+     "palabras": [
+      {
+       "w": "que",
+       "ini": 89.2,
+       "fin": 89.36
+      },
+      {
+       "w": "esa",
+       "ini": 89.36,
+       "fin": 89.68
+      },
+      {
+       "w": "mujer",
+       "ini": 89.75,
+       "fin": 90.01
+      },
+      {
+       "w": "era",
+       "ini": 90.13,
+       "fin": 90.32
+      },
+      {
+       "w": "la",
+       "ini": 90.32,
+       "fin": 90.56
+      },
+      {
+       "w": "madre,",
+       "ini": 90.56,
+       "fin": 90.73
+      }
+     ]
+    },
+    {
+     "texto": "y se pregunta por qué ni",
+     "ini": 91.31,
+     "fin": 92.72,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 91.31,
+       "fin": 91.37
+      },
+      {
+       "w": "se",
+       "ini": 91.36,
+       "fin": 91.48
+      },
+      {
+       "w": "pregunta",
+       "ini": 91.52,
+       "fin": 91.98
+      },
+      {
+       "w": "por",
+       "ini": 92.14,
+       "fin": 92.24
+      },
+      {
+       "w": "qué",
+       "ini": 92.24,
+       "fin": 92.56
+      },
+      {
+       "w": "ni",
+       "ini": 92.56,
+       "fin": 92.72
+      }
+     ]
+    },
+    {
+     "texto": "siquiera le dio las gracias.",
+     "ini": 92.72,
+     "fin": 94.14,
+     "palabras": [
+      {
+       "w": "siquiera",
+       "ini": 92.72,
+       "fin": 93.04
+      },
+      {
+       "w": "le",
+       "ini": 93.04,
+       "fin": 93.27
+      },
+      {
+       "w": "dio",
+       "ini": 93.28,
+       "fin": 93.52
+      },
+      {
+       "w": "las",
+       "ini": 93.52,
+       "fin": 93.76
+      },
+      {
+       "w": "gracias.",
+       "ini": 93.76,
+       "fin": 94.14
+      }
+     ]
+    },
+    {
+     "texto": "Lo primero que extraña",
+     "ini": 95.15,
+     "fin": 96.16,
+     "palabras": [
+      {
+       "w": "Lo",
+       "ini": 95.15,
+       "fin": 95.21
+      },
+      {
+       "w": "primero",
+       "ini": 95.2,
+       "fin": 95.52
+      },
+      {
+       "w": "que",
+       "ini": 95.52,
+       "fin": 95.76
+      },
+      {
+       "w": "extraña",
+       "ini": 95.76,
+       "fin": 96.16
+      }
+     ]
+    },
+    {
+     "texto": "es su cepillo de dientes.",
+     "ini": 96.16,
+     "fin": 97.82,
+     "palabras": [
+      {
+       "w": "es",
+       "ini": 96.16,
+       "fin": 96.56
+      },
+      {
+       "w": "su",
+       "ini": 96.56,
+       "fin": 96.72
+      },
+      {
+       "w": "cepillo",
+       "ini": 96.72,
+       "fin": 97.28
+      },
+      {
+       "w": "de",
+       "ini": 97.28,
+       "fin": 97.36
+      },
+      {
+       "w": "dientes.",
+       "ini": 97.36,
+       "fin": 97.82
+      }
+     ]
+    },
+    {
+     "texto": "Sus amigos se ríen",
+     "ini": 98.25,
+     "fin": 99.36,
+     "palabras": [
+      {
+       "w": "Sus",
+       "ini": 98.25,
+       "fin": 98.4
+      },
+      {
+       "w": "amigos",
+       "ini": 98.4,
+       "fin": 98.8
+      },
+      {
+       "w": "se",
+       "ini": 98.8,
+       "fin": 98.96
+      },
+      {
+       "w": "ríen",
+       "ini": 98.96,
+       "fin": 99.36
+      }
+     ]
+    },
+    {
+     "texto": "de ella por quejarse.",
+     "ini": 99.36,
+     "fin": 100.42,
+     "palabras": [
+      {
+       "w": "de",
+       "ini": 99.36,
+       "fin": 99.52
+      },
+      {
+       "w": "ella",
+       "ini": 99.52,
+       "fin": 99.76
+      },
+      {
+       "w": "por",
+       "ini": 99.76,
+       "fin": 99.92
+      },
+      {
+       "w": "quejarse.",
+       "ini": 99.92,
+       "fin": 100.42
+      }
+     ]
+    },
+    {
+     "texto": "Alguien le dice que no se meta",
+     "ini": 101.05,
+     "fin": 102.64,
+     "palabras": [
+      {
+       "w": "Alguien",
+       "ini": 101.05,
+       "fin": 101.28
+      },
+      {
+       "w": "le",
+       "ini": 101.28,
+       "fin": 101.44
+      },
+      {
+       "w": "dice",
+       "ini": 101.44,
+       "fin": 101.74
+      },
+      {
+       "w": "que",
+       "ini": 101.79,
+       "fin": 101.92
+      },
+      {
+       "w": "no",
+       "ini": 101.92,
+       "fin": 102.08
+      },
+      {
+       "w": "se",
+       "ini": 102.08,
+       "fin": 102.24
+      },
+      {
+       "w": "meta",
+       "ini": 102.24,
+       "fin": 102.64
+      }
+     ]
+    },
+    {
+     "texto": "en otro desastre sin",
+     "ini": 102.64,
+     "fin": 103.76,
+     "palabras": [
+      {
+       "w": "en",
+       "ini": 102.64,
+       "fin": 102.72
+      },
+      {
+       "w": "otro",
+       "ini": 102.72,
+       "fin": 102.96
+      },
+      {
+       "w": "desastre",
+       "ini": 102.96,
+       "fin": 103.52
+      },
+      {
+       "w": "sin",
+       "ini": 103.52,
+       "fin": 103.76
+      }
+     ]
+    },
+    {
+     "texto": "asegurarse de tener su cepillo.",
+     "ini": 103.76,
+     "fin": 105.31,
+     "palabras": [
+      {
+       "w": "asegurarse",
+       "ini": 103.76,
+       "fin": 104.4
+      },
+      {
+       "w": "de",
+       "ini": 104.4,
+       "fin": 104.54
+      },
+      {
+       "w": "tener",
+       "ini": 104.59,
+       "fin": 104.8
+      },
+      {
+       "w": "su",
+       "ini": 104.8,
+       "fin": 105.04
+      },
+      {
+       "w": "cepillo.",
+       "ini": 105.04,
+       "fin": 105.31
+      }
+     ]
+    },
+    {
+     "texto": "Pero la historia del bebé sale",
+     "ini": 106.31,
+     "fin": 108.08,
+     "palabras": [
+      {
+       "w": "Pero",
+       "ini": 106.31,
+       "fin": 106.4
+      },
+      {
+       "w": "la",
+       "ini": 106.4,
+       "fin": 106.64
+      },
+      {
+       "w": "historia",
+       "ini": 106.64,
+       "fin": 106.96
+      },
+      {
+       "w": "del",
+       "ini": 106.96,
+       "fin": 107.12
+      },
+      {
+       "w": "bebé",
+       "ini": 107.12,
+       "fin": 107.55
+      },
+      {
+       "w": "sale",
+       "ini": 107.65,
+       "fin": 108.08
+      }
+     ]
+    },
+    {
+     "texto": "solo de la memoria de Violet.",
+     "ini": 108.08,
+     "fin": 109.71,
+     "palabras": [
+      {
+       "w": "solo",
+       "ini": 108.08,
+       "fin": 108.32
+      },
+      {
+       "w": "de",
+       "ini": 108.32,
+       "fin": 108.48
+      },
+      {
+       "w": "la",
+       "ini": 108.48,
+       "fin": 108.64
+      },
+      {
+       "w": "memoria",
+       "ini": 108.64,
+       "fin": 108.96
+      },
+      {
+       "w": "de",
+       "ini": 108.96,
+       "fin": 109.12
+      },
+      {
+       "w": "Violet.",
+       "ini": 109.12,
+       "fin": 109.71
+      }
+     ]
+    },
+    {
+     "texto": "Los registros anotan",
+     "ini": 110.28,
+     "fin": 111.68,
+     "palabras": [
+      {
+       "w": "Los",
+       "ini": 110.28,
+       "fin": 110.4
+      },
+      {
+       "w": "registros",
+       "ini": 110.4,
+       "fin": 111.04
+      },
+      {
+       "w": "anotan",
+       "ini": 111.04,
+       "fin": 111.68
+      }
+     ]
+    },
+    {
+     "texto": "un único bebé en ese bote,",
+     "ini": 111.68,
+     "fin": 113.14,
+     "palabras": [
+      {
+       "w": "un",
+       "ini": 111.68,
+       "fin": 111.92
+      },
+      {
+       "w": "único",
+       "ini": 111.92,
+       "fin": 112.24
+      },
+      {
+       "w": "bebé",
+       "ini": 112.24,
+       "fin": 112.56
+      },
+      {
+       "w": "en",
+       "ini": 112.56,
+       "fin": 112.72
+      },
+      {
+       "w": "ese",
+       "ini": 112.72,
+       "fin": 112.96
+      },
+      {
+       "w": "bote,",
+       "ini": 112.96,
+       "fin": 113.14
+      }
+     ]
+    },
+    {
+     "texto": "Assad Thomas,",
+     "ini": 113.74,
+     "fin": 114.75,
+     "palabras": [
+      {
+       "w": "Assad",
+       "ini": 113.74,
+       "fin": 114.15
+      },
+      {
+       "w": "Thomas,",
+       "ini": 114.32,
+       "fin": 114.75
+      }
+     ]
+    },
+    {
+     "texto": "al cuidado de otra pasajera.",
+     "ini": 115.06,
+     "fin": 116.57,
+     "palabras": [
+      {
+       "w": "al",
+       "ini": 115.06,
+       "fin": 115.18
+      },
+      {
+       "w": "cuidado",
+       "ini": 115.24,
+       "fin": 115.6
+      },
+      {
+       "w": "de",
+       "ini": 115.6,
+       "fin": 115.76
+      },
+      {
+       "w": "otra",
+       "ini": 115.76,
+       "fin": 116.0
+      },
+      {
+       "w": "pasajera.",
+       "ini": 116.0,
+       "fin": 116.57
+      }
+     ]
+    },
+    {
+     "texto": "Entonces,",
+     "ini": 117.35,
+     "fin": 117.95,
+     "palabras": [
+      {
+       "w": "Entonces,",
+       "ini": 117.35,
+       "fin": 117.95
+      }
+     ]
+    },
+    {
+     "texto": "¿de quién era el bebé de Violet?",
+     "ini": 118.27,
+     "fin": 120.0,
+     "palabras": [
+      {
+       "w": "¿de",
+       "ini": 118.27,
+       "fin": 118.39
+      },
+      {
+       "w": "quién",
+       "ini": 118.39,
+       "fin": 118.71
+      },
+      {
+       "w": "era",
+       "ini": 118.71,
+       "fin": 118.95
+      },
+      {
+       "w": "el",
+       "ini": 118.95,
+       "fin": 119.03
+      },
+      {
+       "w": "bebé",
+       "ini": 119.03,
+       "fin": 119.34
+      },
+      {
+       "w": "de",
+       "ini": 119.35,
+       "fin": 119.43
+      },
+      {
+       "w": "Violet?",
+       "ini": 119.43,
+       "fin": 120.0
+      }
+     ]
+    },
+    {
+     "texto": "Los registros no lo aclaran.",
+     "ini": 120.61,
+     "fin": 122.11,
+     "palabras": [
+      {
+       "w": "Los",
+       "ini": 120.61,
+       "fin": 120.71
+      },
+      {
+       "w": "registros",
+       "ini": 120.71,
+       "fin": 121.33
+      },
+      {
+       "w": "no",
+       "ini": 121.45,
+       "fin": 121.59
+      },
+      {
+       "w": "lo",
+       "ini": 121.59,
+       "fin": 121.75
+      },
+      {
+       "w": "aclaran.",
+       "ini": 121.75,
+       "fin": 122.11
+      }
+     ]
+    },
+    {
+     "texto": "Años después,",
+     "ini": 123.21,
+     "fin": 124.07,
+     "palabras": [
+      {
+       "w": "Años",
+       "ini": 123.21,
+       "fin": 123.5
+      },
+      {
+       "w": "después,",
+       "ini": 123.51,
+       "fin": 124.07
+      }
+     ]
+    },
+    {
+     "texto": "según ella,",
+     "ini": 124.23,
+     "fin": 124.86,
+     "palabras": [
+      {
+       "w": "según",
+       "ini": 124.23,
+       "fin": 124.55
+      },
+      {
+       "w": "ella,",
+       "ini": 124.55,
+       "fin": 124.86
+      }
+     ]
+    },
+    {
+     "texto": "recibe una llamada.",
+     "ini": 125.17,
+     "fin": 126.21,
+     "palabras": [
+      {
+       "w": "recibe",
+       "ini": 125.17,
+       "fin": 125.67
+      },
+      {
+       "w": "una",
+       "ini": 125.67,
+       "fin": 125.91
+      },
+      {
+       "w": "llamada.",
+       "ini": 125.91,
+       "fin": 126.21
+      }
+     ]
+    },
+    {
+     "texto": "Una voz le pregunta si cuidó",
+     "ini": 126.82,
+     "fin": 128.47,
+     "palabras": [
+      {
+       "w": "Una",
+       "ini": 126.82,
+       "fin": 126.88
+      },
+      {
+       "w": "voz",
+       "ini": 126.87,
+       "fin": 127.19
+      },
+      {
+       "w": "le",
+       "ini": 127.19,
+       "fin": 127.35
+      },
+      {
+       "w": "pregunta",
+       "ini": 127.35,
+       "fin": 127.83
+      },
+      {
+       "w": "si",
+       "ini": 127.83,
+       "fin": 127.99
+      },
+      {
+       "w": "cuidó",
+       "ini": 127.99,
+       "fin": 128.47
+      }
+     ]
+    },
+    {
+     "texto": "a un bebé la noche del Titanic.",
+     "ini": 128.47,
+     "fin": 129.96,
+     "palabras": [
+      {
+       "w": "a",
+       "ini": 128.47,
+       "fin": 128.63
+      },
+      {
+       "w": "un",
+       "ini": 128.63,
+       "fin": 128.71
+      },
+      {
+       "w": "bebé",
+       "ini": 128.71,
+       "fin": 129.03
+      },
+      {
+       "w": "la",
+       "ini": 129.03,
+       "fin": 129.19
+      },
+      {
+       "w": "noche",
+       "ini": 129.19,
+       "fin": 129.43
+      },
+      {
+       "w": "del",
+       "ini": 129.43,
+       "fin": 129.59
+      },
+      {
+       "w": "Titanic.",
+       "ini": 129.59,
+       "fin": 129.96
+      }
+     ]
+    },
+    {
+     "texto": "Ella dice que sí.",
+     "ini": 130.81,
+     "fin": 131.68,
+     "palabras": [
+      {
+       "w": "Ella",
+       "ini": 130.81,
+       "fin": 130.95
+      },
+      {
+       "w": "dice",
+       "ini": 130.95,
+       "fin": 131.35
+      },
+      {
+       "w": "que",
+       "ini": 131.35,
+       "fin": 131.59
+      },
+      {
+       "w": "sí.",
+       "ini": 131.59,
+       "fin": 131.68
+      }
+     ]
+    },
+    {
+     "texto": "La voz responde que era ese bebé,",
+     "ini": 132.33,
+     "fin": 134.71,
+     "palabras": [
+      {
+       "w": "La",
+       "ini": 132.33,
+       "fin": 132.47
+      },
+      {
+       "w": "voz",
+       "ini": 132.47,
+       "fin": 132.75
+      },
+      {
+       "w": "responde",
+       "ini": 133.05,
+       "fin": 133.53
+      },
+      {
+       "w": "que",
+       "ini": 133.59,
+       "fin": 133.75
+      },
+      {
+       "w": "era",
+       "ini": 133.75,
+       "fin": 133.96
+      },
+      {
+       "w": "ese",
+       "ini": 134.13,
+       "fin": 134.47
+      },
+      {
+       "w": "bebé,",
+       "ini": 134.47,
+       "fin": 134.71
+      }
+     ]
+    },
+    {
+     "texto": "y cuelga.",
+     "ini": 135.26,
+     "fin": 135.56,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 135.26,
+       "fin": 135.32
+      },
+      {
+       "w": "cuelga.",
+       "ini": 135.27,
+       "fin": 135.56
+      }
+     ]
+    },
+    {
+     "texto": "El historiador que editó sus",
+     "ini": 136.76,
+     "fin": 138.23,
+     "palabras": [
+      {
+       "w": "El",
+       "ini": 136.76,
+       "fin": 136.82
+      },
+      {
+       "w": "historiador",
+       "ini": 136.79,
+       "fin": 137.43
+      },
+      {
+       "w": "que",
+       "ini": 137.43,
+       "fin": 137.59
+      },
+      {
+       "w": "editó",
+       "ini": 137.59,
+       "fin": 138.07
+      },
+      {
+       "w": "sus",
+       "ini": 138.07,
+       "fin": 138.23
+      }
+     ]
+    },
+    {
+     "texto": "memorias sospechó una broma.",
+     "ini": 138.23,
+     "fin": 139.88,
+     "palabras": [
+      {
+       "w": "memorias",
+       "ini": 138.23,
+       "fin": 138.71
+      },
+      {
+       "w": "sospechó",
+       "ini": 138.79,
+       "fin": 139.43
+      },
+      {
+       "w": "una",
+       "ini": 139.43,
+       "fin": 139.59
+      },
+      {
+       "w": "broma.",
+       "ini": 139.59,
+       "fin": 139.88
+      }
+     ]
+    },
+    {
+     "texto": "Violet le aseguró que esa historia",
+     "ini": 140.44,
+     "fin": 142.55,
+     "palabras": [
+      {
+       "w": "Violet",
+       "ini": 140.44,
+       "fin": 140.87
+      },
+      {
+       "w": "le",
+       "ini": 140.87,
+       "fin": 141.03
+      },
+      {
+       "w": "aseguró",
+       "ini": 141.03,
+       "fin": 141.59
+      },
+      {
+       "w": "que",
+       "ini": 141.59,
+       "fin": 141.83
+      },
+      {
+       "w": "esa",
+       "ini": 141.83,
+       "fin": 142.07
+      },
+      {
+       "w": "historia",
+       "ini": 142.07,
+       "fin": 142.55
+      }
+     ]
+    },
+    {
+     "texto": "no se la había contado a nadie.",
+     "ini": 142.55,
+     "fin": 144.08,
+     "palabras": [
+      {
+       "w": "no",
+       "ini": 142.55,
+       "fin": 142.71
+      },
+      {
+       "w": "se",
+       "ini": 142.71,
+       "fin": 142.87
+      },
+      {
+       "w": "la",
+       "ini": 142.87,
+       "fin": 143.11
+      },
+      {
+       "w": "había",
+       "ini": 143.14,
+       "fin": 143.43
+      },
+      {
+       "w": "contado",
+       "ini": 143.43,
+       "fin": 143.83
+      },
+      {
+       "w": "a",
+       "ini": 143.83,
+       "fin": 143.99
+      },
+      {
+       "w": "nadie.",
+       "ini": 143.99,
+       "fin": 144.08
+      }
+     ]
+    },
+    {
+     "texto": "Todavía no se sabe quién llamó.",
+     "ini": 144.81,
+     "fin": 146.54,
+     "palabras": [
+      {
+       "w": "Todavía",
+       "ini": 144.81,
+       "fin": 145.27
+      },
+      {
+       "w": "no",
+       "ini": 145.27,
+       "fin": 145.51
+      },
+      {
+       "w": "se",
+       "ini": 145.51,
+       "fin": 145.67
+      },
+      {
+       "w": "sabe",
+       "ini": 145.67,
+       "fin": 145.99
+      },
+      {
+       "w": "quién",
+       "ini": 145.99,
+       "fin": 146.31
+      },
+      {
+       "w": "llamó.",
+       "ini": 146.31,
+       "fin": 146.54
+      }
+     ]
+    }
+   ]
+  },
+  "03": {
+   "ini": 147.69,
+   "fin": 205.04,
+   "segmentos": [
+    {
+     "texto": "Violet acaba de volver de misa y se sienta a desayunar cuando una explosión sacude el barco.",
+     "ini": 147.69,
+     "fin": 153.29
+    },
+    {
+     "texto": "Es el Britannic, el tercer barco gemelo del Titanic, convertido en hospital de guerra.",
+     "ini": 153.93,
+     "fin": 159.15
+    },
+    {
+     "texto": "Han pasado cuatro años y medio desde el Titanic, y Violet trabaja a bordo como enfermera voluntaria de la Cruz Roja.",
+     "ini": 159.95,
+     "fin": 166.92
+    },
+    {
+     "texto": "El barco acaba de tocar una mina alemana.",
+     "ini": 167.62,
+     "fin": 170.28
+    },
+    {
+     "texto": "Se hunde en menos de una hora.",
+     "ini": 170.78,
+     "fin": 172.63
+    },
+    {
+     "texto": "Antes de salir, Violet agarra su cepillo de dientes, algo que no pudo hacer en el Titanic.",
+     "ini": 173.12,
+     "fin": 178.86
+    },
+    {
+     "texto": "Los botes bajan al agua, pero las hélices del barco siguen girando y los arrastran hacia ellas.",
+     "ini": 179.4,
+     "fin": 185.35
+    },
+    {
+     "texto": "Violet salta del bote.",
+     "ini": 185.81,
+     "fin": 187.2
+    },
+    {
+     "texto": "Según ella, el mar la arrastra bajo el barco, y su cabeza choca contra la quilla.",
+     "ini": 187.71,
+     "fin": 192.56
+    },
+    {
+     "texto": "La rescatan.",
+     "ini": 193.02,
+     "fin": 193.73
+    },
+    {
+     "texto": "De las mil sesenta y seis personas que iban a bordo, mueren treinta.",
+     "ini": 194.26,
+     "fin": 198.07
+    },
+    {
+     "texto": "Violet sobrevive, pero ese golpe en la cabeza le hace algo que no sabrá hasta años después.",
+     "ini": 198.75,
+     "fin": 205.04
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Violet acaba de volver",
+     "ini": 147.69,
+     "fin": 148.95,
+     "palabras": [
+      {
+       "w": "Violet",
+       "ini": 147.69,
+       "fin": 148.13
+      },
+      {
+       "w": "acaba",
+       "ini": 148.15,
+       "fin": 148.47
+      },
+      {
+       "w": "de",
+       "ini": 148.47,
+       "fin": 148.63
+      },
+      {
+       "w": "volver",
+       "ini": 148.63,
+       "fin": 148.95
+      }
+     ]
+    },
+    {
+     "texto": "de misa y se sienta",
+     "ini": 148.95,
+     "fin": 150.23,
+     "palabras": [
+      {
+       "w": "de",
+       "ini": 148.95,
+       "fin": 149.19
+      },
+      {
+       "w": "misa",
+       "ini": 149.19,
+       "fin": 149.52
+      },
+      {
+       "w": "y",
+       "ini": 149.61,
+       "fin": 149.67
+      },
+      {
+       "w": "se",
+       "ini": 149.67,
+       "fin": 149.83
+      },
+      {
+       "w": "sienta",
+       "ini": 149.83,
+       "fin": 150.23
+      }
+     ]
+    },
+    {
+     "texto": "a desayunar cuando una",
+     "ini": 150.23,
+     "fin": 151.59,
+     "palabras": [
+      {
+       "w": "a",
+       "ini": 150.23,
+       "fin": 150.31
+      },
+      {
+       "w": "desayunar",
+       "ini": 150.31,
+       "fin": 151.03
+      },
+      {
+       "w": "cuando",
+       "ini": 151.03,
+       "fin": 151.35
+      },
+      {
+       "w": "una",
+       "ini": 151.35,
+       "fin": 151.59
+      }
+     ]
+    },
+    {
+     "texto": "explosión sacude el barco.",
+     "ini": 151.59,
+     "fin": 153.29,
+     "palabras": [
+      {
+       "w": "explosión",
+       "ini": 151.59,
+       "fin": 152.15
+      },
+      {
+       "w": "sacude",
+       "ini": 152.15,
+       "fin": 152.87
+      },
+      {
+       "w": "el",
+       "ini": 152.87,
+       "fin": 153.03
+      },
+      {
+       "w": "barco.",
+       "ini": 153.03,
+       "fin": 153.29
+      }
+     ]
+    },
+    {
+     "texto": "Es el Britannic,",
+     "ini": 153.93,
+     "fin": 154.79,
+     "palabras": [
+      {
+       "w": "Es",
+       "ini": 153.93,
+       "fin": 154.0
+      },
+      {
+       "w": "el",
+       "ini": 154.0,
+       "fin": 154.16
+      },
+      {
+       "w": "Britannic,",
+       "ini": 154.16,
+       "fin": 154.79
+      }
+     ]
+    },
+    {
+     "texto": "el tercer barco gemelo del Titanic,",
+     "ini": 155.14,
+     "fin": 157.19,
+     "palabras": [
+      {
+       "w": "el",
+       "ini": 155.14,
+       "fin": 155.28
+      },
+      {
+       "w": "tercer",
+       "ini": 155.28,
+       "fin": 155.6
+      },
+      {
+       "w": "barco",
+       "ini": 155.6,
+       "fin": 155.96
+      },
+      {
+       "w": "gemelo",
+       "ini": 156.0,
+       "fin": 156.56
+      },
+      {
+       "w": "del",
+       "ini": 156.56,
+       "fin": 156.72
+      },
+      {
+       "w": "Titanic,",
+       "ini": 156.72,
+       "fin": 157.19
+      }
+     ]
+    },
+    {
+     "texto": "convertido en hospital de guerra.",
+     "ini": 157.51,
+     "fin": 159.15,
+     "palabras": [
+      {
+       "w": "convertido",
+       "ini": 157.51,
+       "fin": 158.08
+      },
+      {
+       "w": "en",
+       "ini": 158.08,
+       "fin": 158.24
+      },
+      {
+       "w": "hospital",
+       "ini": 158.24,
+       "fin": 158.72
+      },
+      {
+       "w": "de",
+       "ini": 158.72,
+       "fin": 158.88
+      },
+      {
+       "w": "guerra.",
+       "ini": 158.88,
+       "fin": 159.15
+      }
+     ]
+    },
+    {
+     "texto": "Han pasado cuatro años",
+     "ini": 159.95,
+     "fin": 161.2,
+     "palabras": [
+      {
+       "w": "Han",
+       "ini": 159.95,
+       "fin": 160.08
+      },
+      {
+       "w": "pasado",
+       "ini": 160.08,
+       "fin": 160.49
+      },
+      {
+       "w": "cuatro",
+       "ini": 160.59,
+       "fin": 160.96
+      },
+      {
+       "w": "años",
+       "ini": 160.96,
+       "fin": 161.2
+      }
+     ]
+    },
+    {
+     "texto": "y medio desde el Titanic,",
+     "ini": 161.2,
+     "fin": 162.61,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 161.2,
+       "fin": 161.36
+      },
+      {
+       "w": "medio",
+       "ini": 161.36,
+       "fin": 161.68
+      },
+      {
+       "w": "desde",
+       "ini": 161.68,
+       "fin": 161.92
+      },
+      {
+       "w": "el",
+       "ini": 161.92,
+       "fin": 162.06
+      },
+      {
+       "w": "Titanic,",
+       "ini": 162.1,
+       "fin": 162.61
+      }
+     ]
+    },
+    {
+     "texto": "y Violet trabaja a bordo",
+     "ini": 163.0,
+     "fin": 164.7,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 163.0,
+       "fin": 163.06
+      },
+      {
+       "w": "Violet",
+       "ini": 163.04,
+       "fin": 163.5
+      },
+      {
+       "w": "trabaja",
+       "ini": 163.84,
+       "fin": 164.24
+      },
+      {
+       "w": "a",
+       "ini": 164.24,
+       "fin": 164.4
+      },
+      {
+       "w": "bordo",
+       "ini": 164.4,
+       "fin": 164.7
+      }
+     ]
+    },
+    {
+     "texto": "como enfermera voluntaria",
+     "ini": 164.76,
+     "fin": 166.0,
+     "palabras": [
+      {
+       "w": "como",
+       "ini": 164.76,
+       "fin": 164.88
+      },
+      {
+       "w": "enfermera",
+       "ini": 164.88,
+       "fin": 165.52
+      },
+      {
+       "w": "voluntaria",
+       "ini": 165.52,
+       "fin": 166.0
+      }
+     ]
+    },
+    {
+     "texto": "de la Cruz Roja.",
+     "ini": 166.0,
+     "fin": 166.92,
+     "palabras": [
+      {
+       "w": "de",
+       "ini": 166.0,
+       "fin": 166.08
+      },
+      {
+       "w": "la",
+       "ini": 166.08,
+       "fin": 166.24
+      },
+      {
+       "w": "Cruz",
+       "ini": 166.24,
+       "fin": 166.64
+      },
+      {
+       "w": "Roja.",
+       "ini": 166.64,
+       "fin": 166.92
+      }
+     ]
+    },
+    {
+     "texto": "El barco acaba de tocar",
+     "ini": 167.62,
+     "fin": 169.18,
+     "palabras": [
+      {
+       "w": "El",
+       "ini": 167.62,
+       "fin": 167.74
+      },
+      {
+       "w": "barco",
+       "ini": 167.74,
+       "fin": 168.21
+      },
+      {
+       "w": "acaba",
+       "ini": 168.26,
+       "fin": 168.62
+      },
+      {
+       "w": "de",
+       "ini": 168.62,
+       "fin": 168.78
+      },
+      {
+       "w": "tocar",
+       "ini": 168.78,
+       "fin": 169.18
+      }
+     ]
+    },
+    {
+     "texto": "una mina alemana.",
+     "ini": 169.18,
+     "fin": 170.28,
+     "palabras": [
+      {
+       "w": "una",
+       "ini": 169.18,
+       "fin": 169.5
+      },
+      {
+       "w": "mina",
+       "ini": 169.5,
+       "fin": 169.82
+      },
+      {
+       "w": "alemana.",
+       "ini": 169.82,
+       "fin": 170.28
+      }
+     ]
+    },
+    {
+     "texto": "Se hunde en menos de una hora.",
+     "ini": 170.78,
+     "fin": 172.63,
+     "palabras": [
+      {
+       "w": "Se",
+       "ini": 170.78,
+       "fin": 170.94
+      },
+      {
+       "w": "hunde",
+       "ini": 170.94,
+       "fin": 171.5
+      },
+      {
+       "w": "en",
+       "ini": 171.5,
+       "fin": 171.82
+      },
+      {
+       "w": "menos",
+       "ini": 171.82,
+       "fin": 172.06
+      },
+      {
+       "w": "de",
+       "ini": 172.06,
+       "fin": 172.3
+      },
+      {
+       "w": "una",
+       "ini": 172.3,
+       "fin": 172.54
+      },
+      {
+       "w": "hora.",
+       "ini": 172.54,
+       "fin": 172.63
+      }
+     ]
+    },
+    {
+     "texto": "Antes de salir,",
+     "ini": 173.12,
+     "fin": 173.96,
+     "palabras": [
+      {
+       "w": "Antes",
+       "ini": 173.12,
+       "fin": 173.34
+      },
+      {
+       "w": "de",
+       "ini": 173.34,
+       "fin": 173.5
+      },
+      {
+       "w": "salir,",
+       "ini": 173.5,
+       "fin": 173.96
+      }
+     ]
+    },
+    {
+     "texto": "Violet agarra su",
+     "ini": 174.21,
+     "fin": 175.26,
+     "palabras": [
+      {
+       "w": "Violet",
+       "ini": 174.21,
+       "fin": 174.64
+      },
+      {
+       "w": "agarra",
+       "ini": 174.7,
+       "fin": 175.1
+      },
+      {
+       "w": "su",
+       "ini": 175.1,
+       "fin": 175.26
+      }
+     ]
+    },
+    {
+     "texto": "cepillo de dientes,",
+     "ini": 175.26,
+     "fin": 176.32,
+     "palabras": [
+      {
+       "w": "cepillo",
+       "ini": 175.26,
+       "fin": 175.74
+      },
+      {
+       "w": "de",
+       "ini": 175.74,
+       "fin": 175.9
+      },
+      {
+       "w": "dientes,",
+       "ini": 175.9,
+       "fin": 176.32
+      }
+     ]
+    },
+    {
+     "texto": "algo que no pudo",
+     "ini": 176.76,
+     "fin": 177.82,
+     "palabras": [
+      {
+       "w": "algo",
+       "ini": 176.76,
+       "fin": 177.02
+      },
+      {
+       "w": "que",
+       "ini": 177.02,
+       "fin": 177.26
+      },
+      {
+       "w": "no",
+       "ini": 177.26,
+       "fin": 177.42
+      },
+      {
+       "w": "pudo",
+       "ini": 177.42,
+       "fin": 177.82
+      }
+     ]
+    },
+    {
+     "texto": "hacer en el Titanic.",
+     "ini": 177.82,
+     "fin": 178.86,
+     "palabras": [
+      {
+       "w": "hacer",
+       "ini": 177.82,
+       "fin": 177.98
+      },
+      {
+       "w": "en",
+       "ini": 177.98,
+       "fin": 178.14
+      },
+      {
+       "w": "el",
+       "ini": 178.14,
+       "fin": 178.3
+      },
+      {
+       "w": "Titanic.",
+       "ini": 178.3,
+       "fin": 178.86
+      }
+     ]
+    },
+    {
+     "texto": "Los botes bajan al agua,",
+     "ini": 179.4,
+     "fin": 180.82,
+     "palabras": [
+      {
+       "w": "Los",
+       "ini": 179.4,
+       "fin": 179.5
+      },
+      {
+       "w": "botes",
+       "ini": 179.5,
+       "fin": 179.98
+      },
+      {
+       "w": "bajan",
+       "ini": 179.98,
+       "fin": 180.46
+      },
+      {
+       "w": "al",
+       "ini": 180.46,
+       "fin": 180.62
+      },
+      {
+       "w": "agua,",
+       "ini": 180.62,
+       "fin": 180.82
+      }
+     ]
+    },
+    {
+     "texto": "pero las hélices",
+     "ini": 181.24,
+     "fin": 182.14,
+     "palabras": [
+      {
+       "w": "pero",
+       "ini": 181.24,
+       "fin": 181.34
+      },
+      {
+       "w": "las",
+       "ini": 181.34,
+       "fin": 181.58
+      },
+      {
+       "w": "hélices",
+       "ini": 181.58,
+       "fin": 182.14
+      }
+     ]
+    },
+    {
+     "texto": "del barco siguen girando",
+     "ini": 182.14,
+     "fin": 183.66,
+     "palabras": [
+      {
+       "w": "del",
+       "ini": 182.14,
+       "fin": 182.3
+      },
+      {
+       "w": "barco",
+       "ini": 182.3,
+       "fin": 182.7
+      },
+      {
+       "w": "siguen",
+       "ini": 182.7,
+       "fin": 183.1
+      },
+      {
+       "w": "girando",
+       "ini": 183.1,
+       "fin": 183.66
+      }
+     ]
+    },
+    {
+     "texto": "y los arrastran hacia ellas.",
+     "ini": 183.66,
+     "fin": 185.35,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 183.66,
+       "fin": 183.82
+      },
+      {
+       "w": "los",
+       "ini": 183.82,
+       "fin": 183.98
+      },
+      {
+       "w": "arrastran",
+       "ini": 183.98,
+       "fin": 184.62
+      },
+      {
+       "w": "hacia",
+       "ini": 184.62,
+       "fin": 184.94
+      },
+      {
+       "w": "ellas.",
+       "ini": 184.94,
+       "fin": 185.35
+      }
+     ]
+    },
+    {
+     "texto": "Violet salta del bote.",
+     "ini": 185.81,
+     "fin": 187.2,
+     "palabras": [
+      {
+       "w": "Violet",
+       "ini": 185.81,
+       "fin": 186.38
+      },
+      {
+       "w": "salta",
+       "ini": 186.38,
+       "fin": 186.7
+      },
+      {
+       "w": "del",
+       "ini": 186.7,
+       "fin": 186.92
+      },
+      {
+       "w": "bote.",
+       "ini": 186.94,
+       "fin": 187.2
+      }
+     ]
+    },
+    {
+     "texto": "Según ella,",
+     "ini": 187.71,
+     "fin": 188.38,
+     "palabras": [
+      {
+       "w": "Según",
+       "ini": 187.71,
+       "fin": 188.035
+      },
+      {
+       "w": "ella,",
+       "ini": 188.035,
+       "fin": 188.38
+      }
+     ]
+    },
+    {
+     "texto": "el mar la arrastra bajo el barco,",
+     "ini": 188.53,
+     "fin": 190.37,
+     "palabras": [
+      {
+       "w": "el",
+       "ini": 188.53,
+       "fin": 188.64
+      },
+      {
+       "w": "mar",
+       "ini": 188.64,
+       "fin": 188.88
+      },
+      {
+       "w": "la",
+       "ini": 188.88,
+       "fin": 189.12
+      },
+      {
+       "w": "arrastra",
+       "ini": 189.12,
+       "fin": 189.76
+      },
+      {
+       "w": "bajo",
+       "ini": 189.76,
+       "fin": 190.0
+      },
+      {
+       "w": "el",
+       "ini": 190.0,
+       "fin": 190.08
+      },
+      {
+       "w": "barco,",
+       "ini": 190.08,
+       "fin": 190.37
+      }
+     ]
+    },
+    {
+     "texto": "y su cabeza choca contra la quilla.",
+     "ini": 190.71,
+     "fin": 192.56,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 190.71,
+       "fin": 190.77
+      },
+      {
+       "w": "su",
+       "ini": 190.72,
+       "fin": 190.88
+      },
+      {
+       "w": "cabeza",
+       "ini": 190.88,
+       "fin": 191.28
+      },
+      {
+       "w": "choca",
+       "ini": 191.28,
+       "fin": 191.81
+      },
+      {
+       "w": "contra",
+       "ini": 191.84,
+       "fin": 192.08
+      },
+      {
+       "w": "la",
+       "ini": 192.08,
+       "fin": 192.21
+      },
+      {
+       "w": "quilla.",
+       "ini": 192.26,
+       "fin": 192.56
+      }
+     ]
+    },
+    {
+     "texto": "La rescatan.",
+     "ini": 193.02,
+     "fin": 193.73,
+     "palabras": [
+      {
+       "w": "La",
+       "ini": 193.02,
+       "fin": 193.12
+      },
+      {
+       "w": "rescatan.",
+       "ini": 193.12,
+       "fin": 193.73
+      }
+     ]
+    },
+    {
+     "texto": "De las mil sesenta y seis",
+     "ini": 194.26,
+     "fin": 195.7,
+     "palabras": [
+      {
+       "w": "De",
+       "ini": 194.26,
+       "fin": 194.4
+      },
+      {
+       "w": "las",
+       "ini": 194.4,
+       "fin": 194.56
+      },
+      {
+       "w": "mil",
+       "ini": 194.56,
+       "fin": 194.96
+      },
+      {
+       "w": "sesenta",
+       "ini": 194.96,
+       "fin": 195.36
+      },
+      {
+       "w": "y",
+       "ini": 195.36,
+       "fin": 195.44
+      },
+      {
+       "w": "seis",
+       "ini": 195.44,
+       "fin": 195.7
+      }
+     ]
+    },
+    {
+     "texto": "personas que iban a bordo,",
+     "ini": 195.76,
+     "fin": 197.13,
+     "palabras": [
+      {
+       "w": "personas",
+       "ini": 195.76,
+       "fin": 196.08
+      },
+      {
+       "w": "que",
+       "ini": 196.08,
+       "fin": 196.32
+      },
+      {
+       "w": "iban",
+       "ini": 196.32,
+       "fin": 196.72
+      },
+      {
+       "w": "a",
+       "ini": 196.72,
+       "fin": 196.8
+      },
+      {
+       "w": "bordo,",
+       "ini": 196.8,
+       "fin": 197.13
+      }
+     ]
+    },
+    {
+     "texto": "mueren treinta.",
+     "ini": 197.36,
+     "fin": 198.07,
+     "palabras": [
+      {
+       "w": "mueren",
+       "ini": 197.36,
+       "fin": 197.84
+      },
+      {
+       "w": "treinta.",
+       "ini": 197.84,
+       "fin": 198.07
+      }
+     ]
+    },
+    {
+     "texto": "Violet sobrevive,",
+     "ini": 198.75,
+     "fin": 199.83,
+     "palabras": [
+      {
+       "w": "Violet",
+       "ini": 198.75,
+       "fin": 199.36
+      },
+      {
+       "w": "sobrevive,",
+       "ini": 199.36,
+       "fin": 199.83
+      }
+     ]
+    },
+    {
+     "texto": "pero ese golpe en la cabeza",
+     "ini": 200.28,
+     "fin": 201.76,
+     "palabras": [
+      {
+       "w": "pero",
+       "ini": 200.28,
+       "fin": 200.4
+      },
+      {
+       "w": "ese",
+       "ini": 200.4,
+       "fin": 200.72
+      },
+      {
+       "w": "golpe",
+       "ini": 200.72,
+       "fin": 201.12
+      },
+      {
+       "w": "en",
+       "ini": 201.12,
+       "fin": 201.2
+      },
+      {
+       "w": "la",
+       "ini": 201.2,
+       "fin": 201.36
+      },
+      {
+       "w": "cabeza",
+       "ini": 201.36,
+       "fin": 201.76
+      }
+     ]
+    },
+    {
+     "texto": "le hace algo que no sabrá",
+     "ini": 201.76,
+     "fin": 203.6,
+     "palabras": [
+      {
+       "w": "le",
+       "ini": 201.76,
+       "fin": 202.0
+      },
+      {
+       "w": "hace",
+       "ini": 202.0,
+       "fin": 202.32
+      },
+      {
+       "w": "algo",
+       "ini": 202.32,
+       "fin": 202.58
+      },
+      {
+       "w": "que",
+       "ini": 202.66,
+       "fin": 202.88
+      },
+      {
+       "w": "no",
+       "ini": 202.88,
+       "fin": 203.12
+      },
+      {
+       "w": "sabrá",
+       "ini": 203.12,
+       "fin": 203.6
+      }
+     ]
+    },
+    {
+     "texto": "hasta años después.",
+     "ini": 203.6,
+     "fin": 205.04,
+     "palabras": [
+      {
+       "w": "hasta",
+       "ini": 203.6,
+       "fin": 204.08
+      },
+      {
+       "w": "años",
+       "ini": 204.08,
+       "fin": 204.48
+      },
+      {
+       "w": "después.",
+       "ini": 204.48,
+       "fin": 205.04
+      }
+     ]
+    }
+   ]
+  },
+  "04": {
+   "ini": 205.52,
+   "fin": 281.99,
+   "segmentos": [
+    {
+     "texto": "En mil novecientos setenta, un historiador visita a Violet en su casa.",
+     "ini": 205.52,
+     "fin": 209.51
+    },
+    {
+     "texto": "Ve algo que no entiende: ella está casi calva y lleva peluca.",
+     "ini": 210.11,
+     "fin": 214.63
+    },
+    {
+     "texto": "Años después, él entendería por qué: era la secuela de aquella noche en el Britannic.",
+     "ini": 215.19,
+     "fin": 220.55
+    },
+    {
+     "texto": "Según cuenta ella misma, por unos dolores de cabeza, su médico descubrió que alguna vez se había fracturado el cráneo.",
+     "ini": 221.29,
+     "fin": 227.76
+    },
+    {
+     "texto": "Después de dos naufragios y un golpe así, lo lógico era no volver a pisar un barco.",
+     "ini": 228.39,
+     "fin": 233.66
+    },
+    {
+     "texto": "Violet volvió, y trabajó en barcos durante décadas.",
+     "ini": 234.16,
+     "fin": 237.71
+    },
+    {
+     "texto": "Dio dos vueltas al mundo en cruceros.",
+     "ini": 238.09,
+     "fin": 240.25
+    },
+    {
+     "texto": "Su último trabajo fue en una ruta a Sudamérica, el continente donde nació.",
+     "ini": 240.71,
+     "fin": 245.03
+    },
+    {
+     "texto": "Se retiró en mil novecientos cincuenta, con cuarenta y dos años de mar.",
+     "ini": 245.52,
+     "fin": 249.64
+    },
+    {
+     "texto": "Hay quien la llama la mujer con peor suerte del mundo, y quien dice que con la mejor.",
+     "ini": 250.14,
+     "fin": 255.28
+    },
+    {
+     "texto": "Pero Violet dejó otra explicación en sus memorias: después del Titanic, tenía que volver enseguida o perdería el valor.",
+     "ini": 255.8,
+     "fin": 263.7
+    },
+    {
+     "texto": "Y desde los veintiún años, era ella quien mantenía a su familia.",
+     "ini": 264.09,
+     "fin": 267.46
+    },
+    {
+     "texto": "Terminó criando gallinas en el campo.",
+     "ini": 268.13,
+     "fin": 269.87
+    },
+    {
+     "texto": "Sus memorias se publicaron en mil novecientos noventa y siete, veintiséis años después de su muerte.",
+     "ini": 270.47,
+     "fin": 276.06
+    },
+    {
+     "texto": "Todos hablan de suerte.",
+     "ini": 276.75,
+     "fin": 277.79
+    },
+    {
+     "texto": "Ella escribió otra cosa: necesitaba el trabajo.",
+     "ini": 278.54,
+     "fin": 281.99
+    }
+   ],
+   "subs": [
+    {
+     "texto": "En mil novecientos setenta,",
+     "ini": 205.52,
+     "fin": 206.97,
+     "palabras": [
+      {
+       "w": "En",
+       "ini": 205.52,
+       "fin": 205.59
+      },
+      {
+       "w": "mil",
+       "ini": 205.59,
+       "fin": 205.77
+      },
+      {
+       "w": "novecientos",
+       "ini": 205.77,
+       "fin": 206.49
+      },
+      {
+       "w": "setenta,",
+       "ini": 206.49,
+       "fin": 206.97
+      }
+     ]
+    },
+    {
+     "texto": "un historiador visita",
+     "ini": 207.16,
+     "fin": 208.31,
+     "palabras": [
+      {
+       "w": "un",
+       "ini": 207.16,
+       "fin": 207.27
+      },
+      {
+       "w": "historiador",
+       "ini": 207.27,
+       "fin": 207.83
+      },
+      {
+       "w": "visita",
+       "ini": 207.83,
+       "fin": 208.31
+      }
+     ]
+    },
+    {
+     "texto": "a Violet en su casa.",
+     "ini": 208.31,
+     "fin": 209.51,
+     "palabras": [
+      {
+       "w": "a",
+       "ini": 208.31,
+       "fin": 208.47
+      },
+      {
+       "w": "Violet",
+       "ini": 208.47,
+       "fin": 209.11
+      },
+      {
+       "w": "en",
+       "ini": 209.11,
+       "fin": 209.19
+      },
+      {
+       "w": "su",
+       "ini": 209.19,
+       "fin": 209.35
+      },
+      {
+       "w": "casa.",
+       "ini": 209.35,
+       "fin": 209.51
+      }
+     ]
+    },
+    {
+     "texto": "Ve algo que no entiende:",
+     "ini": 210.11,
+     "fin": 211.52,
+     "palabras": [
+      {
+       "w": "Ve",
+       "ini": 210.11,
+       "fin": 210.31
+      },
+      {
+       "w": "algo",
+       "ini": 210.31,
+       "fin": 210.57
+      },
+      {
+       "w": "que",
+       "ini": 210.65,
+       "fin": 210.87
+      },
+      {
+       "w": "no",
+       "ini": 210.87,
+       "fin": 211.11
+      },
+      {
+       "w": "entiende:",
+       "ini": 211.11,
+       "fin": 211.52
+      }
+     ]
+    },
+    {
+     "texto": "ella está casi calva y lleva peluca.",
+     "ini": 212.16,
+     "fin": 214.63,
+     "palabras": [
+      {
+       "w": "ella",
+       "ini": 212.16,
+       "fin": 212.44
+      },
+      {
+       "w": "está",
+       "ini": 212.5,
+       "fin": 212.6
+      },
+      {
+       "w": "casi",
+       "ini": 212.77,
+       "fin": 213.08
+      },
+      {
+       "w": "calva",
+       "ini": 213.16,
+       "fin": 213.58
+      },
+      {
+       "w": "y",
+       "ini": 213.74,
+       "fin": 213.8
+      },
+      {
+       "w": "lleva",
+       "ini": 213.75,
+       "fin": 214.14
+      },
+      {
+       "w": "peluca.",
+       "ini": 214.18,
+       "fin": 214.63
+      }
+     ]
+    },
+    {
+     "texto": "Años después,",
+     "ini": 215.19,
+     "fin": 216.07,
+     "palabras": [
+      {
+       "w": "Años",
+       "ini": 215.19,
+       "fin": 215.5
+      },
+      {
+       "w": "después,",
+       "ini": 215.51,
+       "fin": 216.07
+      }
+     ]
+    },
+    {
+     "texto": "él entendería por qué:",
+     "ini": 216.23,
+     "fin": 217.44,
+     "palabras": [
+      {
+       "w": "él",
+       "ini": 216.23,
+       "fin": 216.39
+      },
+      {
+       "w": "entendería",
+       "ini": 216.39,
+       "fin": 217.11
+      },
+      {
+       "w": "por",
+       "ini": 217.11,
+       "fin": 217.35
+      },
+      {
+       "w": "qué:",
+       "ini": 217.35,
+       "fin": 217.44
+      }
+     ]
+    },
+    {
+     "texto": "era la secuela de aquella",
+     "ini": 218.01,
+     "fin": 219.59,
+     "palabras": [
+      {
+       "w": "era",
+       "ini": 218.01,
+       "fin": 218.23
+      },
+      {
+       "w": "la",
+       "ini": 218.23,
+       "fin": 218.39
+      },
+      {
+       "w": "secuela",
+       "ini": 218.39,
+       "fin": 218.92
+      },
+      {
+       "w": "de",
+       "ini": 218.95,
+       "fin": 219.09
+      },
+      {
+       "w": "aquella",
+       "ini": 219.21,
+       "fin": 219.59
+      }
+     ]
+    },
+    {
+     "texto": "noche en el Britannic.",
+     "ini": 219.59,
+     "fin": 220.55,
+     "palabras": [
+      {
+       "w": "noche",
+       "ini": 219.59,
+       "fin": 219.9
+      },
+      {
+       "w": "en",
+       "ini": 219.91,
+       "fin": 219.99
+      },
+      {
+       "w": "el",
+       "ini": 219.99,
+       "fin": 220.15
+      },
+      {
+       "w": "Britannic.",
+       "ini": 220.15,
+       "fin": 220.55
+      }
+     ]
+    },
+    {
+     "texto": "Según cuenta ella misma,",
+     "ini": 221.29,
+     "fin": 222.69,
+     "palabras": [
+      {
+       "w": "Según",
+       "ini": 221.29,
+       "fin": 221.55
+      },
+      {
+       "w": "cuenta",
+       "ini": 221.55,
+       "fin": 222.03
+      },
+      {
+       "w": "ella",
+       "ini": 222.03,
+       "fin": 222.35
+      },
+      {
+       "w": "misma,",
+       "ini": 222.35,
+       "fin": 222.69
+      }
+     ]
+    },
+    {
+     "texto": "por unos dolores de cabeza,",
+     "ini": 222.94,
+     "fin": 224.31,
+     "palabras": [
+      {
+       "w": "por",
+       "ini": 222.94,
+       "fin": 223.07
+      },
+      {
+       "w": "unos",
+       "ini": 223.07,
+       "fin": 223.26
+      },
+      {
+       "w": "dolores",
+       "ini": 223.31,
+       "fin": 223.66
+      },
+      {
+       "w": "de",
+       "ini": 223.71,
+       "fin": 223.87
+      },
+      {
+       "w": "cabeza,",
+       "ini": 223.87,
+       "fin": 224.31
+      }
+     ]
+    },
+    {
+     "texto": "su médico descubrió",
+     "ini": 224.47,
+     "fin": 225.54,
+     "palabras": [
+      {
+       "w": "su",
+       "ini": 224.47,
+       "fin": 224.59
+      },
+      {
+       "w": "médico",
+       "ini": 224.59,
+       "fin": 224.99
+      },
+      {
+       "w": "descubrió",
+       "ini": 224.99,
+       "fin": 225.54
+      }
+     ]
+    },
+    {
+     "texto": "que alguna vez se había",
+     "ini": 225.58,
+     "fin": 226.75,
+     "palabras": [
+      {
+       "w": "que",
+       "ini": 225.58,
+       "fin": 225.79
+      },
+      {
+       "w": "alguna",
+       "ini": 225.79,
+       "fin": 226.11
+      },
+      {
+       "w": "vez",
+       "ini": 226.11,
+       "fin": 226.35
+      },
+      {
+       "w": "se",
+       "ini": 226.35,
+       "fin": 226.51
+      },
+      {
+       "w": "había",
+       "ini": 226.51,
+       "fin": 226.75
+      }
+     ]
+    },
+    {
+     "texto": "fracturado el cráneo.",
+     "ini": 226.75,
+     "fin": 227.76,
+     "palabras": [
+      {
+       "w": "fracturado",
+       "ini": 226.75,
+       "fin": 227.47
+      },
+      {
+       "w": "el",
+       "ini": 227.47,
+       "fin": 227.55
+      },
+      {
+       "w": "cráneo.",
+       "ini": 227.55,
+       "fin": 227.76
+      }
+     ]
+    },
+    {
+     "texto": "Después de dos naufragios",
+     "ini": 228.39,
+     "fin": 229.95,
+     "palabras": [
+      {
+       "w": "Después",
+       "ini": 228.39,
+       "fin": 228.75
+      },
+      {
+       "w": "de",
+       "ini": 228.75,
+       "fin": 228.91
+      },
+      {
+       "w": "dos",
+       "ini": 228.91,
+       "fin": 229.15
+      },
+      {
+       "w": "naufragios",
+       "ini": 229.15,
+       "fin": 229.95
+      }
+     ]
+    },
+    {
+     "texto": "y un golpe así,",
+     "ini": 229.95,
+     "fin": 230.98,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 229.95,
+       "fin": 230.11
+      },
+      {
+       "w": "un",
+       "ini": 230.11,
+       "fin": 230.27
+      },
+      {
+       "w": "golpe",
+       "ini": 230.27,
+       "fin": 230.67
+      },
+      {
+       "w": "así,",
+       "ini": 230.67,
+       "fin": 230.98
+      }
+     ]
+    },
+    {
+     "texto": "lo lógico era no volver",
+     "ini": 231.35,
+     "fin": 232.75,
+     "palabras": [
+      {
+       "w": "lo",
+       "ini": 231.35,
+       "fin": 231.47
+      },
+      {
+       "w": "lógico",
+       "ini": 231.47,
+       "fin": 231.95
+      },
+      {
+       "w": "era",
+       "ini": 231.95,
+       "fin": 232.19
+      },
+      {
+       "w": "no",
+       "ini": 232.19,
+       "fin": 232.35
+      },
+      {
+       "w": "volver",
+       "ini": 232.35,
+       "fin": 232.75
+      }
+     ]
+    },
+    {
+     "texto": "a pisar un barco.",
+     "ini": 232.75,
+     "fin": 233.66,
+     "palabras": [
+      {
+       "w": "a",
+       "ini": 232.75,
+       "fin": 232.91
+      },
+      {
+       "w": "pisar",
+       "ini": 232.91,
+       "fin": 233.31
+      },
+      {
+       "w": "un",
+       "ini": 233.31,
+       "fin": 233.39
+      },
+      {
+       "w": "barco.",
+       "ini": 233.39,
+       "fin": 233.66
+      }
+     ]
+    },
+    {
+     "texto": "Violet volvió,",
+     "ini": 234.16,
+     "fin": 235.16,
+     "palabras": [
+      {
+       "w": "Violet",
+       "ini": 234.16,
+       "fin": 234.78
+      },
+      {
+       "w": "volvió,",
+       "ini": 234.78,
+       "fin": 235.16
+      }
+     ]
+    },
+    {
+     "texto": "y trabajó en barcos",
+     "ini": 235.58,
+     "fin": 236.7,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 235.58,
+       "fin": 235.66
+      },
+      {
+       "w": "trabajó",
+       "ini": 235.68,
+       "fin": 236.06
+      },
+      {
+       "w": "en",
+       "ini": 236.06,
+       "fin": 236.22
+      },
+      {
+       "w": "barcos",
+       "ini": 236.22,
+       "fin": 236.7
+      }
+     ]
+    },
+    {
+     "texto": "durante décadas.",
+     "ini": 236.7,
+     "fin": 237.71,
+     "palabras": [
+      {
+       "w": "durante",
+       "ini": 236.7,
+       "fin": 237.06
+      },
+      {
+       "w": "décadas.",
+       "ini": 237.13,
+       "fin": 237.71
+      }
+     ]
+    },
+    {
+     "texto": "Dio dos vueltas",
+     "ini": 238.09,
+     "fin": 239.1,
+     "palabras": [
+      {
+       "w": "Dio",
+       "ini": 238.09,
+       "fin": 238.38
+      },
+      {
+       "w": "dos",
+       "ini": 238.38,
+       "fin": 238.62
+      },
+      {
+       "w": "vueltas",
+       "ini": 238.62,
+       "fin": 239.1
+      }
+     ]
+    },
+    {
+     "texto": "al mundo en cruceros.",
+     "ini": 239.1,
+     "fin": 240.25,
+     "palabras": [
+      {
+       "w": "al",
+       "ini": 239.1,
+       "fin": 239.26
+      },
+      {
+       "w": "mundo",
+       "ini": 239.26,
+       "fin": 239.5
+      },
+      {
+       "w": "en",
+       "ini": 239.5,
+       "fin": 239.66
+      },
+      {
+       "w": "cruceros.",
+       "ini": 239.66,
+       "fin": 240.25
+      }
+     ]
+    },
+    {
+     "texto": "Su último trabajo fue",
+     "ini": 240.71,
+     "fin": 241.9,
+     "palabras": [
+      {
+       "w": "Su",
+       "ini": 240.71,
+       "fin": 240.86
+      },
+      {
+       "w": "último",
+       "ini": 240.86,
+       "fin": 241.23
+      },
+      {
+       "w": "trabajo",
+       "ini": 241.26,
+       "fin": 241.62
+      },
+      {
+       "w": "fue",
+       "ini": 241.66,
+       "fin": 241.9
+      }
+     ]
+    },
+    {
+     "texto": "en una ruta a Sudamérica,",
+     "ini": 241.9,
+     "fin": 243.35,
+     "palabras": [
+      {
+       "w": "en",
+       "ini": 241.9,
+       "fin": 242.06
+      },
+      {
+       "w": "una",
+       "ini": 242.06,
+       "fin": 242.3
+      },
+      {
+       "w": "ruta",
+       "ini": 242.3,
+       "fin": 242.62
+      },
+      {
+       "w": "a",
+       "ini": 242.62,
+       "fin": 242.7
+      },
+      {
+       "w": "Sudamérica,",
+       "ini": 242.7,
+       "fin": 243.35
+      }
+     ]
+    },
+    {
+     "texto": "el continente donde nació.",
+     "ini": 243.74,
+     "fin": 245.03,
+     "palabras": [
+      {
+       "w": "el",
+       "ini": 243.74,
+       "fin": 243.9
+      },
+      {
+       "w": "continente",
+       "ini": 243.9,
+       "fin": 244.46
+      },
+      {
+       "w": "donde",
+       "ini": 244.46,
+       "fin": 244.7
+      },
+      {
+       "w": "nació.",
+       "ini": 244.7,
+       "fin": 245.03
+      }
+     ]
+    },
+    {
+     "texto": "Se retiró en mil",
+     "ini": 245.52,
+     "fin": 246.49,
+     "palabras": [
+      {
+       "w": "Se",
+       "ini": 245.52,
+       "fin": 245.58
+      },
+      {
+       "w": "retiró",
+       "ini": 245.58,
+       "fin": 246.14
+      },
+      {
+       "w": "en",
+       "ini": 246.14,
+       "fin": 246.3
+      },
+      {
+       "w": "mil",
+       "ini": 246.3,
+       "fin": 246.49
+      }
+     ]
+    },
+    {
+     "texto": "novecientos cincuenta,",
+     "ini": 246.49,
+     "fin": 247.58,
+     "palabras": [
+      {
+       "w": "novecientos",
+       "ini": 246.49,
+       "fin": 247.23
+      },
+      {
+       "w": "cincuenta,",
+       "ini": 247.25,
+       "fin": 247.58
+      }
+     ]
+    },
+    {
+     "texto": "con cuarenta y dos años de mar.",
+     "ini": 247.82,
+     "fin": 249.64,
+     "palabras": [
+      {
+       "w": "con",
+       "ini": 247.82,
+       "fin": 248.06
+      },
+      {
+       "w": "cuarenta",
+       "ini": 248.06,
+       "fin": 248.53
+      },
+      {
+       "w": "y",
+       "ini": 248.59,
+       "fin": 248.7
+      },
+      {
+       "w": "dos",
+       "ini": 248.7,
+       "fin": 248.86
+      },
+      {
+       "w": "años",
+       "ini": 248.86,
+       "fin": 249.18
+      },
+      {
+       "w": "de",
+       "ini": 249.18,
+       "fin": 249.42
+      },
+      {
+       "w": "mar.",
+       "ini": 249.42,
+       "fin": 249.64
+      }
+     ]
+    },
+    {
+     "texto": "Hay quien la llama la mujer",
+     "ini": 250.14,
+     "fin": 251.74,
+     "palabras": [
+      {
+       "w": "Hay",
+       "ini": 250.14,
+       "fin": 250.29
+      },
+      {
+       "w": "quien",
+       "ini": 250.32,
+       "fin": 250.54
+      },
+      {
+       "w": "la",
+       "ini": 250.54,
+       "fin": 250.7
+      },
+      {
+       "w": "llama",
+       "ini": 250.7,
+       "fin": 251.18
+      },
+      {
+       "w": "la",
+       "ini": 251.18,
+       "fin": 251.34
+      },
+      {
+       "w": "mujer",
+       "ini": 251.34,
+       "fin": 251.74
+      }
+     ]
+    },
+    {
+     "texto": "con peor suerte del mundo,",
+     "ini": 251.74,
+     "fin": 253.24,
+     "palabras": [
+      {
+       "w": "con",
+       "ini": 251.74,
+       "fin": 251.98
+      },
+      {
+       "w": "peor",
+       "ini": 251.98,
+       "fin": 252.3
+      },
+      {
+       "w": "suerte",
+       "ini": 252.3,
+       "fin": 252.86
+      },
+      {
+       "w": "del",
+       "ini": 252.86,
+       "fin": 253.02
+      },
+      {
+       "w": "mundo,",
+       "ini": 253.02,
+       "fin": 253.24
+      }
+     ]
+    },
+    {
+     "texto": "y quien dice que con la mejor.",
+     "ini": 253.78,
+     "fin": 255.28,
+     "palabras": [
+      {
+       "w": "y",
+       "ini": 253.78,
+       "fin": 253.84
+      },
+      {
+       "w": "quien",
+       "ini": 253.82,
+       "fin": 254.06
+      },
+      {
+       "w": "dice",
+       "ini": 254.06,
+       "fin": 254.38
+      },
+      {
+       "w": "que",
+       "ini": 254.38,
+       "fin": 254.62
+      },
+      {
+       "w": "con",
+       "ini": 254.67,
+       "fin": 254.86
+      },
+      {
+       "w": "la",
+       "ini": 254.86,
+       "fin": 255.02
+      },
+      {
+       "w": "mejor.",
+       "ini": 255.02,
+       "fin": 255.28
+      }
+     ]
+    },
+    {
+     "texto": "Pero Violet dejó otra",
+     "ini": 255.8,
+     "fin": 257.25,
+     "palabras": [
+      {
+       "w": "Pero",
+       "ini": 255.8,
+       "fin": 255.9
+      },
+      {
+       "w": "Violet",
+       "ini": 255.9,
+       "fin": 256.62
+      },
+      {
+       "w": "dejó",
+       "ini": 256.62,
+       "fin": 256.84
+      },
+      {
+       "w": "otra",
+       "ini": 256.94,
+       "fin": 257.25
+      }
+     ]
+    },
+    {
+     "texto": "explicación en sus memorias:",
+     "ini": 257.26,
+     "fin": 258.81,
+     "palabras": [
+      {
+       "w": "explicación",
+       "ini": 257.26,
+       "fin": 257.9
+      },
+      {
+       "w": "en",
+       "ini": 257.9,
+       "fin": 258.06
+      },
+      {
+       "w": "sus",
+       "ini": 258.06,
+       "fin": 258.22
+      },
+      {
+       "w": "memorias:",
+       "ini": 258.22,
+       "fin": 258.81
+      }
+     ]
+    },
+    {
+     "texto": "después del Titanic,",
+     "ini": 259.36,
+     "fin": 260.42,
+     "palabras": [
+      {
+       "w": "después",
+       "ini": 259.36,
+       "fin": 259.66
+      },
+      {
+       "w": "del",
+       "ini": 259.66,
+       "fin": 259.9
+      },
+      {
+       "w": "Titanic,",
+       "ini": 259.9,
+       "fin": 260.42
+      }
+     ]
+    },
+    {
+     "texto": "tenía que volver enseguida",
+     "ini": 260.78,
+     "fin": 262.38,
+     "palabras": [
+      {
+       "w": "tenía",
+       "ini": 260.78,
+       "fin": 261.18
+      },
+      {
+       "w": "que",
+       "ini": 261.18,
+       "fin": 261.34
+      },
+      {
+       "w": "volver",
+       "ini": 261.34,
+       "fin": 261.74
+      },
+      {
+       "w": "enseguida",
+       "ini": 261.74,
+       "fin": 262.38
+      }
+     ]
+    },
+    {
+     "texto": "o perdería el valor.",
+     "ini": 262.54,
+     "fin": 263.7,
+     "palabras": [
+      {
+       "w": "o",
+       "ini": 262.54,
+       "fin": 262.62
+      },
+      {
+       "w": "perdería",
+       "ini": 262.62,
+       "fin": 263.26
+      },
+      {
+       "w": "el",
+       "ini": 263.26,
+       "fin": 263.34
+      },
+      {
+       "w": "valor.",
+       "ini": 263.34,
+       "fin": 263.7
+      }
+     ]
+    },
+    {
+     "texto": "Y desde los veintiún años,",
+     "ini": 264.09,
+     "fin": 265.56,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 264.09,
+       "fin": 264.15
+      },
+      {
+       "w": "desde",
+       "ini": 264.14,
+       "fin": 264.46
+      },
+      {
+       "w": "los",
+       "ini": 264.46,
+       "fin": 264.62
+      },
+      {
+       "w": "veintiún",
+       "ini": 264.62,
+       "fin": 265.18
+      },
+      {
+       "w": "años,",
+       "ini": 265.18,
+       "fin": 265.56
+      }
+     ]
+    },
+    {
+     "texto": "era ella quien",
+     "ini": 265.66,
+     "fin": 266.46,
+     "palabras": [
+      {
+       "w": "era",
+       "ini": 265.66,
+       "fin": 265.9
+      },
+      {
+       "w": "ella",
+       "ini": 265.9,
+       "fin": 266.22
+      },
+      {
+       "w": "quien",
+       "ini": 266.22,
+       "fin": 266.46
+      }
+     ]
+    },
+    {
+     "texto": "mantenía a su familia.",
+     "ini": 266.46,
+     "fin": 267.46,
+     "palabras": [
+      {
+       "w": "mantenía",
+       "ini": 266.46,
+       "fin": 267.02
+      },
+      {
+       "w": "a",
+       "ini": 267.02,
+       "fin": 267.1
+      },
+      {
+       "w": "su",
+       "ini": 267.1,
+       "fin": 267.26
+      },
+      {
+       "w": "familia.",
+       "ini": 267.26,
+       "fin": 267.46
+      }
+     ]
+    },
+    {
+     "texto": "Terminó criando",
+     "ini": 268.13,
+     "fin": 268.9,
+     "palabras": [
+      {
+       "w": "Terminó",
+       "ini": 268.13,
+       "fin": 268.49
+      },
+      {
+       "w": "criando",
+       "ini": 268.53,
+       "fin": 268.9
+      }
+     ]
+    },
+    {
+     "texto": "gallinas en el campo.",
+     "ini": 268.9,
+     "fin": 269.87,
+     "palabras": [
+      {
+       "w": "gallinas",
+       "ini": 268.9,
+       "fin": 269.54
+      },
+      {
+       "w": "en",
+       "ini": 269.54,
+       "fin": 269.62
+      },
+      {
+       "w": "el",
+       "ini": 269.62,
+       "fin": 269.78
+      },
+      {
+       "w": "campo.",
+       "ini": 269.78,
+       "fin": 269.87
+      }
+     ]
+    },
+    {
+     "texto": "Sus memorias se publicaron en mil",
+     "ini": 270.47,
+     "fin": 272.294,
+     "palabras": [
+      {
+       "w": "Sus",
+       "ini": 270.47,
+       "fin": 270.58
+      },
+      {
+       "w": "memorias",
+       "ini": 270.58,
+       "fin": 271.22
+      },
+      {
+       "w": "se",
+       "ini": 271.22,
+       "fin": 271.3
+      },
+      {
+       "w": "publicaron",
+       "ini": 271.32,
+       "fin": 271.94
+      },
+      {
+       "w": "en",
+       "ini": 271.94,
+       "fin": 272.1
+      },
+      {
+       "w": "mil",
+       "ini": 272.1,
+       "fin": 272.294
+      }
+     ]
+    },
+    {
+     "texto": "novecientos noventa y siete,",
+     "ini": 272.294,
+     "fin": 274.237,
+     "palabras": [
+      {
+       "w": "novecientos",
+       "ini": 272.294,
+       "fin": 273.071
+      },
+      {
+       "w": "noventa",
+       "ini": 273.071,
+       "fin": 273.5
+      },
+      {
+       "w": "y",
+       "ini": 273.95,
+       "fin": 274.01
+      },
+      {
+       "w": "siete,",
+       "ini": 274.04,
+       "fin": 274.237
+      }
+     ]
+    },
+    {
+     "texto": "veintiséis años",
+     "ini": 274.237,
+     "fin": 275.18,
+     "palabras": [
+      {
+       "w": "veintiséis",
+       "ini": 274.237,
+       "fin": 274.82
+      },
+      {
+       "w": "años",
+       "ini": 274.82,
+       "fin": 275.18
+      }
+     ]
+    },
+    {
+     "texto": "después de su muerte.",
+     "ini": 275.22,
+     "fin": 276.06,
+     "palabras": [
+      {
+       "w": "después",
+       "ini": 275.22,
+       "fin": 275.54
+      },
+      {
+       "w": "de",
+       "ini": 275.54,
+       "fin": 275.7
+      },
+      {
+       "w": "su",
+       "ini": 275.7,
+       "fin": 275.94
+      },
+      {
+       "w": "muerte.",
+       "ini": 275.94,
+       "fin": 276.06
+      }
+     ]
+    },
+    {
+     "texto": "Todos hablan de suerte.",
+     "ini": 276.75,
+     "fin": 277.79,
+     "palabras": [
+      {
+       "w": "Todos",
+       "ini": 276.75,
+       "fin": 276.98
+      },
+      {
+       "w": "hablan",
+       "ini": 276.98,
+       "fin": 277.46
+      },
+      {
+       "w": "de",
+       "ini": 277.46,
+       "fin": 277.62
+      },
+      {
+       "w": "suerte.",
+       "ini": 277.62,
+       "fin": 277.79
+      }
+     ]
+    },
+    {
+     "texto": "Ella escribió otra cosa:",
+     "ini": 278.54,
+     "fin": 280.06,
+     "palabras": [
+      {
+       "w": "Ella",
+       "ini": 278.54,
+       "fin": 278.84
+      },
+      {
+       "w": "escribió",
+       "ini": 278.98,
+       "fin": 279.54
+      },
+      {
+       "w": "otra",
+       "ini": 279.54,
+       "fin": 279.94
+      },
+      {
+       "w": "cosa:",
+       "ini": 279.94,
+       "fin": 280.06
+      }
+     ]
+    },
+    {
+     "texto": "necesitaba el trabajo.",
+     "ini": 280.71,
+     "fin": 281.99,
+     "palabras": [
+      {
+       "w": "necesitaba",
+       "ini": 280.71,
+       "fin": 281.54
+      },
+      {
+       "w": "el",
+       "ini": 281.54,
+       "fin": 281.7
+      },
+      {
+       "w": "trabajo.",
+       "ini": 281.7,
+       "fin": 281.99
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

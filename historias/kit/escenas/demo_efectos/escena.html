@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__CARICATURA__</script>
+<script>__MOD:voz__</script>
+<script>__MOD:efectos__</script>
+<script>
+const D = __DATA__; C.datos(D); const g = C.lienzo();
+C.probarEfectos(g);
+const ref = C.personaje3({ id: 'ref', piel: '#e2c4a8', pelo: { estilo: 'corto', color: '#4a3a30' }, ropa: { arriba: { tipo: 'playera', color: '#9aa3b0' }, abajo: { tipo: 'pantalon', color: '#5b6270' }, pies: { color: '#f2f2f2' } } });
+const PISO = 1500;
+window.renderAt = t => {
+  g.limpiar();
+  const cielo = g.createLinearGradient(0, 0, 0, PISO); cielo.addColorStop(0, '#6f8fb0'); cielo.addColorStop(1, '#cfdbe4');
+  g.fillStyle = cielo; g.fillRect(0, 0, C.W, PISO); g.fillStyle = '#6d6a5c'; g.fillRect(0, PISO, C.W, C.H - PISO);
+  ref.dibujar(g, { t, x: 170, y: PISO + 40, escala: 0.8, cara: t > 4 && t < 6 ? 'terror' : 'tranquila' });
+  C.humo(g, t, 0.2, 700, PISO, 1.2, { estilo: 'gris', n: 14, vida: 2.6 });
+  if (t > 1.8 && t < 3.8) { C.fuego(g, t, 700, PISO, 380, 560, { key: 'casa' }); C.humoSuave(g, t, 700, PISO - 480, 1.4, t); }
+  C.explosion(g, t, 4.0, 640, PISO, 1.5);
+  C.astillas(g, t, 7.0, 640, PISO - 200, 1.5, { n: 30 });
+  C.salpicadura(g, t, 9.0, 640, PISO, 1.6);
+  C.polvo(g, t, 11.2, 640, PISO, 1.6);
+  C.cortinaHumo(g, t, 13.0, 1.4);
+};
+window.listo = true;
+</script></body></html>

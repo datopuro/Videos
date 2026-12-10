@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__CARICATURA__</script>
+<script>__MOD:utileria__</script>
+<script>__MOD:fondos__</script>
+<script>
+const D = __DATA__; C.datos(D); const g = C.lienzo();
+C.probarUtileria(g); C.probarLugares(g);
+const nuevos = ['celular','bicicleta','cerca','mochila','botines','tambor','red','linterna','tanque','casco','cuerda_guia','bomba','perforadora','camilla','pastel','foto','habito','huellas'];
+const rec = { tanque: { franja: '#f08a24' }, cuerda_guia: { largo: 300 } };
+const objs = nuevos.map(tp => C.utileria(tp, rec[tp] || {}));
+const COLS = 3, FILAS = 6, CW = C.W / COLS, CH = C.H / FILAS;
+const ALTO = { celular: 320, bicicleta: 200, cerca: 170, tambor: 180, red: 520, tanque: 220, casco: 200, bomba: 340, perforadora: 480, camilla: 260, pastel: 170, foto: 350, huellas: 420 };
+const OFF = { casco: 90, linterna: 40, cuerda_guia: 40 };
+const nino = c => ({ cuerpo: { edad: 'nino', complexion: 'delgado' }, piel: '#c99a72', pelo: { estilo: 'corto', color: '#1d1a1c' }, ropa: { arriba: { tipo: 'playera', color: c }, abajo: { tipo: 'short', color: '#2e3440' }, pies: { color: '#e8e8ea' } } });
+const H = C.historia({ personajes: {
+  buzo: { cuerpo: { complexion: 'medio' }, piel: '#b98a66', pelo: { estilo: 'calvo', color: '#111' }, ropa: { arriba: { tipo: 'sudadera', color: '#1f2128' }, abajo: { tipo: 'pants', color: '#1f2128' }, pies: { color: '#15161a' } } },
+  chico: nino('#4f6d8a'), monje: { cuerpo: { edad: 'nino' }, piel: '#c99a72', pelo: { estilo: 'calvo', color: '#111' }, ropa: { arriba: { tipo: 'vestido', color: '#e0892a' }, abajo: { tipo: 'falda', color: '#e0892a' }, pies: { color: '#c99a72', descalzo: 'ambos' } } } },
+  objetos: { tanque: { tipo: 'tanque' }, casco: { tipo: 'casco' } } });
+const L = [C.lugar('cueva', { hora: 'tarde' }), C.lugar('cueva', { hora: 'noche', boca: 0.5 }), C.lugar('cueva', { parte: 'tunel' }), C.lugar('cueva', { parte: 'orilla' }), C.lugar('cueva', { parte: 'tunel', bajo: true }), C.lugar('ladera', { hora: 'nublado' }), C.lugar('aeropuerto'), C.lugar('hospital', { vidrio: true }), C.lugar('templo')];
+const buzo = (x, y, k, gi) => { H.obj('tanque').dibujar(g, { x: x - gi * 30 * k, y: y - 140 * k, escala: k * 0.9 }); H.per('buzo').dibujar(g, { t: 1, x, y, escala: k, giro: gi }); H.obj('casco').dibujar(g, { x: x + gi * 6 * k, y: y - 291 * k, escala: k * 0.95, giro: gi }); };
+window.renderAt = t => {
+  g.limpiar();
+  if (t < 10) {
+    g.fillStyle = '#e9e1d2'; g.fillRect(0, 0, C.W, C.H);
+    objs.forEach((ob, i) => {
+      const cx = (i % COLS + 0.5) * CW, y0 = Math.floor(i / COLS) * CH, alto = ALTO[ob.tipo] || 160;
+      const k = Math.min((CW - 30) / ob.ancho, (CH - 60) / alto, 1.4), piso = y0 + CH - 24 - (OFF[ob.tipo] || 0);
+      g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = (i + Math.floor(i / COLS)) % 2 ? '#e4dbc9' : '#efe8da'; g.fillRect(cx - CW / 2, y0, CW, CH);
+      g.save(); g.beginPath(); g.rect(cx - CW / 2, y0, CW, CH); g.clip();
+      ob.dibujar(g, { x: ob.tipo === 'cuerda_guia' ? cx - 150 * k : cx, y: piso, escala: k, t, n: 20, candado: true, toca: true, ocupada: true });
+      g.restore();
+      g.setTransform(1, 0, 0, 1, 0, 0); g.font = '700 22px Arial, sans-serif'; g.fillStyle = '#1d1b22'; g.textAlign = 'left'; g.fillText(ob.tipo, cx - CW / 2 + 10, y0 + 26);
+    });
+    return;
+  }
+  if (t >= 20) {
+    g.fillStyle = '#9ab'; g.fillRect(0, 0, C.W, C.H);
+    buzo(250, 900, 1.4, 0.3); buzo(750, 900, 1.4, 0);
+    H.per('chico').dibujar(g, { t: 1, x: 250, y: 1700, escala: 1.4, espalda: true }); H.per('monje').dibujar(g, { t: 1, x: 750, y: 1700, escala: 1.4, espalda: true });
+    return;
+  }
+  const l = L[Math.floor(t - 10)], e = { t, x: 0, agua: 0.6, linternas: [{ x: 300, y: 700, ang: 20, largo: 900 }], claros: [{ x: 700, y: 1100, r: 300 }] };
+  l.dibujar(g, e); l.frente(g, e); l.luz(g, e);
+};
+window.listo = true;
+</script></body></html>
