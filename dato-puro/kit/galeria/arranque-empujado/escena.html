@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;padding:0;background:#0b1018;overflow:hidden;width:1080px;height:1920px;font-family:Inter,Arial,sans-serif}
+</style></head><body>
+<script>__THREE__</script>
+<script>__KIT__</script>
+<script>__MOD:tren3d__</script>
+<script>
+const D = __DATA__; K.datos(D);
+const T = window.THREE, PI = Math.PI, TAU = PI * 2, cl = K.clamp, L = K.lerp, ez = K.ease3, eo = K.easeOut;
+const TR3 = K.tren3d;
+
+// Tiempos anclados a la voz cuando existe timeline con bloques; si es demo standalone usa tiempos de referencia
+const S0 = (b, def) => (D.bloques && D.bloques[b] ? K.S(b) : def);
+const W0 = (b, p, def) => { try { return K.wt(b, p); } catch { return def; } };
+const TM = {
+  b02: S0('02', 4.92), bat: W0('02', 'batería', 5.0), arr: W0('02', 'arranque', 6.8), llan: W0('02', 'llantas', 10.8),
+  b03: S0('03', 11.77), vel: W0('03', '8', 15.2), seg: W0('03', 'segunda', 18.7), cont: W0('03', 'contacto', 19.6),
+  b04: S0('04', 20.99), pis: W0('04', 'pisabas', 21.1), solas: W0('04', 'solas', 23.6), quieto: W0('04', 'quieto', 25.1),
+  solt: W0('04', 'soltarlo', 26.1), vol: W0('04', 'volante', 28.5),
+  b05: S0('05', 31.08), chisp: W0('05', 'chispa', 32.9), comb: W0('05', 'combustible', 33.5), algo: W0('05', 'algo', 36.1),
+  b06: S0('06', 37.58), auto: W0('06', 'automático', 40.1), bomba: W0('06', 'bomba', 42.9), apag: W0('06', 'Apagado', 44.0),
+  b07: S0('07', 46.57), ojo: 48.55
+};
+
+const { scene, cam, composer } = K.tres({ fondo: 0x0c121c, fov: 34, bloom: [0.38, 0.45, 0.88], exposicion: 1.08 });
+const OV = K.capa2D('ov', 2);
+const sub = K.subtitulos('limpio', '#ffd23f', 1530);
+
+scene.add(new T.AmbientLight(0x88a4cc, 0.55));
+const key = new T.DirectionalLight(0xfff1dc, 2.2); key.position.set(5, 8, 9); scene.add(key);
+const rimC = new T.DirectionalLight(0x38d0ff, 1.5); rimC.position.set(-7, 4, -5); scene.add(rimC);
+const rimA = new T.PointLight(0xff9b38, 2.5, 18); rimA.position.set(4, 1.5, 5); scene.add(rimA);
+
+const piso = new T.Mesh(new T.PlaneGeometry(40, 24), new T.MeshStandardMaterial({ color: 0x101826, roughness: 0.72, metalness: 0.25 }));
+piso.rotation.x = -PI / 2; piso.position.set(4.5, -3.22, 0); scene.add(piso);
+const rej = K.rejilla(36, 18, 1.0, 0x2b4568, 0.22); rej.rotation.x = PI / 2; rej.position.set(4.5, -3.21, 0);
+
+const M = {
+  acero: new T.MeshStandardMaterial({ color: 0x9aa8ba, metalness: 0.86, roughness: 0.26 }),
+  aceroOsc: new T.MeshStandardMaterial({ color: 0x3b4656, metalness: 0.8, roughness: 0.38 }),
+  aluminio: new T.MeshStandardMaterial({ color: 0xc5d0dc, metalness: 0.78, roughness: 0.3 }),
+  carcasa: new T.MeshStandardMaterial({ color: 0x222c3b, metalness: 0.55, roughness: 0.45 }),
+  bronce: new T.MeshStandardMaterial({ color: 0xc88a40, metalness: 0.7, roughness: 0.35 }),
+  cobre: new T.MeshStandardMaterial({ color: 0xd96b38, metalness: 0.82, roughness: 0.28 }),
+  hule: new T.MeshStandardMaterial({ color: 0x1a1e24, metalness: 0.1, roughness: 0.85 }),
+  rojo: new T.MeshStandardMaterial({ color: 0xd93838, metalness: 0.4, roughness: 0.4 }),
+  cyan: new T.MeshStandardMaterial({ color: 0x2ee6b8, emissive: 0x0f7a62, emissiveIntensity: 0.65, metalness: 0.3, roughness: 0.3 }),
+  ambar: new T.MeshStandardMaterial({ color: 0xffb43a, emissive: 0xb85c00, emissiveIntensity: 0.6, metalness: 0.3, roughness: 0.3 }),
+  vidrio: new T.MeshPhysicalMaterial({ color: 0x9bc4e8, transparent: true, opacity: 0.22, roughness: 0.15, metalness: 0.1, side: T.DoubleSide }),
+  aceiteVacio: new T.MeshStandardMaterial({ color: 0x1d2633, metalness: 0.2, roughness: 0.4, transparent: true, opacity: 0.55 })
+};
+
+// CONJUNTO 1 (X = 0): TREN MOTRIZ MANUAL EN CORTE VERTICAL
+const MANUAL = new T.Group(); scene.add(MANUAL);
+
+const pistaG = new T.Group(); pistaG.position.set(0, -3.19, 0); MANUAL.add(pistaG);
+pistaG.add(new T.Mesh(new T.BoxGeometry(4.4, 0.05, 9.0), new T.MeshStandardMaterial({ color: 0x161d28, roughness: 0.9 })));
+const rayas = [];
+for (let i = 0; i < 9; i++) {
+  const r = new T.Mesh(new T.BoxGeometry(0.14, 0.06, 0.55), new T.MeshStandardMaterial({ color: 0x5c7290, roughness: 0.7 }));
+  r.position.set(0, 0.01, -4 + i * 1.1); pistaG.add(r); rayas.push(r);
+}
+
+const ejeLlantas = new T.Group(); ejeLlantas.position.set(0, -2.35, 0); MANUAL.add(ejeLlantas);
+const flechaEje = new T.Mesh(new T.CylinderGeometry(0.08, 0.08, 2.5, 20), M.acero); flechaEje.rotation.z = PI / 2; ejeLlantas.add(flechaEje);
+ejeLlantas.add(new T.Mesh(new T.SphereGeometry(0.26, 20, 16), M.carcasa));
+const llI = TR3.llanta(M); llI.position.x = -1.28; ejeLlantas.add(llI);
+const llD = TR3.llanta(M); llD.position.x = 1.28; ejeLlantas.add(llD);
+
+const cardan = new T.Group(); cardan.position.set(0, -1.55, 0); MANUAL.add(cardan);
+cardan.add(new T.Mesh(new T.CylinderGeometry(0.085, 0.085, 1.45, 20), M.acero));
+for (let i = 0; i < 4; i++) { const m = new T.Mesh(new T.BoxGeometry(0.22, 0.08, 0.05), M.cyan); m.position.y = -0.5 + i * 0.34; cardan.add(m); }
+
+const cajaG = new T.Group(); cajaG.position.set(0, -0.65, 0); MANUAL.add(cajaG);
+cajaG.add(TR3.carcasaCorte(0.95, 1.28, M.carcasa, { tapas: true }));
+const ejeCaja = new T.Group(); cajaG.add(ejeCaja);
+const flechaCaja = new T.Mesh(new T.CylinderGeometry(0.08, 0.08, 2.55, 20), M.acero); flechaCaja.position.y = 0.25; ejeCaja.add(flechaCaja);
+const eng1A = TR3.engrane(0.32, 0.25, 14, 0.16, M.aceroOsc); eng1A.position.y = -0.32; ejeCaja.add(eng1A);
+const matEng2 = new T.MeshStandardMaterial({ color: 0x38d8b0, emissive: 0x0a5a48, emissiveIntensity: 0.35, metalness: 0.65, roughness: 0.28 });
+const eng2A = TR3.engrane(0.42, 0.35, 18, 0.18, matEng2); eng2A.position.y = 0.2; ejeCaja.add(eng2A);
+
+const ejeAux = new T.Group(); ejeAux.position.set(0.68, 0, 0.12); cajaG.add(ejeAux);
+ejeAux.add(new T.Mesh(new T.CylinderGeometry(0.065, 0.065, 1.15, 18), M.acero));
+const eng1B = TR3.engrane(0.4, 0.33, 18, 0.16, M.aceroOsc); eng1B.position.y = -0.32; ejeAux.add(eng1B);
+const eng2B = TR3.engrane(0.32, 0.25, 14, 0.18, matEng2); eng2B.position.y = 0.2; ejeAux.add(eng2B);
+
+const palancaG = new T.Group(); palancaG.position.set(-1.35, -0.6, 0.3); MANUAL.add(palancaG);
+palancaG.add(new T.Mesh(new T.CylinderGeometry(0.24, 0.28, 0.12, 20), M.carcasa));
+const palancaVara = new T.Group(); palancaG.add(palancaVara);
+const vara = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 0.72, 12), M.acero); vara.position.y = 0.36; palancaVara.add(vara);
+const pomo = new T.Mesh(new T.SphereGeometry(0.11, 18, 14), M.ambar); pomo.position.y = 0.74; palancaVara.add(pomo);
+
+const clutchG = new T.Group(); clutchG.position.set(0, 0.62, 0); MANUAL.add(clutchG);
+clutchG.add(new T.Mesh(new T.CylinderGeometry(0.78, 0.78, 0.1, 36), M.bronce));
+clutchG.add(new T.Mesh(new T.CylinderGeometry(0.24, 0.24, 0.22, 20), M.acero));
+for (let i = 0; i < 6; i++) {
+  const a = i * TAU / 6;
+  const res = new T.Mesh(new T.CylinderGeometry(0.055, 0.055, 0.13, 12), M.ambar); res.position.set(Math.cos(a) * 0.44, 0.02, Math.sin(a) * 0.44); clutchG.add(res);
+  const ran = new T.Mesh(new T.BoxGeometry(0.22, 0.11, 0.04), M.aceroOsc); ran.position.set(Math.cos(a) * 0.65, 0, Math.sin(a) * 0.65); ran.rotation.y = -a; clutchG.add(ran);
+}
+const platoOp = new T.Mesh(new T.TorusGeometry(0.68, 0.07, 12, 32), M.aceroOsc); platoOp.rotation.x = PI / 2; platoOp.position.y = -0.14; clutchG.add(platoOp);
+
+const matFric = new T.MeshBasicMaterial({ color: 0xffb830, transparent: true, opacity: 0, blending: T.AdditiveBlending });
+const anilloFric = new T.Mesh(new T.TorusGeometry(0.76, 0.06, 12, 36), matFric); anilloFric.rotation.x = PI / 2; anilloFric.position.set(0, 1.24, 0); MANUAL.add(anilloFric);
+
+const volanteG = new T.Group(); volanteG.position.set(0, 1.38, 0); MANUAL.add(volanteG);
+volanteG.add(TR3.engrane(0.98, 0.88, 36, 0.18, M.acero));
+volanteG.add(new T.Mesh(new T.CylinderGeometry(0.84, 0.84, 0.19, 32), M.aceroOsc));
+for (let i = 0; i < 6; i++) { const a = i * TAU / 6; const perno = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.22, 12), M.aluminio); perno.position.set(Math.cos(a) * 0.52, 0, Math.sin(a) * 0.52); volanteG.add(perno); }
+const marcaVol = new T.Mesh(new T.BoxGeometry(0.32, 0.22, 0.08), M.ambar); marcaVol.position.set(0.58, 0, 0); volanteG.add(marcaVol);
+
+const motorBase = new T.Group(); motorBase.position.set(0, 2.08, 0); MANUAL.add(motorBase);
+const ciguenalG = new T.Group(); motorBase.add(ciguenalG);
+const ejeMotorV = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 0.72, 20), M.acero); ejeMotorV.position.y = -0.36; motorBase.add(ejeMotorV);
+const contraPeso = new T.Mesh(new T.CylinderGeometry(0.34, 0.34, 0.22, 24), M.aceroOsc); contraPeso.rotation.x = PI / 2; ciguenalG.add(contraPeso);
+const munon = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, 0.34, 16), M.ambar); munon.rotation.x = PI / 2; munon.position.set(0, 0.22, 0); ciguenalG.add(munon);
+
+const bielaM = new T.Mesh(new T.BoxGeometry(0.11, 0.72, 0.1), M.aluminio); motorBase.add(bielaM);
+const pistonG = new T.Group(); motorBase.add(pistonG);
+pistonG.add(new T.Mesh(new T.CylinderGeometry(0.42, 0.42, 0.46, 28), M.aluminio));
+for (const yy of [0.14, 0.06]) { const an = new T.Mesh(new T.TorusGeometry(0.425, 0.018, 8, 28), M.aceroOsc); an.rotation.x = PI / 2; an.position.y = yy; pistonG.add(an); }
+
+const camisaG = TR3.carcasaCorte(0.52, 1.28, M.carcasa, { segs: 32, vidrio: M.vidrio }); camisaG.position.y = 0.85; motorBase.add(camisaG);
+const culata = new T.Mesh(new T.CylinderGeometry(0.56, 0.56, 0.18, 28), M.aceroOsc); culata.position.y = 1.54; motorBase.add(culata);
+const bujia = new T.Mesh(new T.CylinderGeometry(0.06, 0.08, 0.36, 16), M.aluminio); bujia.position.y = 1.66; motorBase.add(bujia);
+
+const chispaHalo = K.halo(0x66f0ff, 0.01, 0, motorBase); chispaHalo.position.set(0, 1.38, 0.12);
+const matLlama = new T.MeshBasicMaterial({ color: 0xff8822, transparent: true, opacity: 0, blending: T.AdditiveBlending });
+const llamaM = new T.Mesh(new T.CylinderGeometry(0.4, 0.4, 0.34, 24), matLlama); llamaM.position.y = 1.26; motorBase.add(llamaM);
+
+const arranqueG = new T.Group(); arranqueG.position.set(1.38, 1.38, 0.2); MANUAL.add(arranqueG);
+const cuerpoArr = new T.Mesh(new T.CylinderGeometry(0.24, 0.24, 0.75, 22), M.cobre); cuerpoArr.position.y = 0.38; arranqueG.add(cuerpoArr);
+const pinonArr = TR3.engrane(0.24, 0.18, 10, 0.18, M.acero); pinonArr.position.set(-0.24, 0, -0.05); arranqueG.add(pinonArr);
+
+const bateriaG = new T.Group(); bateriaG.position.set(1.55, 2.75, 0.1); MANUAL.add(bateriaG);
+bateriaG.add(new T.Mesh(new T.RoundedBoxGeometry(0.76, 0.58, 0.48, 3, 0.05), M.carcasa));
+const bornePos = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 0.12, 12), M.rojo); bornePos.position.set(-0.2, 0.34, 0); bateriaG.add(bornePos);
+const borneNeg = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 0.12, 12), M.acero); borneNeg.position.set(0.2, 0.34, 0); bateriaG.add(borneNeg);
+const matBatLed = new T.MeshBasicMaterial({ color: 0xff4040 });
+const batBarra = new T.Mesh(new T.BoxGeometry(0.54, 0.1, 0.04), matBatLed); batBarra.position.set(0, 0, 0.25); bateriaG.add(batBarra);
+const matCable = new T.MeshStandardMaterial({ color: 0xd93838, emissive: 0x600000, emissiveIntensity: 0.3, roughness: 0.45 });
+MANUAL.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(1.35, 3.05, 0.1), new T.Vector3(1.75, 2.35, 0.3), new T.Vector3(1.42, 1.9, 0.22)]), 24, 0.035, 8, false), matCable));
+const matCableCh = new T.MeshStandardMaterial({ color: 0x38d0ff, emissive: 0x004466, emissiveIntensity: 0.2, roughness: 0.35 });
+MANUAL.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(1.35, 3.05, 0.1), new T.Vector3(0.85, 3.85, 0.15), new T.Vector3(0.05, 3.8, 0.02)]), 24, 0.028, 8, false), matCableCh));
+
+// CONJUNTO 2 (X = +9.5): TRANSMISIÓN AUTOMÁTICA EN CORTE + BOMBA DE ACEITE
+const AUTO = new T.Group(); AUTO.position.set(9.5, 0, 0); scene.add(AUTO);
+const autoLlG = new T.Group(); autoLlG.position.set(0, -2.35, 0); AUTO.add(autoLlG);
+const autoEje = new T.Mesh(new T.CylinderGeometry(0.08, 0.08, 2.5, 20), M.acero); autoEje.rotation.z = PI / 2; autoLlG.add(autoEje);
+const aLlI = TR3.llanta(M); aLlI.position.x = -1.28; autoLlG.add(aLlI);
+const aLlD = TR3.llanta(M); aLlD.position.x = 1.28; autoLlG.add(aLlD);
+const autoCardan = new T.Group(); autoCardan.position.set(0, -1.5, 0); AUTO.add(autoCardan);
+autoCardan.add(new T.Mesh(new T.CylinderGeometry(0.085, 0.085, 1.5, 20), M.acero));
+
+const convG = new T.Group(); convG.position.set(0, -0.25, 0); AUTO.add(convG);
+convG.add(TR3.carcasaCorte(1.02, 1.65, M.carcasa, { segs: 32 }));
+const turbina = new T.Group(); turbina.position.y = -0.35; convG.add(turbina);
+turbina.add(new T.Mesh(new T.TorusGeometry(0.58, 0.14, 12, 28), M.acero));
+for (let i = 0; i < 8; i++) { const a = i * TAU / 8; const p = new T.Mesh(new T.BoxGeometry(0.18, 0.16, 0.04), M.cyan); p.position.set(Math.cos(a) * 0.58, 0, Math.sin(a) * 0.58); p.rotation.y = -a; turbina.add(p); }
+
+const bomba = TR3.bombaAceite(M); bomba.gr.position.set(0, 0.85, 0); AUTO.add(bomba.gr);
+const motorApag = new T.Group(); motorApag.position.set(0, 2.35, 0); AUTO.add(motorApag);
+motorApag.add(new T.Mesh(new T.CylinderGeometry(0.1, 0.1, 1.5, 20), M.aceroOsc));
+const bloqA = new T.Mesh(new T.RoundedBoxGeometry(1.35, 1.15, 0.95, 3, 0.08), M.carcasa); bloqA.position.y = 0.55; motorApag.add(bloqA);
+const volApag = TR3.engrane(0.82, 0.74, 30, 0.16, M.aceroOsc); volApag.position.y = -0.78; motorApag.add(volApag);
+
+const camara = K.tomas([
+  { t: 0.00, obj: [0, 0.15, 0], az: -0.35, el: 0.18, d: 13.6, deriva: 0.12 },
+  { t: TM.b02, obj: [0.35, 1.95, 0], az: 0.22, el: 0.14, d: 8.6, deriva: -0.05 },
+  { t: TM.llan - 0.2, obj: [0, -1.6, 0], az: -0.25, el: 0.2, d: 8.4, deriva: 0.06 },
+  { t: TM.b03 + 0.5, obj: [0, -1.25, 0], az: 0.3, el: 0.16, d: 9.2, deriva: -0.05 },
+  { t: TM.seg - 0.3, obj: [-0.1, -0.55, 0], az: 0.18, el: 0.14, d: 7.4, deriva: 0.05 },
+  { t: TM.b04, obj: [0, 0.72, 0], az: -0.18, el: 0.12, d: 7.5, deriva: 0.04 },
+  { t: TM.solt - 0.1, obj: [0, 1.05, 0], az: 0.12, el: 0.1, d: 6.9, deriva: 0.04 },
+  { t: TM.b05, obj: [0.25, 2.55, 0], az: -0.16, el: 0.12, d: 7.2, deriva: 0.06 },
+  { t: TM.b06, obj: [0, 0.95, 0], az: 0.16, el: 0.14, d: 8.6, deriva: 0.04 },
+  { t: TM.auto - 0.55, obj: [0, 0.95, 0], az: 0.24, el: 0.14, d: 8.6, deriva: 0 },
+  { t: TM.auto + 0.15, obj: [9.5, 0.55, 0], az: -0.2, el: 0.14, d: 10.4, deriva: 0.06 },
+  { t: TM.bomba - 0.2, obj: [9.5, 0.95, 0], az: 0.14, el: 0.12, d: 8.4, deriva: 0.04 },
+  { t: TM.b07 - 0.85, obj: [9.5, 0.65, 0], az: 0.24, el: 0.14, d: 9.2, deriva: 0 },
+  { t: TM.b07 - 0.1, obj: [0, 0.2, 0], az: -0.28, el: 0.16, d: 13.4, deriva: 0.12 },
+  { t: TM.ojo, obj: [0, 0.2, 0], az: -0.06, el: 0.16, d: 13.4, deriva: 0 }
+]);
+
+const AVISO_LINEAS = [
+  { txt: 'OJO: no todos los coches lo permiten.', col: '#ffd23f', fs: 48, peso: 900, gap: 44 },
+  { txt: 'No sirve en automáticos.', col: '#f5f8fc', fs: 42, peso: 700, gap: 36 },
+  { txt: 'Evítalo en coches con arranque sin llave o start-stop.', col: '#f5f8fc', fs: 42, peso: 700, gap: 36 },
+  { txt: 'En coches con cadena de distribución hay riesgo de dañar el motor.', col: '#ffd79a', fs: 42, peso: 700, gap: 36 },
+  { txt: 'Revisa el manual de tu coche.', col: '#38e8b0', fs: 44, peso: 800, gap: 0 }
+];
+
+window.renderAt = T_raw => {
+  const t = Math.round(T_raw * K.FPS) / K.FPS;
+  const tAnim = Math.min(t, TM.ojo);
+  camara(tAnim);
+
+  const esGancho = tAnim < TM.b02;
+  const esBateria = tAnim >= TM.b02 && tAnim < TM.llan;
+  const esEmpuje = tAnim >= TM.llan && tAnim < TM.b04;
+  const esClutchPis = tAnim >= TM.b04 && tAnim < TM.solt;
+  const esArrastre = tAnim >= TM.solt && tAnim < TM.b05;
+  const esEncendido = tAnim >= TM.b05 && tAnim < TM.b06;
+  const esSoloClutch = tAnim >= TM.b06 && tAnim < TM.auto - 0.2;
+  const esAuto = tAnim >= TM.auto - 0.2 && tAnim < TM.b07 - 0.45;
+  const esFinal = tAnim >= TM.b07 - 0.45;
+
+  let kmh = 0;
+  if (esGancho) kmh = 12;
+  else if (esBateria) kmh = 0;
+  else if (esEmpuje) kmh = L(0, 12, ez((tAnim - TM.llan) / 4.8));
+  else if (esClutchPis) kmh = 12;
+  else if (esArrastre) kmh = L(12, 10, ez((tAnim - TM.solt) / 2.2));
+  else if (esEncendido || esSoloClutch || esFinal) kmh = 13;
+  else if (esAuto) kmh = 12;
+
+  let pisado = 0;
+  if (esClutchPis) pisado = ez((tAnim - TM.b04) / 0.35);
+  else if (esArrastre) pisado = 1 - ez((tAnim - TM.solt) / 0.28);
+  else if (esBateria) pisado = 0.85;
+  else if (esEmpuje) pisado = ez((tAnim - TM.seg) / 0.5) * 0.9;
+
+  const wLl = kmh > 0.2 ? kmh * 0.42 : 0, angLl = wLl ? tAnim * wLl : 0;
+  let angMot = 0;
+  if (esGancho) angMot = tAnim * 11.5;
+  else if (esBateria) angMot = Math.sin(tAnim * 24) * 0.06 * cl((tAnim - TM.arr) * 2);
+  else if (esArrastre) angMot = (tAnim - TM.solt) * 10.5;
+  else if (esEncendido || esSoloClutch || esFinal) angMot = (TM.b05 - TM.solt) * 10.5 + (tAnim - TM.b05) * 16.0;
+
+  llI.rotation.x = angLl; llD.rotation.x = angLl;
+  rayas.forEach((r, i) => { r.position.z = ((i * 1.1 + (wLl ? tAnim * kmh * 0.35 : 0)) % 9.9) - 4.95; });
+  cardan.rotation.y = angLl * 1.4;
+  ejeCaja.rotation.y = angLl * 2.1; ejeAux.rotation.y = -angLl * 2.7;
+  const kSeg = tAnim >= TM.seg || esGancho ? 1 : 0;
+  palancaVara.rotation.x = L(0, 0.34, kSeg); matEng2.emissiveIntensity = kSeg ? 0.85 : 0.12;
+
+  clutchG.position.y = L(1.16, 0.56, pisado); clutchG.rotation.y = angLl * 2.1;
+  const kAcoplo = esArrastre ? Math.exp(-Math.pow((tAnim - (TM.solt + 0.28)) * 3.5, 2)) : 0;
+  matFric.opacity = kAcoplo * 0.95;
+  if (kAcoplo > 0.15) cam.position.x += Math.sin(tAnim * 65) * 0.05 * kAcoplo;
+
+  volanteG.rotation.y = angMot; ciguenalG.rotation.z = angMot;
+  const crR = 0.22, rodL = 0.72, pxC = -Math.sin(angMot) * crR, pyC = Math.cos(angMot) * crR;
+  const pyP = pyC + Math.sqrt(Math.max(0.01, rodL * rodL - pxC * pxC));
+  pistonG.position.set(0, pyP, 0); bielaM.position.set(pxC * 0.5, (pyC + pyP) * 0.5, 0); bielaM.rotation.z = Math.atan2(pxC, pyP - pyC);
+
+  const encendido = tAnim >= TM.chisp && !esAuto;
+  const ciclo = ((angMot % (TAU * 2)) + TAU * 2) % (TAU * 2);
+  chispaHalo.scale.setScalar(encendido && ciclo < 0.65 ? 0.95 : 0.01);
+  chispaHalo.material.opacity = encendido && ciclo < 0.65 ? 0.95 : 0;
+  matLlama.opacity = encendido && ciclo >= 0.25 && ciclo < 1.8 ? 0.72 * (1 - (ciclo - 0.25) / 1.55) : 0;
+
+  pinonArr.rotation.y = esBateria ? -Math.sin(tAnim * 24) * 0.18 : 0;
+  matBatLed.color.setHex(esBateria ? (Math.floor(tAnim * 5) % 2 ? 0xff3b3b : 0x551414) : (tAnim >= TM.algo ? 0xffb830 : 0x38e8b0));
+  matCableCh.emissiveIntensity = tAnim >= TM.algo && !esAuto ? 1.4 : 0.15;
+
+  aLlI.rotation.x = angLl; aLlD.rotation.x = angLl; autoCardan.rotation.y = angLl * 1.4; turbina.rotation.y = angLl * 1.1;
+
+  composer.render();
+  OV.limpiar(); K.vineta(OV, 0.42);
+
+  if (t < TM.ojo) {
+    let tit = 'ARRANQUE EMPUJADO', subT = 'tren motriz en corte';
+    if (esBateria) { tit = 'BATERÍA BAJA'; subT = 'el arranque no mueve el motor'; }
+    else if (esEmpuje) { tit = '8 A 16 KM/H · 2ª MARCHA'; subT = 'las llantas impulsan la caja'; }
+    else if (esClutchPis) { tit = 'CLUTCH PISADO'; subT = 'llantas giran · motor quieto'; }
+    else if (esArrastre) { tit = 'SUELTAS EL CLUTCH'; subT = 'el disco arrastra el volante de inercia'; }
+    else if (esEncendido) { tit = 'CHISPA + COMBUSTIBLE'; subT = 'el motor ya gira y enciende'; }
+    else if (esSoloClutch) { tit = 'SOLO FUNCIONA CON CLUTCH'; subT = 'conexión mecánica directa'; }
+    else if (esAuto) { tit = 'EN AUTOMÁTICO NO SIRVE'; subT = 'sin motor girando, 0 PSI de aceite'; }
+    else if (esFinal) { tit = 'MOTOR ENCENDIDO'; subT = 'fuerza de las llantas al cigüeñal'; }
+
+    K.txt(OV, tit, K.W / 2, 138, 56, '#ffd23f', 1, 900, 'center');
+    K.txt(OV, subT, K.W / 2, 192, 32, '#c8d8ec', 0.92, 600, 'center');
+
+    if (!esAuto) {
+      OV.save();
+      OV.fillStyle = 'rgba(10,15,25,0.82)'; OV.strokeStyle = 'rgba(169,212,255,0.35)'; OV.lineWidth = 2;
+      OV.beginPath(); OV.roundRect(48, 224, 310, 108, 18); OV.fill(); OV.stroke();
+      K.txt(OV, `${Math.round(kmh)} km/h`, 203, 276, 44, kmh >= 8 && kmh <= 16 ? '#38e8b0' : '#ffffff', 1, 900, 'center', 'Inter', 0);
+      K.txt(OV, 'OBJETIVO: 8–16 KM/H', 203, 312, 22, '#9ab4d0', 1, 700, 'center', 'Inter', 0);
+      OV.fillStyle = 'rgba(10,15,25,0.82)'; OV.strokeStyle = pisado > 0.5 ? '#ff6262' : '#38e8b0'; OV.lineWidth = 2;
+      OV.beginPath(); OV.roundRect(K.W - 358, 224, 310, 108, 18); OV.fill(); OV.stroke();
+      K.txt(OV, kSeg ? '2ª MARCHA' : 'NEUTRAL', K.W - 203, 272, 34, '#ffd23f', 1, 900, 'center', 'Inter', 0);
+      K.txt(OV, pisado > 0.5 ? 'CLUTCH: PISADO' : 'CLUTCH: SUELTO', K.W - 203, 312, 24, pisado > 0.5 ? '#ff7a7a' : '#38e8b0', 1, 800, 'center', 'Inter', 0);
+      OV.restore();
+    } else {
+      OV.save();
+      OV.fillStyle = 'rgba(28,12,16,0.9)'; OV.strokeStyle = '#ff5252'; OV.lineWidth = 3.5;
+      OV.beginPath(); OV.roundRect(K.W / 2 - 260, 226, 520, 108, 20); OV.fill(); OV.stroke();
+      K.txt(OV, 'PRESIÓN DE ACEITE: 0 PSI', K.W / 2, 294, 36, '#ff6a6a', 1, 900, 'center', 'Inter', 0);
+      OV.restore();
+    }
+
+    if (esGancho || esFinal) {
+      TR3.badgeEstado(OV, [0, 2.8, 0], 'MOTOR', true, { ox: -260, oy: -10 });
+      TR3.badgeEstado(OV, [0, 1.38, 0], 'VOLANTE', true, { ox: 260, oy: -10 });
+      TR3.badgeEstado(OV, [0, clutchG.position.y, 0], 'CLUTCH', true, { ox: -260, oy: 40 });
+      TR3.badgeEstado(OV, [0, -0.65, 0], 'CAJA 2ª', true, { ox: 260, oy: 10 });
+      TR3.badgeEstado(OV, [0, -2.35, 0], 'LLANTAS', true, { ox: -260, oy: -20 });
+    } else if (esBateria) {
+      TR3.badgeEstado(OV, [1.55, 2.75, 0.1], 'BATERÍA BAJA', false, { ox: 100, oy: -110 });
+      TR3.badgeEstado(OV, [1.38, 1.55, 0.2], 'ARRANQUE', false, { ox: 180, oy: 60 });
+      TR3.badgeEstado(OV, [0, 2.55, 0], 'MOTOR', false, { ox: -240, oy: -10 });
+    } else if (esEmpuje) {
+      TR3.badgeEstado(OV, [0, -2.35, 0], 'LLANTAS', true, { ox: -240, oy: -30 });
+      TR3.badgeEstado(OV, [0, -0.65, 0], 'CAJA 2ª', true, { ox: 240, oy: -20 });
+      if (tAnim >= TM.cont) K.etiqueta(OV, 'CONTACTO: ON', K.W / 2, 400, 1, { fs: 30, color: '#ffd23f', borde: '#ffd23f', fondo: 'rgba(10,15,25,0.88)' });
+    } else if (esClutchPis) {
+      TR3.badgeEstado(OV, [0, 2.55, 0], 'MOTOR', false, { ox: -240, oy: -20 });
+      TR3.badgeEstado(OV, [0, 1.38, 0], 'VOLANTE', false, { ox: 250, oy: -30 });
+      TR3.badgeEstado(OV, [0, 0.56, 0], 'DISCO CLUTCH', true, { ox: -260, oy: 30 });
+      TR3.badgeEstado(OV, [0, -0.65, 0], 'CAJA / LLANTAS', true, { ox: 250, oy: 40 });
+    } else if (esArrastre) {
+      TR3.badgeEstado(OV, [0, 2.55, 0], 'MOTOR', true, { ox: -240, oy: -20 });
+      TR3.badgeEstado(OV, [0, 1.38, 0], 'VOLANTE', true, { ox: 250, oy: -20 });
+      TR3.badgeEstado(OV, [0, 1.15, 0], 'CLUTCH ACOPLADO', true, { ox: -260, oy: 50 });
+    } else if (esEncendido) {
+      TR3.badgeEstado(OV, [0, 3.45, 0], 'BUJÍA / CHISPA', true, { ox: -240, oy: -25 });
+      TR3.badgeEstado(OV, [0, 2.55, 0], 'PISTÓN', true, { ox: -240, oy: 155 });
+      TR3.badgeEstado(OV, [1.55, 2.75, 0.1], 'ALGO DE BATERÍA', true, { ox: 140, oy: -80, a: cl((tAnim - TM.algo) * 2.5) });
+    } else if (esSoloClutch) {
+      TR3.badgeEstado(OV, [0, 1.38, 0], 'VOLANTE', true, { ox: 250, oy: -30 });
+      TR3.badgeEstado(OV, [0, clutchG.position.y, 0], 'CLUTCH ACOPLADO', true, { ox: -260, oy: 40 });
+    } else if (esAuto) {
+      TR3.badgeEstado(OV, [9.5, 2.6, 0], 'MOTOR APAGADO', false, { ox: -240, oy: -20 });
+      TR3.badgeEstado(OV, [9.5, 0.85, 0], 'BOMBA DE ACEITE', false, { ox: 250, oy: -10 });
+      TR3.badgeEstado(OV, [9.5, -2.35, 0], 'LLANTAS', true, { ox: -240, oy: -20 });
+    }
+    sub(t);
+  } else {
+    sub(-1);
+    TR3.avisoFinal(OV, AVISO_LINEAS, eo((t - TM.ojo) / 0.22));
+  }
+};
+window.listo = true;
+</script></body></html>
