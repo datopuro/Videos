@@ -3337,6 +3337,258 @@
     };
   };
 
+  TIPOS.locomotora_vapor = o => {
+    const col = o.color || '#2c3038', laton = o.laton || '#d4a644', cabCol = o.cabina || '#5a3228';
+    const W = 820, vent = [-320, -340, 150, 125];
+    return {
+      ancho: W,
+      anclas: [{ x: -245, y: -50, escala: 0.72 }],
+      interior(g) { g.beginPath(); g.rect(vent[0], vent[1], vent[2], vent[3]); },
+      atras(g, e) {
+        const t = e.t || 0, faro = C.clamp(e.faro ?? 1), giro = e.giro ?? t * 4;
+        contacto(g, 0, W * 1.05, 0.3);
+        if (faro > 0.05) {
+          g.save(); g.globalCompositeOperation = 'screen';
+          const gr = g.createLinearGradient(360, -295, 920, -240);
+          gr.addColorStop(0, `rgba(255,236,160,${0.65 * faro})`); gr.addColorStop(1, 'rgba(255,236,160,0)');
+          g.fillStyle = gr; g.beginPath(); g.moveTo(356, -318); g.lineTo(940, -470); g.lineTo(940, -100); g.lineTo(356, -274); g.closePath(); g.fill();
+          g.restore();
+        }
+        // Vapor saliendo de la chimenea
+        if (e.vapor !== false) {
+          g.save();
+          for (let i = 0; i < 4; i++) {
+            const ph = (t * 0.65 + i / 4) % 1;
+            g.globalAlpha = 0.52 * (1 - ph);
+            masa(g, [[250 - ph * 190, -455 - ph * 115, 24 + ph * 34]], '#dde3ec', { sombra: 0, lw: 0 });
+          }
+          g.restore();
+        }
+        // Cabina trasera (fondo interior para ocupante)
+        forma(g, rr(-365, -390, 225, 270, 8), cabCol, { sombra: 10, dentro: gg => { for (let y = -360; y < -130; y += 36) raya(gg, [[-360, y], [-145, y]], frio(cabCol, 0.3), 2.5); } });
+        forma(g, rr(vent[0], vent[1], vent[2], vent[3], 6), '#f0c878', { sombra: 0, brillo: 0, lw: 3 });
+        // Caldera principal
+        forma(g, rr(-148, -325, 470, 195, 16), col, {
+          sombra: 14, brillo: 6,
+          dentro: gg => {
+            for (const x of [-40, 85, 210]) raya(gg, [[x, -325], [x, -130]], laton, 7);
+            raya(gg, [[-140, -270], [310, -270]], tono(col, 0.22), 4);
+          }
+        });
+        // Domo de vapor y campana de latón
+        forma(g, rr(20, -392, 92, 72, 26), laton, { sombra: 6, brillo: 4 });
+        forma(g, poli([[135, -325], [150, -372], [182, -372], [197, -325]]), laton, { sombra: 5, brillo: 4 });
+        // Chimenea diamante clásica 1881
+        forma(g, poli([[222, -325], [234, -425], [206, -458], [294, -458], [266, -425], [278, -325]]), tono(col, -0.1), { sombra: 8, brillo: 3 });
+        // Faro delantero
+        forma(g, rr(308, -335, 52, 66, 8), laton, { sombra: 4, brillo: 3 });
+        forma(g, elip(358, -302, 10, 24), faro > 0.1 ? '#fff4b8' : '#7a7e84', { sombra: 0, brillo: 0, lw: 2.5 });
+        // Chasis y botavacas (cowcatcher)
+        forma(g, rr(-370, -135, 720, 48, 6), tono(col, -0.18), { sombra: 6 });
+        forma(g, poli([[335, -130], [425, -24], [335, -24]]), '#4a4e58', {
+          sombra: 6,
+          dentro: gg => { for (let k = 0; k < 4; k++) raya(gg, [[340, -118 + k * 24], [412 - k * 8, -26]], '#22242a', 4); }
+        });
+        // Ruedas con rayos y biela
+        for (const [rx, r] of [[-220, 68], [-60, 68], [105, 68], [248, 44]]) {
+          forma(g, elip(rx, -r, r, r), '#6a2c2a', {
+            sombra: 6, brillo: 3, lw: 5,
+            dentro: gg => {
+              for (let k = 0; k < 6; k++) { const a = giro + k * Math.PI / 3; raya(gg, [[rx - Math.cos(a) * (r - 8), -r - Math.sin(a) * (r - 8)], [rx + Math.cos(a) * (r - 8), -r + Math.sin(a) * (r - 8)]], '#2a1a1c', 4); }
+              forma(gg, elip(rx, -r, r * 0.25, r * 0.25), laton, { sombra: 2, lw: 2.5 });
+            }
+          });
+        }
+        const bx = Math.cos(giro) * 28, by = Math.sin(giro) * 28;
+        raya(g, [[-220 + bx, -68 + by], [105 + bx, -68 + by]], '#d8dce2', 11);
+        raya(g, [[-220 + bx, -68 + by], [105 + bx, -68 + by]], '#4a4e58', 3);
+      },
+      frente(g) {
+        // Marco de ventana y techo de cabina al frente para recortar al ocupante
+        forma(g, rr(-382, -412, 260, 28, 8), tono(cabCol, -0.15), { sombra: 6 });
+        forma(g, rr(vent[0] - 8, vent[1] + vent[3] - 6, vent[2] + 16, 18, 4), laton, { sombra: 3, lw: 3 });
+        raya(g, [[vent[0] + vent[2] / 2, vent[1]], [vent[0] + vent[2] / 2, vent[1] + vent[3]]], cabCol, 7);
+      }
+    };
+  };
+
+  TIPOS.puente_madera_trestle = o => {
+    const mad = o.color || '#6d492d', agua = o.agua || '#2b5575', W = o.ancho || 960, H = o.alto || 320;
+    return {
+      ancho: W, anclas: [],
+      atras(g, e) {
+        const roto = C.clamp(e.roto ?? 0), t = e.t || 0;
+        contacto(g, 0, W * 1.02, 0.26);
+        // Agua embravecida abajo
+        forma(g, rr(-W / 2, -62, W, 62, 6), agua, {
+          sombra: 6, brillo: 0, lw: 3,
+          dentro: gg => {
+            for (let i = 0; i < 8; i++) {
+              const ox = ((i * 128 + t * 80) % (W - 60)) - W / 2 + 20, oy = -48 + (i % 3) * 16;
+              raya(gg, [[ox, oy], [ox + 44, oy - 5, ox + 84, oy]], tono(agua, 0.45), 3.5);
+            }
+          }
+        });
+        // Caballetes de madera (trestle bents)
+        const postes = [-400, -240, -80, 80, 240, 400];
+        for (const px of postes) {
+          if (roto > 0.5 && Math.abs(px) < 130) continue;
+          forma(g, poli([[px - 22, -H + 34], [px + 22, -H + 34], [px + 38, -22], [px - 38, -22]]), tono(mad, -0.08), {
+            sombra: 6, brillo: 2, lw: 3.5,
+            dentro: gg => {
+              raya(gg, [[px - 24, -H + 75], [px + 28, -H + 175]], frio(mad, 0.38), 5);
+              raya(gg, [[px + 24, -H + 75], [px - 28, -H + 175]], frio(mad, 0.38), 5);
+              raya(gg, [[px - 30, -H + 175], [px + 32, -55]], frio(mad, 0.38), 5);
+              raya(gg, [[px + 30, -H + 175], [px - 32, -55]], frio(mad, 0.38), 5);
+            }
+          });
+        }
+        if (roto < 0.5) {
+          // Tablero continuo con durmientes y rieles
+          forma(g, rr(-W / 2, -H + 12, W, 32, 4), mad, {
+            sombra: 6, brillo: 3,
+            dentro: gg => { for (let x = -W / 2 + 20; x < W / 2; x += 28) raya(gg, [[x, -H + 14], [x, -H + 42]], frio(mad, 0.4), 4); }
+          });
+          forma(g, rr(-W / 2, -H, W, 14, 3), '#7e8690', { sombra: 2, brillo: 3, lw: 3 });
+        } else {
+          // Tramo izquierdo y derecho sanos + centro desplomado al agua
+          forma(g, rr(-W / 2, -H + 12, W * 0.34, 32, 4), mad, { sombra: 6, brillo: 3 });
+          forma(g, rr(W * 0.16, -H + 12, W * 0.34, 32, 4), mad, { sombra: 6, brillo: 3 });
+          forma(g, rr(-W / 2, -H, W * 0.34, 14, 3), '#7e8690', { sombra: 2, lw: 3 });
+          forma(g, rr(W * 0.16, -H, W * 0.34, 14, 3), '#7e8690', { sombra: 2, lw: 3 });
+          // Vigas caídas en V hacia el agua
+          forma(g, poli([[-156, -H + 14], [-30, -52], [-48, -32], [-172, -H + 40]]), tono(mad, -0.14), { sombra: 6, lw: 3.5 });
+          forma(g, poli([[156, -H + 14], [38, -56], [56, -34], [172, -H + 40]]), tono(mad, -0.1), { sombra: 6, lw: 3.5 });
+          raya(g, [[-156, -H + 6], [-24, -46]], '#7e8690', 6);
+          raya(g, [[156, -H + 6], [34, -50]], '#7e8690', 6);
+        }
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.vias = o => {
+    const W = o.ancho || 960, mad = o.color || '#6a4a30', metal = o.metal || '#8a929c';
+    return {
+      ancho: W, anclas: [],
+      atras(g) {
+        contacto(g, 0, W * 1.02, 0.22);
+        forma(g, poli([[-W / 2, 0], [W / 2, 0], [W / 2 - 20, -34], [-W / 2 + 20, -34]]), '#5e5a54', {
+          sombra: 4, brillo: 0, lw: 3,
+          dentro: gg => { for (let x = -W / 2 + 30; x < W / 2 - 20; x += 48) forma(gg, elip(x, -14, 9, 4), '#7a756c', { sombra: 0, lw: 1.5 }); }
+        });
+        for (let x = -W / 2 + 24; x < W / 2 - 24; x += 44) {
+          forma(g, rr(x, -42, 24, 24, 3), mad, { sombra: 3, brillo: 2, lw: 2.5 });
+        }
+        forma(g, rr(-W / 2, -52, W, 11, 2), metal, { sombra: 2, brillo: 3, lw: 3, dentro: gg => raya(gg, [[-W / 2 + 8, -49], [W / 2 - 8, -49]], '#d8e0e8', 2.5) });
+        forma(g, rr(-W / 2, -26, W, 11, 2), tono(metal, -0.1), { sombra: 2, brillo: 2, lw: 3 });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.estacion_moingona = o => {
+    const col = o.color || '#9a6842', techo = o.techo || '#4b3b34', cartel = o.letrero || 'MOINGONA', W = 940;
+    const vent = [-120, -290, 240, 145];
+    return {
+      ancho: W,
+      anclas: [{ x: 0, y: 20, escala: 0.78 }],
+      interior(g) { g.beginPath(); g.rect(vent[0], vent[1], vent[2], vent[3]); },
+      atras(g, e) {
+        const luz = C.clamp(e.luz ?? 1);
+        contacto(g, 0, W * 1.06, 0.3);
+        // Andén de madera
+        forma(g, rr(-W / 2, -38, W, 38, 4), tono(col, -0.22), { sombra: 5, dentro: gg => { for (let x = -W / 2 + 40; x < W / 2; x += 64) raya(gg, [[x, -36], [x, -2]], frio(col, 0.35), 2.5); } });
+        // Cuerpo principal de la estación
+        forma(g, rr(-W / 2 + 55, -380, W - 110, 344, 6), col, {
+          sombra: 14,
+          dentro: gg => { for (let y = -350; y < -40; y += 34) raya(gg, [[-W / 2 + 60, y], [W / 2 - 60, y]], frio(col, 0.28), 2.5); }
+        });
+        // Puerta izquierda
+        forma(g, rr(-355, -280, 125, 242, 4), tono(col, -0.26), { sombra: 6, dentro: gg => forma(gg, rr(-336, -260, 86, 95, 4), luz > 0 ? '#f6d17a' : '#2a282c', { sombra: 0, lw: 3 }) });
+        // Interior iluminado de la ventana de despacho
+        const bgV = luz > 0 ? `rgb(${Math.round(40 + 210 * luz)},${Math.round(34 + 178 * luz)},${Math.round(28 + 94 * luz)})` : '#26242a';
+        forma(g, rr(vent[0], vent[1], vent[2], vent[3], 4), bgV, { sombra: 0, brillo: 0, lw: 3 });
+        // Ventana derecha
+        forma(g, rr(225, -280, 130, 135, 4), bgV, { sombra: 0, brillo: 0, lw: 4, dentro: gg => { raya(gg, [[290, -280], [290, -145]], '#e8dec8', 6); raya(gg, [[225, -212], [355, -212]], '#e8dec8', 6); } });
+      },
+      frente(g) {
+        // Marco de ventana central y techo a dos aguas con alero
+        forma(g, rr(vent[0] - 10, vent[1] + vent[3] - 4, vent[2] + 20, 18, 4), '#e8dec8', { sombra: 4, lw: 3 });
+        raya(g, [[vent[0] + vent[2] / 2, vent[1]], [vent[0] + vent[2] / 2, vent[1] + vent[3]]], '#e8dec8', 6);
+        forma(g, poli([[-W / 2 - 18, -366], [W / 2 + 18, -366], [W / 2 - 90, -515], [-W / 2 + 90, -515]]), techo, {
+          sombra: 14,
+          dentro: gg => { for (let y = -490; y < -370; y += 28) raya(gg, [[-W / 2, y], [W / 2, y]], frio(techo, 0.3), 2.5); }
+        });
+        // Letrero MOINGONA
+        forma(g, rr(-175, -424, 350, 62, 6), '#f2ead4', { sombra: 5, lw: 4 });
+        g.save(); g.fillStyle = '#241e1a'; g.font = '800 36px Historias, Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(cartel, 0, -392); g.restore();
+      }
+    };
+  };
+
+  TIPOS.reloj_oro = o => {
+    const oro = o.color || '#e0b246', W = 240;
+    return {
+      ancho: W, anclas: [],
+      atras(g, e) {
+        const hora = e.hora ?? 12, min = e.min ?? 0;
+        contacto(g, 0, W * 0.95, 0.24);
+        // Cadena dorada colgando a la derecha
+        raya(g, [[0, -248], [62, -258, 96, -195], [122, -135, 110, -45]], C.LINEA, 11);
+        raya(g, [[0, -248], [62, -258, 96, -195], [122, -135, 110, -45]], oro, 6);
+        // Corona y argolla superior
+        forma(g, elip(0, -242, 24, 24), oro, { sombra: 4, brillo: 3, lw: 4, dentro: gg => forma(gg, elip(0, -242, 12, 12), '#2a2420', { sombra: 0, lw: 2 }) });
+        forma(g, rr(-18, -228, 36, 26, 6), tono(oro, -0.1), { sombra: 4, lw: 3.5 });
+        // Caja redonda de oro + carátula marfil
+        forma(g, elip(0, -106, 102, 102), oro, { sombra: 10, brillo: 7, lw: 4.5 });
+        forma(g, elip(0, -106, 82, 82), '#f6f0de', {
+          sombra: 4, brillo: 2, lw: 3.5,
+          dentro: gg => {
+            for (let i = 0; i < 12; i++) {
+              const a = i * Math.PI / 6 - Math.PI / 2, r0 = i % 3 === 0 ? 58 : 66;
+              raya(gg, [[Math.cos(a) * r0, -106 + Math.sin(a) * r0], [Math.cos(a) * 74, -106 + Math.sin(a) * 74]], '#2a2420', i % 3 === 0 ? 5 : 3);
+            }
+            const ah = ((hora % 12) + min / 60) * Math.PI / 6 - Math.PI / 2, am = (min / 60) * TAU - Math.PI / 2;
+            raya(gg, [[0, -106], [Math.cos(ah) * 40, -106 + Math.sin(ah) * 40]], '#1f1b18', 7);
+            raya(gg, [[0, -106], [Math.cos(am) * 58, -106 + Math.sin(am) * 58]], '#1f1b18', 4.5);
+            forma(gg, elip(0, -106, 8, 8), oro, { sombra: 0, lw: 2.5 });
+          }
+        });
+      },
+      frente() {}
+    };
+  };
+
+  TIPOS.medalla = o => {
+    const oro = o.color || '#e6b84a', cinta = o.cinta || '#b52b34', W = 210;
+    return {
+      ancho: W, anclas: [],
+      atras(g) {
+        contacto(g, 0, W * 0.9, 0.24);
+        // Cinta ceremonial plegada + broche dorado
+        forma(g, poli([[-56, -295], [56, -295], [46, -165], [-46, -165]]), cinta, {
+          sombra: 7, brillo: 3,
+          dentro: gg => { raya(gg, [[-22, -295], [-18, -165]], '#f2e6c8', 8); raya(gg, [[22, -295], [18, -165]], '#f2e6c8', 8); }
+        });
+        forma(g, rr(-64, -306, 128, 24, 6), oro, { sombra: 4, brillo: 3 });
+        forma(g, rr(-52, -174, 104, 20, 5), tono(oro, -0.08), { sombra: 3, brillo: 2 });
+        // Medallón circular grabado con estrella
+        forma(g, elip(0, -86, 80, 80), oro, {
+          sombra: 10, brillo: 7, lw: 4.5,
+          dentro: gg => {
+            forma(gg, elip(0, -86, 62, 62), tono(oro, 0.14), { sombra: 3, brillo: 2, lw: 3 });
+            const pts = [];
+            for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 18 : 42; pts.push([Math.cos(a) * r, -86 + Math.sin(a) * r]); }
+            forma(gg, poli(pts), tono(oro, -0.14), { sombra: 3, brillo: 3, lw: 2.5 });
+          }
+        });
+      },
+      frente() {}
+    };
+  };
+
   C.TIPOS_UTILERIA = TIPOS;
   const PROHIBIDO = ['color', 'cojin', 'maceta', 'borde', 'plazas', 'largo', 'ancho', 'alto', 'tela', 'hoja', 'tapa', 'lineas', 'titular', 'numeros', 'ala', 'chimenea', 'obra', 'marco'];
   C.utileria = (tipo, receta = {}) => {
