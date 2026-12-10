@@ -167,3 +167,11 @@ Lecciones de estas escenas:
 - Alfa de partículas con `(1 - u) ** k`: si u > 1 da NaN y el bloom pinta bloques negros; usar `Math.max(0, 1 - u)`.
 - Un material compartido entre carrocería y llantas se vuelve transparente junto (rayos X): usar materiales separados.
 - `render.py`: el archivo temporal ahora lleva el PID (`tmp{fase}_{pid}.jpg`), así dos `tramo` en paralelo ya no se pisan (antes salían cuadros cambiados).
+
+## Galería `franjas-2d` (9 dic 2026)
+Estilo "ilustración por franjas" en Canvas 2D, sin THREE, ~0.1 s por cuadro. No es módulo: se copia la escena y se adapta.
+- `fisica(a)` → `{dR, dF, tot, tF, x(t), v(t), frena(t)}` con reacción `TR = 1.5 s` y desaceleración `a` en m/s². `SECO = fisica(0.7*9.81)` da 42 + 56 = 98 m; `MOJ = fisica(0.4*9.81)` da ≈140 m.
+- `escena(r, horiz, cam, s, F, t, {mojado, lluvia, tramos, meta})`: dibuja cielo, ciudad, calle y coche dentro del rectángulo `r` (sirve para pantalla dividida). `cam` en metros, `s` en px por metro (92 cerca, 9.4 para ver 0–100 m); el zoom se interpola en logaritmo.
+- `cielo(r, horiz, desplazSol, t)`, `capas(r, horiz, cam, s)`, `calle(...)` → `{yC, yF, hR, sx(x)}`, `coche(px, py, s, frena, giroRueda, nariz)`.
+- `capitulo(x, y, '01 / 03', 'TÍTULO', 'nota cursiva', u)`, `contador(x, y, kmh, m, u, tam)`, `marco(r, t, 'REC · …')`, `grano(t)`.
+- Paleta en `PAL`; serif cursiva con `SERIF` (FreeSerif en la nube, Georgia en Windows).

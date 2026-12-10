@@ -50,7 +50,7 @@ Laptop del usuario (RTX 4060): el kit ya está en `C:\dato-puro`; si hace falta,
 3. **"Textos para redes"** (en un chat aparte, como community manager): un texto por red: Instagram, TikTok, YouTube Shorts (título y descripción por separado, con "Voz generada con IA."), Facebook con hashtags. Si `sonidos/CREDITOS.txt` exige crédito, va en la descripción.
 
 ## Estilo visual (decisión del 9 dic 2026)
-- El mecanismo es la estrella, sin presentador: la pieza se mueve todo el video. Dos estilos aprobados: **2D tipo taller** (`kit/galeria/freno-2d`) y **3D low-poly de mundo continuo** (`kit/mod/ciudad3d.js`, `kit/galeria/ciudad-3d`). Ambos cuestan ~0.5 s por cuadro en la nube.
+- El mecanismo es la estrella, sin presentador: la pieza se mueve todo el video. Tres estilos aprobados: **ilustración por franjas** (`kit/galeria/franjas-2d`; cielo en bandas, paleta corta, cámara 2D que revela el dato; no es pixel art, que sigue descartado), **2D tipo taller** (`kit/galeria/freno-2d`) y **3D low-poly de mundo continuo** (`kit/mod/ciudad3d.js`, `kit/galeria/ciudad-3d`). Ambos cuestan ~0.5 s por cuadro en la nube.
 - El catálogo de estilos (`docs/definicion-canal.md`) es referencia, no obligación; se pueden mezclar estilos en un video. El kit es opcional: usarlo para lo que ya resuelve bien y crear lo que falte. La meta es variedad.
 - Estilos 2D (sin WebGL ni bloom) cuando el tema no necesite 3D.
 
@@ -71,6 +71,7 @@ Si creas algo reutilizable (un módulo, una escena base, una herramienta):
 ## Pendientes conocidos (dic 2026)
 - Video de "frenar de 100 km/h": hay guion de 87 palabras (100 km/h; 42 m de reacción + 56 m de frenada = 98 m; 14 m a 50 km/h solo de frenada; ~140 m en mojado como rango). Comparar siempre frenada con frenada o total con total. Falta la voz.
 - Datos de retención (IG, FB, TikTok, YouTube) que reunirá Muse: por reel, vistas, segundos vistos en promedio, cuántos de cada 100 lo deslizan al inicio, curva de retención o % a 1/3/5/10/20/30 s y al final, compartidos/guardados/comentarios, hora y duración. Prioridad: "¿A Puebla en 6 min?" contra microondas y Luna. Con eso se corre `comun/retencion.py` (en revisión, PR #10) y se decide si la regla de 100–120 palabras aplica solo a explicaciones.
+- El video de frenar ya tiene dos bases: `galeria/franjas-2d` (distancias y seco/mojado) y `galeria/freno-2d` o `ciudad-3d` (el disco por dentro). Elegir una o mezclar.
 - Por probar: estilo 2D luminoso (escalera de ajustes + control deslizante doble + tarjeta final con resumen).
 - `ciudad3d` aún sin cofre ni puertas que se abren, interior ni otros tipos de coche.
 - `guiones/` tiene los 6 videos más recientes (3 al 8 dic 2026). Los ≈45 anteriores, con sus datos verificados, siguen en el proyecto de Claude y se pueden exportar aquí.
