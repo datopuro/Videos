@@ -4,6 +4,13 @@ Canal de videos cortos verticales **Dato Puro** (@dato.puro) para Instagram, Tik
 
 La carpeta `historias/` es de otro canal y no se toca. `comun/` es de los dos.
 
+## Primer arranque (checklist para Muse u otro agente)
+1. Clonar el repo y restaurar el kit (comando de abajo). Si no hay Linux con Chromium, el render no corre: avisar al usuario y trabajar solo guion o documentación.
+2. Leer este archivo completo, luego solo lo que pida la tarea según el mapa de documentos.
+3. Probar que el kit renderiza: `python3 render.py muestras galeria/franjas-2d 2 9` (2D, segundos) y revisar `galeria/franjas-2d/m/hoja.jpg`.
+4. Abrir `guiones/INDICE.md` y el guion más reciente para no repetir estilo ni música.
+5. Al terminar: commit en rama, PR, y esperar el "fusiona" del usuario.
+
 ## Quién es el usuario y cómo quiere que se le responda
 - Responder en español, directo. **Cuestionar sus ideas y premisas**: si algo está mal, es falso o no va a funcionar, decírselo de frente. No darle la razón por cortesía.
 - Es estudiante de ingeniería electrónica: lenguaje técnico preciso cuando el tema lo pide; respuestas largas solo si la complejidad las pide; si la consulta es directa, ir al grano.
@@ -70,7 +77,7 @@ Si creas algo reutilizable (un módulo, una escena base, una herramienta):
 
 ## Pendientes conocidos (dic 2026)
 - Video de "frenar de 100 km/h": hay guion de 87 palabras (100 km/h; 42 m de reacción + 56 m de frenada = 98 m; 14 m a 50 km/h solo de frenada; ~140 m en mojado como rango). Comparar siempre frenada con frenada o total con total. Falta la voz.
-- Datos de retención (IG, FB, TikTok, YouTube) que reunirá Muse: por reel, vistas, segundos vistos en promedio, cuántos de cada 100 lo deslizan al inicio, curva de retención o % a 1/3/5/10/20/30 s y al final, compartidos/guardados/comentarios, hora y duración. Prioridad: "¿A Puebla en 6 min?" contra microondas y Luna. Con eso se corre `comun/retencion.py` (en revisión, PR #10) y se decide si la regla de 100–120 palabras aplica solo a explicaciones.
+- Datos de retención (IG, FB, TikTok, YouTube) que reunirá Muse: por reel, vistas, segundos vistos en promedio, cuántos de cada 100 lo deslizan al inicio, curva de retención o % a 1/3/5/10/20/30 s y al final, compartidos/guardados/comentarios, hora y duración. Prioridad: "¿A Puebla en 6 min?" contra microondas y Luna. Con eso se corre `comun/retencion.py` (ver `comun/LEEME.md`) y se decide si la regla de 100–120 palabras aplica solo a explicaciones.
 - El video de frenar ya tiene dos bases: `galeria/franjas-2d` (distancias y seco/mojado) y `galeria/freno-2d` o `ciudad-3d` (el disco por dentro). Elegir una o mezclar.
 - Por probar: estilo 2D luminoso (escalera de ajustes + control deslizante doble + tarjeta final con resumen).
 - `ciudad3d` aún sin cofre ni puertas que se abren, interior ni otros tipos de coche.

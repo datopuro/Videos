@@ -118,4 +118,4 @@ Para Dato Puro: `circuit-board`, `oscilloscope-math`, `blueprint`, `security-xra
 `python3 /home/claude/repo/comun/medir_movimiento.py video.mp4 carpeta` (una vez: `pip install --break-system-packages -q opencv-python-headless`): porcentaje de cuadros con la cámara en movimiento, cortes, brillo y saturación. Referencia medida en un canal de historias animadas exitoso: cámara en movimiento en 65–80 % de los cuadros. "Neutral" dio 14 % y 6 cortes (14 nov 2026); en escenas planas sin textura la herramienta puede no ver el movimiento.
 
 ## Después de publicar: retención
-`python3 /home/claude/repo/comun/retencion.py` (ver `comun/LEEME.md`, disponible cuando se fusione su PR): lee la curva de retención de cada red y dice dónde se pierde la gente (1, 3 y 5 s, las tres mayores caídas con las palabras de la voz en ese momento) y compara contra la mediana del canal.
+`python3 /home/claude/repo/comun/retencion.py` (ver `comun/LEEME.md`): lee la curva de retención de cada red y dice dónde se pierde la gente (1, 3 y 5 s, las tres mayores caídas con las palabras de la voz en ese momento) y compara contra la mediana del canal.
