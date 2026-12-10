@@ -11,7 +11,7 @@ from trozos import trozos
 
 SR = 44100
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
-CFG = json.load(open(f"{OUT}/bloques.json"))
+CFG = json.load(open(f"{OUT}/bloques.json", encoding="utf-8"))
 TEMPO = CFG.get("tempo", 1.06)
 B = CFG["bloques"]
 
@@ -24,7 +24,7 @@ ini0 = float(np.argmax(voz) * 0.01)
 
 ALI = None
 if os.path.exists(f"{OUT}/alineacion.json"):
-    a = json.load(open(f"{OUT}/alineacion.json"))
+    a = json.load(open(f"{OUT}/alineacion.json", encoding="utf-8"))
     ORIGEN = a.get("origen", "ElevenLabs")
     if "words" in a:
         ALI = [(w["text"], w["start"] / TEMPO, w["end"] / TEMPO) for w in a["words"] if w.get("type", "word") == "word"]
@@ -114,7 +114,7 @@ total = len(x) / SR + CFG.get("cola", 1.6)
 v = np.zeros(int(total * SR), np.float32)
 v[:len(x)] = x
 v.tofile(f"{OUT}/voz.f32")
-json.dump({"sr": SR, "total": total, "bloques": bloques}, open(f"{OUT}/timeline.json", "w"), ensure_ascii=False, indent=1)
+json.dump({"sr": SR, "total": total, "bloques": bloques}, open(f"{OUT}/timeline.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 for b, d in bloques.items():
     print(b, f"{d['ini']:6.2f}-{d['fin']:6.2f}", " | ".join(s["texto"] for s in d["subs"]))
 print("total", round(total, 2), "| tiempos de", ORIGEN if ALI is not None else "silabas+pausas (menos exacto: corre antes alinear.py)")
