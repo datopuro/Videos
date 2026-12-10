@@ -85,9 +85,14 @@ El mismo freno de disco frenando de 100 km/h, sin presentador, con contador en v
 - **3D** (0.42 s/cuadro, escena simple con sombras): llanta con `LatheGeometry` (perfil plano con hombros, no un toro: el toro se ve como dona), rin, disco con textura de canvas y `emissiveMap` para el calor, pinza con laca (`clearcoat`), foco con sombra suave y cámara que gira despacio. El costo del 3D está en modelar, no en el render: una escena así no tarda más que una 2D.
 - Física del contador: reacción a velocidad constante, frenada con desaceleración constante (distancia = 1 − (1 − u)²). Números del guion de frenar (≈42 + 56 = 98 m); comparar frenada con frenada o total con total, nunca mezclados.
 
-## Demo "mundo 3D continuo" (9 dic 2026): `galeria/ciudad-3d`
-Coche low-poly azul con laca por una calle de bloques de colores (edificios con ventanas, banquetas, árboles low-poly, niebla), luz de sol con sombras que sigue al coche. Frena de 100 km/h a 0: luces traseras encendidas, el coche se inclina un poco hacia adelante y la cámara baja desde atrás hasta la rueda delantera derecha, donde el disco se pone al rojo. Karaoke arriba y velocidad abajo. Referencia: reels de @construyelowey (radiador) y @nuncacuestionaste (dron). Render 3D en la nube a ~0.5 s por cuadro.
-- Piezas reutilizables dentro de la escena: coche (`RoundedBoxGeometry` + `MeshPhysicalMaterial` con `clearcoat`), rueda completa (llanta con `LatheGeometry`, rin, disco con `emissiveMap`, pinza, tuercas) y calle con edificios generados con semilla fija. Si se usan en más de un video, pasarlas a un módulo.
+## mod/ciudad3d.js: mundo 3D de coches (9 dic 2026; demo `galeria/ciudad-3d`)
+Calle de bloques de colores + coche low-poly con frenos que se calientan. Referencia: reels de @construyelowey (radiador) y @nuncacuestionaste (dron): el mecanismo es la estrella, sin presentador. Render en la nube ~0.5 s por cuadro.
+- `CI = K.ciudad3d({semilla, largo, cielo, colores})`: calle (eje −z = adelante), líneas, banquetas, pasto, edificios con ventanas y cornisa, árboles low-poly, niebla y sol con sombras. En `renderAt`: `CI.sol(posicionDelCoche)` para que la sombra siga al coche.
+- `CO = K.coche3d({color, pinza, placa, calor, rayos})`: carrocería desde un perfil lateral con pasos de rueda y forro oscuro, cabina con vidrio, techo y postes, faros, calaveras, parrilla, defensas, espejos, manijas, líneas de puertas, estribos y placa. Ruedas con llanta (LatheGeometry), rin con 5 rayos, disco perforado con `emissiveMap`, pinza con laca y tuercas.
+  - `CO.g.position.set(0.9, 0, -distancia)`; `CO.rodar(distancia)` gira las ruedas según lo recorrido; `CO.frenar(calor 0–1, pisado)` pone los discos al rojo y prende las calaveras.
+  - `CO.ruedas[i].mundo()` (0 delantera derecha, 1 delantera izquierda, 2 y 3 traseras) para llevar la cámara a una rueda.
+- Inclinar el coche al frenar: `CO.g.rotation.x` negativo pequeño (−0.03) por menos de 1 s.
+- Pendiente: puertas y cofre que se abren, interior, otros tipos de coche (camioneta, deportivo).
 
 ## mod/objetos.js: objetos 3D frecuentes
 Demo: `galeria/objetos` (en estilo tinta). `const OB = K.objetos()` da materiales estándar; `K.objetos({pieza: TI.pieza})` los dibuja con contorno de tinta. Todos están en metros reales, con el origen en el piso (o en el centro si son de mano), y devuelven `{g, …partes}`.

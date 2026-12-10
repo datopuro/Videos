@@ -2,67 +2,14 @@
 <html><head><meta charset="utf-8"></head><body>
 <script>__THREE__</script>
 <script>__KIT__</script>
+<script>__MOD:ciudad3d__</script>
 <script>
 const D = __DATA__; K.datos(D);
 const T = THREE, PI = Math.PI, TAU = PI * 2, cl = K.clamp, L = K.lerp;
 const ss = (a, b, x) => { const u = cl((x - a) / (b - a)); return u * u * (3 - 2 * u); };
 const { scene, cam, composer, renderer } = K.tres({ bloom: [0.28, 0.4, 0.92], fov: 34, fondo: 0x9fd0f0, exposicion: 1.05 });
-scene.fog = new T.Fog(0x9fd0f0, 60, 190);
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-scene.add(new T.HemisphereLight(0xcfe6ff, 0x6b5a48, 1.1));
-const sol = new T.DirectionalLight(0xfff1dc, 3.2); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048);
-Object.assign(sol.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 80 }); scene.add(sol, sol.target);
-const mat = (c, o = {}) => new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.8 }, o));
-const caja = (w, h, d, m, x, y, z, padre = scene, r = 0) => { const g = r ? new T.RoundedBoxGeometry(w, h, d, 4, r) : new T.BoxGeometry(w, h, d); const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; padre.add(o); return o; };
-
-caja(9, 0.1, 340, mat(0x2d3139, { roughness: 0.95 }), 0, -0.05, -120);
-for (let z = 40; z > -280; z -= 6) caja(0.18, 0.02, 2.8, mat(0xf2f2ea, { roughness: 0.6 }), 0, 0.01, z);
-[-1, 1].forEach(s => { caja(2.4, 0.22, 340, mat(0xc9c4ba), s * 5.7, 0.06, -120); caja(0.2, 0.25, 340, mat(0x9c978e), s * 4.55, 0.08, -120); caja(40, 0.1, 340, mat(0x7fae6a), s * 27, -0.06, -120); });
-const COLS = [0xf2a65a, 0x6fb3d2, 0xe76f51, 0xf4d35e, 0x8ac926, 0xc77dff, 0x5fa8d3, 0xf28482, 0xb8c0c8];
-let sem = 7; const rnd = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
-const ventana = mat(0x2a3d52, { roughness: 0.15, metalness: 0.3, emissive: 0x111a24 });
-[-1, 1].forEach(s => { for (let z = 30; z > -270;) { const w = 6 + rnd() * 6, h = 5 + rnd() * 16, d = 7 + rnd() * 5, x = s * (8.5 + d / 2), c = COLS[Math.floor(rnd() * COLS.length)];
-  const b = caja(d, h, w, mat(c, { roughness: 0.7 }), x, h / 2, z - w / 2);
-  for (let fy = 2; fy < h - 1; fy += 2.6) for (let fz = -w / 2 + 1.4; fz < w / 2 - 1; fz += 2.2) { const v = new T.Mesh(new T.BoxGeometry(0.05, 1.3, 1.1), ventana); v.position.set(-s * (d / 2 + 0.03), fy - h / 2, fz); b.add(v); }
-  if (rnd() < 0.5) { const tr = new T.Group(); caja(0.25, 1.6, 0.25, mat(0x6b4a2f), 0, 0.8, 0, tr); const copa = new T.Mesh(new T.IcosahedronGeometry(1.1, 0), mat(0x4f9d4a, { flatShading: true })); copa.position.y = 2.3; copa.castShadow = true; tr.add(copa); tr.position.set(s * 6.2, 0.15, z - w - 0.5); scene.add(tr); }
-  z -= w + 1 + rnd() * 2; } });
-
-const coche = new T.Group(); scene.add(coche);
-const pintura = new T.MeshPhysicalMaterial({ color: 0x2f7bff, metalness: 0.3, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08 });
-const perfilC = new T.Shape(); perfilC.moveTo(2.08, 0.36); perfilC.lineTo(1.9, 0.36); perfilC.absarc(1.35, 0.42, 0.55, 0, PI, false); perfilC.lineTo(-0.8, 0.36); perfilC.absarc(-1.35, 0.42, 0.55, 0, PI, false); perfilC.lineTo(-2.08, 0.36); perfilC.lineTo(-2.14, 0.72); perfilC.quadraticCurveTo(-2.12, 0.98, -1.85, 1.0); perfilC.lineTo(1.9, 1.02); perfilC.quadraticCurveTo(2.12, 1.0, 2.12, 0.8); perfilC.closePath();
-const geoC = new T.ExtrudeGeometry(perfilC, { depth: 1.66, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.08, bevelSegments: 4, curveSegments: 24 }); geoC.translate(0, 0, -0.83);
-const carro = new T.Mesh(geoC, pintura); carro.rotation.y = -PI / 2; carro.castShadow = carro.receiveShadow = true; coche.add(carro);
-[1.35, -1.35].forEach(zz => { const forro = new T.Mesh(new T.CylinderGeometry(0.56, 0.56, 1.62, 32, 1, true, -PI / 2, PI), new T.MeshStandardMaterial({ color: 0x0c0d10, roughness: 0.9, side: T.DoubleSide })); forro.rotation.z = PI / 2; forro.position.set(0, 0.42, zz); coche.add(forro); });
-caja(1.56, 0.58, 2.2, pintura, 0, 1.28, 0.25, coche, 0.2);
-caja(1.6, 0.44, 2.0, mat(0x16202c, { roughness: 0.08, metalness: 0.5 }), 0, 1.31, 0.25, coche, 0.12);
-const faroF = mat(0xffffff, { emissive: 0xfff4d0, emissiveIntensity: 1.2 }), faroT = mat(0x7a0d0d, { emissive: 0xff2020, emissiveIntensity: 0.4 });
-[-1, 1].forEach(s => { caja(0.4, 0.14, 0.06, faroF, s * 0.62, 0.82, -2.1, coche, 0.03); caja(0.42, 0.14, 0.06, faroT, s * 0.6, 0.86, 2.1, coche, 0.03); });
-caja(1.7, 0.16, 0.1, mat(0x22252b), 0, 0.5, -2.12, coche, 0.04); caja(1.7, 0.16, 0.1, mat(0x22252b), 0, 0.5, 2.12, coche, 0.04);
-
-const perfil = [[0.98, -0.34], [1.18, -0.37], [1.36, -0.35], [1.43, -0.27], [1.45, -0.15], [1.45, 0.15], [1.43, 0.27], [1.36, 0.35], [1.18, 0.37], [0.98, 0.34]].map(([r, y]) => new T.Vector2(r, y));
-const dib = K.lienzo(2048, 128), dg = dib.getContext('2d'); dg.fillStyle = '#121214'; dg.fillRect(0, 0, 2048, 128);
-for (let i = 0; i < 96; i++) { dg.fillStyle = '#060607'; dg.fillRect(i * 2048 / 96, 44, 9, 40); }
-const matLl = mat(0xffffff, { map: K.texDe(dib), roughness: 0.82 });
-const tex = K.lienzo(512, 512), tg = tex.getContext('2d'); const cg = tg.createConicGradient(0, 256, 256); ['#9aa1ab', '#dfe3e9', '#7c838d', '#c9ced5', '#9aa1ab'].forEach((c, i, a) => cg.addColorStop(i / (a.length - 1), c)); tg.fillStyle = cg; tg.fillRect(0, 0, 512, 512);
-for (let k = 0; k < 5; k++) for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + k * 0.1, r = 256 * (0.62 + k * 0.07); tg.fillStyle = '#25282e'; tg.beginPath(); tg.arc(256 + Math.cos(a) * r, 256 + Math.sin(a) * r, 6, 0, TAU); tg.fill(); }
-const emi = K.lienzo(256, 256), eg = emi.getContext('2d'); const rg = eg.createRadialGradient(128, 128, 60, 128, 128, 128); rg.addColorStop(0, '#000'); rg.addColorStop(0.55, '#000'); rg.addColorStop(0.8, '#ff5a14'); rg.addColorStop(1, '#ffb040'); eg.fillStyle = rg; eg.fillRect(0, 0, 256, 256);
-const matDisco = new T.MeshPhysicalMaterial({ map: K.texDe(tex), metalness: 0.85, roughness: 0.3, emissiveMap: K.texDe(emi), emissive: 0xffffff, emissiveIntensity: 0 });
-const rojo = new T.MeshPhysicalMaterial({ color: 0xd42c1f, roughness: 0.35, clearcoat: 1 });
-const ruedas = [];
-[[1, -1.35], [-1, -1.35], [1, 1.35], [-1, 1.35]].forEach(([s, z], i) => {
-  const r = new T.Group(); r.position.set(s * 0.8, 0.42, z); r.rotation.y = s * PI / 2; r.scale.setScalar(0.29); coche.add(r);
-  const ll = new T.Mesh(new T.LatheGeometry(perfil, 96), matLl); ll.rotation.x = PI / 2; ll.castShadow = true; r.add(ll);
-  const rin = new T.Mesh(new T.TorusGeometry(0.97, 0.05, 12, 96), mat(0xd0d5dc, { metalness: 1, roughness: 0.2 })); rin.position.z = 0.3; r.add(rin);
-  const giro = new T.Group(); r.add(giro);
-  const d = new T.Mesh(new T.CylinderGeometry(0.82, 0.82, 0.12, 64), [mat(0x8a9099, { metalness: 0.9 }), i === 0 ? matDisco : matDisco.clone(), i === 0 ? matDisco : matDisco.clone()]); d.rotation.x = PI / 2; giro.add(d);
-  const hub = new T.Mesh(new T.CylinderGeometry(0.4, 0.42, 0.3, 32), mat(0x3d4248, { metalness: 0.7, roughness: 0.4 })); hub.rotation.x = PI / 2; hub.position.z = 0.12; giro.add(hub);
-  for (let k = 0; k < 5; k++) { const a = k * TAU / 5, n = new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.12, 6), mat(0xe0e3e8, { metalness: 1, roughness: 0.25 })); n.rotation.x = PI / 2; n.position.set(Math.cos(a) * 0.25, Math.sin(a) * 0.25, 0.3); giro.add(n); }
-  const pz = new T.Mesh(new T.TorusGeometry(0.92, 0.17, 16, 32, 0.85), rojo); pz.scale.z = 2.2; pz.rotation.z = 0.26; r.add(pz);
-  const fondoR = new T.Mesh(new T.CircleGeometry(0.97, 48), mat(0x15171b)); fondoR.position.z = -0.32; r.add(fondoR);
-  ruedas.push({ r, giro, s });
-});
-const brasa = new T.PointLight(0xff6a20, 0, 2.5, 2); coche.add(brasa); brasa.position.set(1.25, 0.5, -1.35);
-
+const CI = K.ciudad3d({ semilla: 7 });
+const CO = K.coche3d({ color: 0x2f7bff });
 const TF = 2.4, TS = 5.4, V0 = 27.78;
 const pos = t => t < TF ? V0 * t : V0 * TF + V0 * (TS - TF) * (cl((t - TF) / (TS - TF)) - cl((t - TF) / (TS - TF)) ** 2 / 2);
 const vel = t => t < TF ? V0 : V0 * (1 - cl((t - TF) / (TS - TF)));
@@ -82,19 +29,18 @@ const karaoke = t => {
 const v3 = (x, y, z) => new T.Vector3(x, y, z);
 window.renderAt = t => {
   const tf = Math.round(t * K.FPS) / K.FPS, z = -pos(t), h = ss(TF, TS, t);
-  coche.position.set(0.9, 0, z);
+  CO.g.position.set(0.9, 0, z);
   const frena = t > TF ? 1 : 0;
-  coche.rotation.x = -0.035 * Math.sin(PI * cl((t - TF) / 0.8)) * frena;
-  ruedas.forEach(w => { w.giro.rotation.z = -pos(t) / 0.42 * w.s; });
-  matDisco.emissiveIntensity = 1.0 * h; brasa.intensity = 1.2 * h; faroT.emissiveIntensity = t > TF ? 3.5 : 0.4;
-  const c = coche.position;
+  CO.g.rotation.x = -0.035 * Math.sin(PI * cl((t - TF) / 0.8)) * frena;
+  CO.rodar(pos(t)); CO.frenar(h, t > TF);
+  const c = CO.g.position;
   const a = ss(2.0, 3.6, t);
   const p1 = v3(c.x + 4.8, 4.4, c.z + 12.5), m1 = v3(c.x - 0.3, 0.4, c.z - 7);
-  const rueda = v3(c.x + 0.82, 0.42, c.z - 1.35);
+  const rueda = CO.ruedas[0].mundo();
   const p2 = v3(rueda.x + 3.0, 0.85, rueda.z + 1.3), m2 = rueda.clone().add(v3(0, 0.05, 0));
   const P = p1.clone().lerp(p2, a), M = m1.clone().lerp(m2, a);
   cam.position.copy(P); cam.lookAt(M);
-  sol.position.set(c.x + 10, 16, c.z + 6); sol.target.position.copy(c);
+  CI.sol(c);
   composer.render(); OV.limpiar();
   karaoke(tf);
   const kmh = Math.round(vel(tf) * 3.6);
