@@ -25,7 +25,7 @@ La carpeta `historias/` es de otro canal y no se toca. `comun/` es de los dos.
 | **Hacer el video** (animación, audio, render, revisión, miniatura) | `docs/pipeline-produccion.md` y `kit/INDICE.md`. Solo esos dos al empezar |
 | Firma de una función o detalle de un módulo | `kit/MODULOS.md`, `kit/RECETAS.md`: buscar con `grep -n`, no leer enteros |
 | Un problema técnico (bloom, cámara, partículas, Blender) | `docs/lecciones-produccion.md`: buscar la palabra clave |
-| Qué se hizo en el video anterior | `guiones/<tema>.md` (datos verificados con su fuente, recursos visuales, música y miniatura usados) |
+| Qué se hizo en el video anterior | `guiones/INDICE.md` y el guion más reciente (datos verificados con su fuente, recursos visuales, música y miniatura usados) |
 | Herramientas compartidas (sonidos, música, íconos, retención…) | `../comun/LEEME.md`, solo si se van a usar |
 
 **Equivalencias de rutas.** Estos documentos nacieron en un proyecto de claude.ai y mencionan `claude/…`, `kit/…` y `project_search`. En el repo: `claude/X.md` = `docs/X.md`; `kit/…` = `kit/…`; `claude/guion-<tema>-v1.md` = `guiones/<tema>.md`; `project_search` = `grep -rn "palabra" dato-puro/`.
@@ -73,4 +73,4 @@ Si creas algo reutilizable (un módulo, una escena base, una herramienta):
 - Datos de retención (IG, FB, TikTok, YouTube) que reunirá Muse: por reel, vistas, segundos vistos en promedio, cuántos de cada 100 lo deslizan al inicio, curva de retención o % a 1/3/5/10/20/30 s y al final, compartidos/guardados/comentarios, hora y duración. Prioridad: "¿A Puebla en 6 min?" contra microondas y Luna. Con eso se corre `comun/retencion.py` (en revisión, PR #10) y se decide si la regla de 100–120 palabras aplica solo a explicaciones.
 - Por probar: estilo 2D luminoso (escalera de ajustes + control deslizante doble + tarjeta final con resumen).
 - `ciudad3d` aún sin cofre ni puertas que se abren, interior ni otros tipos de coche.
-- `guiones/` solo tiene el último video; el historial completo (≈50 guiones con sus datos verificados) sigue en el proyecto de Claude y se puede exportar aquí.
+- `guiones/` tiene los 6 videos más recientes (3 al 8 dic 2026). Los ≈45 anteriores, con sus datos verificados, siguen en el proyecto de Claude y se pueden exportar aquí.
