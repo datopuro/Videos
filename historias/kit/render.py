@@ -23,7 +23,7 @@ def formato(base):
     f = {"ancho": 1920, "alto": 1080, "fps": 24}
     p = f"{base}/formato.json"
     if os.path.exists(p):
-        f.update(json.load(open(p)))
+        f.update(json.load(open(p, encoding="utf-8")))
     return f
 
 
@@ -40,14 +40,14 @@ def envolvente(base, fps):
 
 
 def datos(base, fmt):
-    tl = json.load(open(f"{base}/timeline.json"))
+    tl = json.load(open(f"{base}/timeline.json", encoding="utf-8"))
     d = {"bloques": tl["bloques"], "total": tl["total"], "formato": fmt, "rms": envolvente(base, fmt["fps"])}
     if os.path.exists(f"{KIT}/fuente.json"):
-        d["fuente"] = json.load(open(f"{KIT}/fuente.json"))
+        d["fuente"] = json.load(open(f"{KIT}/fuente.json", encoding="utf-8"))
     for extra in ("datos.json", "escenas.json"):
         p = f"{base}/{extra}"
         if os.path.exists(p):
-            d[extra.split(".")[0]] = json.load(open(p))
+            d[extra.split(".")[0]] = json.load(open(p, encoding="utf-8"))
     return d
 
 
@@ -67,14 +67,14 @@ def fuentes():
 
 
 def html(base, fmt):
-    h = open(f"{base}/escena.html").read()
+    h = open(f"{base}/escena.html", encoding="utf-8").read()
     pre = "window.FORMATO=" + json.dumps(fmt) + ";\n"
     if "__THREE__" in h:
-        h = h.replace("__THREE__", open(f"{KIT}/three_plus.js").read())
+        h = h.replace("__THREE__", open(f"{KIT}/three_plus.js", encoding="utf-8").read())
     if "__KIT__" in h:
-        h = h.replace("__KIT__", pre + open(f"{KIT}/kit.js").read())
+        h = h.replace("__KIT__", pre + open(f"{KIT}/kit.js", encoding="utf-8").read())
     if "__CARICATURA__" in h:
-        h = h.replace("__CARICATURA__", pre + fuentes() + open(f"{KIT}/caricatura.js").read() + "".join(open(f"{KIT}/{r}", encoding="utf-8").read() for r in ("rig2.js", "rig3.js") if os.path.exists(f"{KIT}/{r}")))
+        h = h.replace("__CARICATURA__", pre + fuentes() + open(f"{KIT}/caricatura.js", encoding="utf-8").read() + "".join(open(f"{KIT}/{r}", encoding="utf-8").read() for r in ("rig2.js", "rig3.js") if os.path.exists(f"{KIT}/{r}")))
     for m in set(re.findall(r"__MOD:([a-z0-9_]+)__", h)):
         h = h.replace(f"__MOD:{m}__", pre + open(modulo(m), encoding="utf-8").read())
     if "__FOTOS__" in h:
@@ -166,7 +166,7 @@ def cuadros(base, desde=0, hasta=10 ** 9, paso=1, fase=0):
     fps = fmt["fps"]
     car = f"{base}/fr"
     os.makedirs(car, exist_ok=True)
-    n = int(json.load(open(f"{base}/timeline.json"))["total"] * fps)
+    n = int(json.load(open(f"{base}/timeline.json", encoding="utf-8"))["total"] * fps)
     pend = [i for i in range(desde, min(hasta, n)) if i % paso == fase and not os.path.exists(f"{car}/f_{i:06d}.jpg")]
     t0 = time.time()
     with sync_playwright() as p:
@@ -195,7 +195,7 @@ def paralelo(base, procesos=2):
     for p in ps:
         p.wait()
     fps = formato(base)["fps"]
-    faltan = len([i for i in range(int(json.load(open(f"{base}/timeline.json"))["total"] * fps)) if not os.path.exists(f"{base}/fr/f_{i:06d}.jpg")])
+    faltan = len([i for i in range(int(json.load(open(f"{base}/timeline.json", encoding="utf-8"))["total"] * fps)) if not os.path.exists(f"{base}/fr/f_{i:06d}.jpg")])
     print("faltan", faltan)
 
 

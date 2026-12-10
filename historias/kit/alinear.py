@@ -35,14 +35,28 @@ URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa
 SR = 16000
 
 
+def bajar_modelo():
+    import shutil
+    import tarfile
+    import urllib.request
+    tmp = f"{KIT}/_parakeet.tar.bz2"
+    urllib.request.urlretrieve(URL, tmp)
+    with tarfile.open(tmp, "r:bz2") as t:
+        t.extractall(KIT)
+    os.remove(tmp)
+    shutil.move(f"{KIT}/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8", M)
+
+
 def preparar():
     try:
         import sherpa_onnx
     except ImportError:
-        subprocess.run([sys.executable, "-m", "pip", "install", "--break-system-packages", "-q", "sherpa-onnx"], check=True)
+        base = [sys.executable, "-m", "pip", "install", "-q", "sherpa-onnx"]
+        if subprocess.run(base + ["--break-system-packages"]).returncode != 0:
+            subprocess.run(base, check=True)
     if not os.path.exists(f"{M}/encoder.int8.onnx"):
         print("bajando el modelo de voz (650 MB, una sola vez por sesión)...", flush=True)
-        subprocess.run(f"curl -sSL {URL} | tar xj -C {KIT} && mv {KIT}/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8 {M}", shell=True, check=True)
+        bajar_modelo()
 
 
 def norma(w):
@@ -150,7 +164,7 @@ def alinear(pals, oidas, voz, dur):
 
 
 def main(carpeta):
-    cfg = json.load(open(f"{carpeta}/bloques.json"))
+    cfg = json.load(open(f"{carpeta}/bloques.json", encoding="utf-8"))
     mp3 = f"{carpeta}/{cfg.get('voz', 'voz_original.mp3')}"
     preparar()
     x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", mp3, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, dtype=np.float32)
@@ -158,7 +172,7 @@ def main(carpeta):
     oidas = oir(x, voz)
     pals = guion(cfg)
     words, difs, parecido = alinear(pals, oidas, voz, len(x) / SR)
-    json.dump({"words": words, "origen": "alinear.py (parakeet-tdt-0.6b-v3)"}, open(f"{carpeta}/alineacion.json", "w"), ensure_ascii=False)
+    json.dump({"words": words, "origen": "alinear.py (parakeet-tdt-0.6b-v3)"}, open(f"{carpeta}/alineacion.json", "w", encoding="utf-8"), ensure_ascii=False)
     print(f"palabras del guion: {len(pals)} | oídas: {len(oidas)} | coincidencia: {parecido * 100:.1f} %")
     for t, g, o in difs:
         print(f"  {t:7.2f} s  guion: {g or '(nada)':40s} | voz: {o or '(nada)'}")

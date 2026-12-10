@@ -15,7 +15,6 @@
   const C = window.C, TAU = Math.PI * 2, hs = C.hash;
   if (!C.forma) throw new Error('fondos.js necesita el módulo utileria cargado antes');
   const { rr, poli, elip } = C.caminos, forma = C.forma, masa = C.masa, tono = C.tono, frio = C.frio;
-  const raya = (g, pts, col, w = 3) => { g.save(); g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.stroke(); g.restore(); };
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
   const mez = (a, b, k) => { const A = rgb(a), B = rgb(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
   C.mezclaColor = mez;
@@ -212,6 +211,7 @@
     };
   };
 
+  const raya = (g, pts, col, w = 3) => { g.save(); g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.stroke(); g.restore(); };
   /* Agregados para la historia de Harriet Jacobs (1 dic 2026): "pueblo" (calle de un pueblo del siglo XIX, de madera o de
      ladrillo) y "desvan" (hueco bajo el techo, visto desde dentro, con la luz de una rendija).
      Referencias:
@@ -354,6 +354,68 @@
           const gp = g.createLinearGradient(0, piso + 168, 0, C.H); gp.addColorStop(0, tono(monte, 0.1)); gp.addColorStop(1, tono(monte, -0.25)); g.fillStyle = gp; g.fillRect(0, piso + 168, W, C.H);
           repetir(px, 1, 64, 40, (x, i) => { const y = piso + 190 + hs(i * 2.9) * (C.H - piso - 200), k = 0.8 + (y - piso) / 400; g.strokeStyle = hs(i * 4.1) < 0.5 ? tono(monte, -0.25) : tono(monte, 0.2); g.lineWidth = 3 * k; g.beginPath(); for (const d of [-7, 0, 7]) { g.moveTo(x + d * k, y); g.quadraticCurveTo(x + d * k, y - 12 * k, x + d * 1.6 * k, y - 22 * k); } g.stroke(); });
         }
+      },
+      frente() {},
+      luz(g) { tenir(g, hp); }
+    };
+  };
+
+
+  LUGARES.sotano = (o, hp) => {
+    const piso = o.piso ?? 1260, muro = o.muro || '#8e8b86', suelo = o.suelo || '#77736c';
+    return {
+      piso,
+      dibujar(g, e) {
+        const px = e.x || 0, W = C.W;
+        const gp = g.createLinearGradient(0, 0, 0, piso); gp.addColorStop(0, tono(muro, -0.34)); gp.addColorStop(0.5, muro); gp.addColorStop(1, tono(muro, -0.08)); g.fillStyle = gp; g.fillRect(0, 0, W, piso);
+        g.strokeStyle = 'rgba(30,30,36,0.24)'; g.lineWidth = 4;
+        for (let r = 0; r * 92 < piso; r++) { const y = 150 + r * 92; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); repetir(px + (r % 2) * 95, 0.95, 190, 40, x => { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 92); g.stroke(); }); }
+        g.fillStyle = 'rgba(255,255,255,0.05)'; repetir(px, 0.95, 190, 40, (x, i) => { for (let r = 0; r * 92 < piso; r += 2) if (hs(i * 3.1 + r) < 0.35) g.fillRect(x + 12, 160 + r * 92, 160, 30); });
+        g.fillStyle = 'rgba(40,36,30,0.12)'; repetir(px, 0.95, 410, 80, (x, i) => { g.beginPath(); g.ellipse(x + 120, piso - 300 - hs(i) * 300, 60 + hs(i * 2) * 50, 120 + hs(i * 5) * 80, 0, 0, TAU); g.fill(); });
+        g.fillStyle = '#4c4a50'; g.fillRect(0, 0, W, 150); g.fillStyle = C.LINEA; g.fillRect(0, 146, W, 6);
+        forma(g, rr(-20, 70, W + 40, 34, 16), '#6f747c', { sombra: 6, brillo: 3, lw: 4 });
+        repetir(px, 0.95, 520, 60, x => forma(g, rr(x, 60, 26, 54, 4), '#5a5f68', { sombra: 2, brillo: 0, lw: 3 }));
+        g.fillStyle = tono(suelo, -0.4); g.fillRect(0, piso - 18, W, 18); g.fillStyle = tono(muro, 0.2); g.fillRect(0, piso - 22, W, 5);
+        const gs = g.createLinearGradient(0, piso, 0, C.H); gs.addColorStop(0, tono(suelo, -0.1)); gs.addColorStop(1, tono(suelo, -0.3)); g.fillStyle = gs; g.fillRect(0, piso, W, C.H - piso);
+        g.strokeStyle = 'rgba(30,28,26,0.2)'; g.lineWidth = 3; for (let i = -10; i <= 10; i++) { g.beginPath(); g.moveTo(W / 2 - px + i * 120, piso); g.lineTo(W / 2 - px + i * 420, C.H + 300); g.stroke(); }
+        g.fillStyle = 'rgba(30,26,22,0.16)'; repetir(px, 1, 330, 80, (x, i) => { g.beginPath(); g.ellipse(x, piso + 140 + hs(i * 7) * (C.H - piso - 200), 70 + hs(i) * 60, 18, 0, 0, TAU); g.fill(); });
+        if (o.foco !== false) { const bx = (o.focoX ?? W / 2) - px * 0.95; raya(g, [[bx, 150], [bx, 250]], '#2a2830', 3); forma(g, rr(bx - 12, 244, 24, 22, 4), '#3a3840', { sombra: 0, brillo: 0, lw: 3 }); forma(g, gg => { gg.beginPath(); gg.ellipse(bx, 286, 20, 24, 0, 0, TAU); }, (e.luz ?? 1) > 0.2 ? '#fff4c0' : '#9a968a', { sombra: 0, brillo: 0, lw: 3 }); }
+      },
+      frente() {},
+      luz(g, e) {
+        const lz = C.clamp(e.luz ?? 1, 0, 1), W = C.W, bx = (o.focoX ?? W / 2) - (e.x || 0) * 0.95;
+        tenir(g, hp, () => {
+          g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+          g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(40,44,70,${0.25 + 0.6 * (1 - lz)})`; g.fillRect(0, 0, W, C.H);
+          if (o.foco !== false && lz > 0.05) foco(g, bx, 290, 1100, 'rgba(255,222,150,A)', 1.1 * lz);
+          g.restore();
+        });
+      }
+    };
+  };
+
+  LUGARES.jardin = (o, hp) => {
+    const piso = o.piso ?? 1150, pasto = o.pasto || '#6aa857', seto = o.seto || '#3f7a46';
+    return {
+      piso,
+      dibujar(g, e) {
+        const px = e.x || 0, t = e.t || 0, W = C.W;
+        cielo(g, hp, e, piso - 260, o);
+        repetir(px, 0.15, 260, 200, (x, i) => { const s = 0.8 + hs(i * 3.3) * 0.6; masa(g, [[x, piso - 330 - 40 * s, 70 * s], [x + 70, piso - 340 - 70 * s, 90 * s], [x + 150, piso - 320 - 30 * s, 70 * s]], mez('#3f7a4c', hp.lejos, 0.66)); });
+        g.fillStyle = mez('#3f7a4c', hp.lejos, 0.66); g.fillRect(0, piso - 330, W, 120);
+        const casa = (x, i) => { const cols = ['#e9dcc0', '#dfe4e0', '#ead2b4', '#d9dcc6'], c = mez(cols[Math.abs(i) % 4], hp.lejos, 0.32), r = mez(['#a8483a', '#7a4a3a', '#8a5a4a'][Math.abs(i) % 3], hp.lejos, 0.3), w = 300 + hs(i * 2.1) * 80, h = 200 + hs(i * 4.7) * 50, y = piso - 210;
+          forma(g, rr(x, y - h, w, h, 3), c, { sombra: 8, brillo: 0, lw: 4 });
+          forma(g, poli([[x - 24, y - h + 4], [x + w / 2, y - h - 120], [x + w + 24, y - h + 4]]), r, { sombra: 8, brillo: 0, lw: 4 });
+          for (const k of [0.18, 0.62]) forma(g, rr(x + w * k, y - h + 50, 70, 60, 3), hp.luna ? '#ffe2a0' : mez('#9fc0d8', hp.lejos, 0.2), { sombra: 0, brillo: 0, lw: 3.5 });
+          forma(g, rr(x + w * 0.42, y - 90, 50, 90, 3), mez('#7a4e34', hp.lejos, 0.3), { sombra: 0, brillo: 0, lw: 3.5 }); };
+        repetir(px, 0.45, 520, 420, (x, i) => casa(x, i));
+        const sy = piso - 220; g.fillStyle = seto; repetir(px, 0.7, 120, 120, (x, i) => masa(g, [[x, sy + 30, 70], [x + 60, sy + 10 + hs(i) * 20, 76]], seto));
+        forma(g, rr(-20, sy + 20, W + 40, 120, 0), seto, { sombra: 0, brillo: 0, lw: 0 });
+        g.fillStyle = 'rgba(255,255,255,0.08)'; repetir(px, 0.7, 90, 60, (x, i) => { g.beginPath(); g.arc(x + 20, sy + 40 + hs(i * 3) * 50, 12, 0, TAU); g.fill(); });
+        const gr = g.createLinearGradient(0, sy + 120, 0, C.H); gr.addColorStop(0, tono(pasto, 0.06)); gr.addColorStop(1, tono(pasto, -0.2)); g.fillStyle = gr; g.fillRect(0, sy + 120, W, C.H - sy);
+        if (o.entrada) { const ex = (o.entradaX ?? W * 0.62) - px; g.fillStyle = '#b8b2a8'; g.beginPath(); g.moveTo(ex - 160, sy + 130); g.lineTo(ex + 220, sy + 130); g.lineTo(ex + 600, C.H); g.lineTo(ex - 420, C.H); g.closePath(); g.fill(); g.strokeStyle = 'rgba(60,56,50,0.25)'; g.lineWidth = 3; for (let k = 1; k < 8; k++) { const y = sy + 130 + (C.H - sy - 130) * (k / 8) ** 1.4, a = (y - sy - 130) / (C.H - sy - 130); g.beginPath(); g.moveTo(ex - 160 - 260 * a, y); g.lineTo(ex + 220 + 380 * a, y); g.stroke(); } }
+        g.lineCap = 'round';
+        repetir(px, 1, 52, 40, (x, i) => { const y = sy + 150 + hs(i * 2.9) * (C.H - sy - 160), k = 0.7 + (y - sy) / 400, sw = Math.sin(t * 1.4 + i) * 3 * k; if (o.entrada) { const ex = (o.entradaX ?? W * 0.62) - px, a = (y - sy - 130) / (C.H - sy - 130); if (x > ex - 160 - 260 * a && x < ex + 220 + 380 * a) return; } g.strokeStyle = hs(i * 4.1) < 0.5 ? tono(pasto, -0.24) : tono(pasto, 0.16); g.lineWidth = 3 * k; g.beginPath(); for (const d of [-7, 0, 7]) { g.moveTo(x + d * k, y); g.lineTo(x + d * k * 1.6 + sw, y - 18 * k); } g.stroke(); });
       },
       frente() {},
       luz(g) { tenir(g, hp); }
