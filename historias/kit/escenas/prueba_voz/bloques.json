@@ -1,0 +1,20 @@
+{
+  "tempo": 1.0,
+  "voz": "referencia_B1_27s_calma.wav",
+  "sub_car": 40,
+  "bloques": [
+    [
+      "La mañana empezó tranquila.",
+      "El valle estaba cubierto de niebla y el único ruido era el del río, allá abajo, corriendo sin prisa.",
+      "Lucía tomó su café, abrió el mapa y sonrió.",
+      "Tres horas de camino, nada más."
+    ],
+    [
+      "Pero algo no cuadraba.",
+      "En el mapa, el sendero cruzaba un puente.",
+      "Y ese puente ya no estaba.",
+      "¿Quién se lo había llevado?",
+      "¿Y cuándo?"
+    ]
+  ]
+}

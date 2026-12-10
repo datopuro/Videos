@@ -1,0 +1,494 @@
+{
+ "sr": 44100,
+ "total": 28.896009070294784,
+ "bloques": {
+  "01": {
+   "ini": 0.07,
+   "fin": 16.0,
+   "segmentos": [
+    {
+     "texto": "La mañana empezó tranquila.",
+     "ini": 0.07,
+     "fin": 1.98
+    },
+    {
+     "texto": "El valle estaba cubierto de niebla y el único ruido era el del río, allá abajo, corriendo sin prisa.",
+     "ini": 2.15,
+     "fin": 9.18
+    },
+    {
+     "texto": "Lucía tomó su café, abrió el mapa y sonrió.",
+     "ini": 9.91,
+     "fin": 13.19
+    },
+    {
+     "texto": "Tres horas de camino, nada más.",
+     "ini": 13.81,
+     "fin": 16.0
+    }
+   ],
+   "subs": [
+    {
+     "texto": "La mañana empezó tranquila.",
+     "ini": 0.07,
+     "fin": 1.98,
+     "palabras": [
+      {
+       "w": "La",
+       "ini": 0.07,
+       "fin": 0.24
+      },
+      {
+       "w": "mañana",
+       "ini": 0.24,
+       "fin": 0.64
+      },
+      {
+       "w": "empezó",
+       "ini": 0.64,
+       "fin": 1.2
+      },
+      {
+       "w": "tranquila.",
+       "ini": 1.2,
+       "fin": 1.98
+      }
+     ]
+    },
+    {
+     "texto": "El valle estaba cubierto",
+     "ini": 2.15,
+     "fin": 3.68,
+     "palabras": [
+      {
+       "w": "El",
+       "ini": 2.15,
+       "fin": 2.24
+      },
+      {
+       "w": "valle",
+       "ini": 2.24,
+       "fin": 2.8
+      },
+      {
+       "w": "estaba",
+       "ini": 2.8,
+       "fin": 3.12
+      },
+      {
+       "w": "cubierto",
+       "ini": 3.12,
+       "fin": 3.68
+      }
+     ]
+    },
+    {
+     "texto": "de niebla y el único",
+     "ini": 3.68,
+     "fin": 5.36,
+     "palabras": [
+      {
+       "w": "de",
+       "ini": 3.68,
+       "fin": 3.84
+      },
+      {
+       "w": "niebla",
+       "ini": 3.84,
+       "fin": 4.43
+      },
+      {
+       "w": "y",
+       "ini": 4.79,
+       "fin": 4.85
+      },
+      {
+       "w": "el",
+       "ini": 4.8,
+       "fin": 4.96
+      },
+      {
+       "w": "único",
+       "ini": 4.96,
+       "fin": 5.36
+      }
+     ]
+    },
+    {
+     "texto": "ruido era el del río,",
+     "ini": 5.36,
+     "fin": 6.96,
+     "palabras": [
+      {
+       "w": "ruido",
+       "ini": 5.36,
+       "fin": 5.82
+      },
+      {
+       "w": "era",
+       "ini": 5.88,
+       "fin": 6.08
+      },
+      {
+       "w": "el",
+       "ini": 6.08,
+       "fin": 6.24
+      },
+      {
+       "w": "del",
+       "ini": 6.24,
+       "fin": 6.4
+      },
+      {
+       "w": "río,",
+       "ini": 6.4,
+       "fin": 6.96
+      }
+     ]
+    },
+    {
+     "texto": "allá abajo,",
+     "ini": 6.96,
+     "fin": 7.75,
+     "palabras": [
+      {
+       "w": "allá",
+       "ini": 6.96,
+       "fin": 7.36
+      },
+      {
+       "w": "abajo,",
+       "ini": 7.36,
+       "fin": 7.75
+      }
+     ]
+    },
+    {
+     "texto": "corriendo sin prisa.",
+     "ini": 8.08,
+     "fin": 9.18,
+     "palabras": [
+      {
+       "w": "corriendo",
+       "ini": 8.08,
+       "fin": 8.64
+      },
+      {
+       "w": "sin",
+       "ini": 8.64,
+       "fin": 8.88
+      },
+      {
+       "w": "prisa.",
+       "ini": 8.88,
+       "fin": 9.18
+      }
+     ]
+    },
+    {
+     "texto": "Lucía tomó su café,",
+     "ini": 9.91,
+     "fin": 11.07,
+     "palabras": [
+      {
+       "w": "Lucía",
+       "ini": 9.91,
+       "fin": 10.32
+      },
+      {
+       "w": "tomó",
+       "ini": 10.32,
+       "fin": 10.64
+      },
+      {
+       "w": "su",
+       "ini": 10.64,
+       "fin": 10.8
+      },
+      {
+       "w": "café,",
+       "ini": 10.8,
+       "fin": 11.07
+      }
+     ]
+    },
+    {
+     "texto": "abrió el mapa y sonrió.",
+     "ini": 11.56,
+     "fin": 13.19,
+     "palabras": [
+      {
+       "w": "abrió",
+       "ini": 11.56,
+       "fin": 11.92
+      },
+      {
+       "w": "el",
+       "ini": 11.92,
+       "fin": 12.0
+      },
+      {
+       "w": "mapa",
+       "ini": 12.0,
+       "fin": 12.39
+      },
+      {
+       "w": "y",
+       "ini": 12.62,
+       "fin": 12.68
+      },
+      {
+       "w": "sonrió.",
+       "ini": 12.64,
+       "fin": 13.19
+      }
+     ]
+    },
+    {
+     "texto": "Tres horas de camino,",
+     "ini": 13.81,
+     "fin": 15.33,
+     "palabras": [
+      {
+       "w": "Tres",
+       "ini": 13.81,
+       "fin": 14.13
+      },
+      {
+       "w": "horas",
+       "ini": 14.13,
+       "fin": 14.41
+      },
+      {
+       "w": "de",
+       "ini": 14.45,
+       "fin": 14.61
+      },
+      {
+       "w": "camino,",
+       "ini": 14.61,
+       "fin": 15.33
+      }
+     ]
+    },
+    {
+     "texto": "nada más.",
+     "ini": 15.33,
+     "fin": 16.0,
+     "palabras": [
+      {
+       "w": "nada",
+       "ini": 15.33,
+       "fin": 15.81
+      },
+      {
+       "w": "más.",
+       "ini": 15.81,
+       "fin": 16.0
+      }
+     ]
+    }
+   ]
+  },
+  "02": {
+   "ini": 16.6,
+   "fin": 27.08,
+   "segmentos": [
+    {
+     "texto": "Pero algo no cuadraba.",
+     "ini": 16.6,
+     "fin": 18.64
+    },
+    {
+     "texto": "En el mapa, el sendero cruzaba un puente.",
+     "ini": 19.01,
+     "fin": 21.39
+    },
+    {
+     "texto": "Y ese puente ya no estaba.",
+     "ini": 22.05,
+     "fin": 24.11
+    },
+    {
+     "texto": "¿Quién se lo había llevado?",
+     "ini": 24.75,
+     "fin": 25.9
+    },
+    {
+     "texto": "¿Y cuándo?",
+     "ini": 26.4,
+     "fin": 27.08
+    }
+   ],
+   "subs": [
+    {
+     "texto": "Pero algo no cuadraba.",
+     "ini": 16.6,
+     "fin": 18.64,
+     "palabras": [
+      {
+       "w": "Pero",
+       "ini": 16.6,
+       "fin": 16.94
+      },
+      {
+       "w": "algo",
+       "ini": 17.08,
+       "fin": 17.33
+      },
+      {
+       "w": "no",
+       "ini": 17.33,
+       "fin": 17.65
+      },
+      {
+       "w": "cuadraba.",
+       "ini": 17.65,
+       "fin": 18.64
+      }
+     ]
+    },
+    {
+     "texto": "En el mapa,",
+     "ini": 19.01,
+     "fin": 19.65,
+     "palabras": [
+      {
+       "w": "En",
+       "ini": 19.01,
+       "fin": 19.07
+      },
+      {
+       "w": "el",
+       "ini": 19.01,
+       "fin": 19.25
+      },
+      {
+       "w": "mapa,",
+       "ini": 19.25,
+       "fin": 19.65
+      }
+     ]
+    },
+    {
+     "texto": "el sendero cruzaba un puente.",
+     "ini": 19.65,
+     "fin": 21.39,
+     "palabras": [
+      {
+       "w": "el",
+       "ini": 19.65,
+       "fin": 19.89
+      },
+      {
+       "w": "sendero",
+       "ini": 19.89,
+       "fin": 20.45
+      },
+      {
+       "w": "cruzaba",
+       "ini": 20.45,
+       "fin": 20.93
+      },
+      {
+       "w": "un",
+       "ini": 20.93,
+       "fin": 21.09
+      },
+      {
+       "w": "puente.",
+       "ini": 21.09,
+       "fin": 21.39
+      }
+     ]
+    },
+    {
+     "texto": "Y ese puente ya no estaba.",
+     "ini": 22.05,
+     "fin": 24.11,
+     "palabras": [
+      {
+       "w": "Y",
+       "ini": 22.05,
+       "fin": 22.13
+      },
+      {
+       "w": "ese",
+       "ini": 22.13,
+       "fin": 22.41
+      },
+      {
+       "w": "puente",
+       "ini": 22.51,
+       "fin": 22.96
+      },
+      {
+       "w": "ya",
+       "ini": 23.21,
+       "fin": 23.33
+      },
+      {
+       "w": "no",
+       "ini": 23.33,
+       "fin": 23.62
+      },
+      {
+       "w": "estaba.",
+       "ini": 23.68,
+       "fin": 24.11
+      }
+     ]
+    },
+    {
+     "texto": "¿Quién se lo había llevado?",
+     "ini": 24.75,
+     "fin": 25.9,
+     "palabras": [
+      {
+       "w": "¿Quién",
+       "ini": 24.75,
+       "fin": 24.93
+      },
+      {
+       "w": "se",
+       "ini": 24.93,
+       "fin": 25.09
+      },
+      {
+       "w": "lo",
+       "ini": 25.09,
+       "fin": 25.25
+      },
+      {
+       "w": "había",
+       "ini": 25.25,
+       "fin": 25.57
+      },
+      {
+       "w": "llevado?",
+       "ini": 25.57,
+       "fin": 25.9
+      }
+     ]
+    },
+    {
+     "texto": "¿Y cuándo?",
+     "ini": 26.4,
+     "fin": 27.08,
+     "palabras": [
+      {
+       "w": "¿Y",
+       "ini": 26.4,
+       "fin": 26.5
+      },
+      {
+       "w": "cuándo?",
+       "ini": 26.59,
+       "fin": 27.08
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1061,6 +1061,86 @@
     };
   };
 
+  LUGARES.rio_valle = (o, hp) => {
+    const piso = o.piso ?? 1260, monte = o.monte || '#4a7a52', agua = o.agua || '#3c80a8', tierra = o.tierra || '#7c6548';
+    return {
+      piso,
+      dibujar(g, e) {
+        const px = e.x || 0, t = e.t || 0, W = C.W, H = C.H;
+        cielo(g, hp, e, piso - 640, o);
+        colinas(g, piso - 660, 190, 740, mez(monte, hp.lejos, 0.76), px, 0.08, 1.5);
+        colinas(g, piso - 520, 140, 520, mez(monte, hp.lejos, 0.52), px, 0.16, 4.7);
+        const yv = piso - 420;
+        const gv = g.createLinearGradient(0, yv, 0, piso); gv.addColorStop(0, mez(monte, hp.lejos, 0.32)); gv.addColorStop(1, mez('#365f3d', hp.lejos, 0.18));
+        g.fillStyle = gv; g.fillRect(0, yv, W, piso - yv + 20);
+        repetir(px, 0.28, 130, 120, (x, i) => {
+          if (hs(i * 3.1) < 0.3) return;
+          const y = piso - 375 - hs(i) * 45, s = 0.5 + hs(i * 2.3) * 0.35;
+          g.fillStyle = mez('#523a28', hp.lejos, 0.42); g.fillRect(x - 4 * s, y - 42 * s, 8 * s, 46 * s);
+          masa(g, [[x - 26 * s, y - 56 * s, 28 * s], [x + 24 * s, y - 60 * s, 30 * s], [x, y - 88 * s, 34 * s]], mez('#2e653a', hp.lejos, 0.38), { lw: 0, sombra: 7 });
+        });
+        const ry = x => piso - 235 + Math.sin((x + px * 0.42) * 0.0042) * 58;
+        const rw = x => 96 + Math.sin((x + px * 0.42) * 0.0028 + 1.2) * 26;
+        g.beginPath();
+        for (let x = -40; x <= W + 40; x += 28) { const y = ry(x) - rw(x) * 0.5; x === -40 ? g.moveTo(x, y) : g.lineTo(x, y); }
+        for (let x = W + 40; x >= -40; x -= 28) g.lineTo(x, ry(x) + rw(x) * 0.5);
+        g.closePath();
+        const ga = g.createLinearGradient(0, piso - 340, 0, piso - 90);
+        ga.addColorStop(0, mez(agua, hp.cielo[1], 0.34)); ga.addColorStop(1, agua);
+        g.fillStyle = ga; g.fill();
+        g.save(); g.clip();
+        g.lineCap = 'round';
+        for (let row = 0; row < 4; row++) {
+          g.strokeStyle = `rgba(230,245,252,${0.28 + row * 0.06})`; g.lineWidth = 3 + row * 0.7;
+          g.beginPath();
+          repetir(px * 0.42 - t * (34 + row * 10), 1, 210, 140, (x, i) => {
+            const yy = ry(x) + (row - 1.5) * 22 + hs(i * 2.1 + row) * 8, len = 46 + hs(i * 4.7) * 44;
+            g.moveTo(x, yy); g.quadraticCurveTo(x + len * 0.5, yy - 5, x + len, yy + 2);
+          });
+          g.stroke();
+        }
+        g.restore();
+        g.strokeStyle = mez('#8b7d64', hp.lejos, 0.25); g.lineWidth = 7; g.lineCap = 'round';
+        g.beginPath(); for (let x = -40; x <= W + 40; x += 28) { const y = ry(x) - rw(x) * 0.5; x === -40 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
+        g.beginPath(); for (let x = -40; x <= W + 40; x += 28) { const y = ry(x) + rw(x) * 0.5; x === -40 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
+        const gp = g.createLinearGradient(0, piso - 95, 0, H);
+        gp.addColorStop(0, '#5a8849'); gp.addColorStop(0.24, '#47703b'); gp.addColorStop(1, '#2b4528');
+        g.fillStyle = gp; g.beginPath(); g.moveTo(-40, piso - 75);
+        for (let x = -40; x <= W + 40; x += 40) g.lineTo(x, piso - 78 + Math.sin((x + px * 0.7) * 0.005) * 18);
+        g.lineTo(W + 40, H); g.lineTo(-40, H); g.closePath(); g.fill();
+        const gt = g.createLinearGradient(0, piso - 20, 0, piso + 145);
+        gt.addColorStop(0, tono(tierra, 0.1)); gt.addColorStop(1, tono(tierra, -0.18));
+        g.fillStyle = gt; g.fillRect(0, piso - 12, W, 155);
+        g.lineCap = 'round';
+        repetir(px, 1, 68, 40, (x, i) => {
+          const y = piso + 165 + hs(i * 2.9) * (H - piso - 190), k = 0.75 + (y - piso) / 360;
+          g.strokeStyle = hs(i * 4.1) < 0.5 ? '#2d4d27' : '#659652'; g.lineWidth = 3.2 * k;
+          g.beginPath(); for (const d of [-7, 0, 7]) { g.moveTo(x + d * k, y); g.quadraticCurveTo(x + d * k, y - 12 * k, x + d * 1.6 * k, y - 22 * k); } g.stroke();
+        });
+      },
+      frente() {},
+      luz(g) { tenir(g, hp); }
+    };
+  };
+
+  const nieblaFrente = (g, piso, e, nb) => {
+    const W = C.W, t = e.t || 0, px = e.x || 0;
+    const gn = g.createLinearGradient(0, piso - 520, 0, piso + 140);
+    gn.addColorStop(0, 'rgba(225,235,238,0)');
+    gn.addColorStop(0.52, `rgba(225,235,238,${0.55 * nb})`);
+    gn.addColorStop(1, 'rgba(225,235,238,0)');
+    g.fillStyle = gn; g.fillRect(0, piso - 520, W, 660);
+    for (let i = 0; i < 6; i++) {
+      const y = piso - 260 + (i % 3) * 115, rw = 440 + hs(i * 4.3) * 320;
+      const x = (((hs(i * 7.1) * (W + rw) + t * (16 + i * 4) - px * 0.35) % (W + rw * 1.4)) + (W + rw * 1.4)) % (W + rw * 1.4) - rw * 0.7;
+      const gr = g.createRadialGradient(x, y, 20, x, y, rw * 0.5);
+      gr.addColorStop(0, `rgba(235,242,244,${0.52 * nb})`);
+      gr.addColorStop(1, 'rgba(235,242,244,0)');
+      g.save(); g.translate(x, y); g.scale(1, 0.28); g.translate(-x, -y);
+      g.fillStyle = gr; g.fillRect(x - rw * 0.5, y - rw * 0.5, rw, rw); g.restore();
+    }
+  };
+
   C.lugar = (tipo, receta = {}) => {
     const f = LUGARES[tipo];
     if (!f) throw new Error(`lugar desconocido: "${tipo}". Hay: ${Object.keys(LUGARES).join(', ')}. Si falta, se agrega a mod/fondos.js (ver UTILERIA.md, sección Lugares).`);
@@ -1068,7 +1148,7 @@
     if (!hp) throw new Error(`hora desconocida: "${receta.hora}". Hay: ${Object.keys(HORAS).join(', ')}`);
     const L = f(Object.freeze({ ...receta }), hp);
     L.tipo = tipo; L.hora = receta.hora || 'dia'; L.receta = Object.freeze({ ...receta });
-    const envolver = n => { const fn = L[n].bind(L); L[n] = (g, e = {}) => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); fn(g, e); if (n === 'luz') for (const f of e.focos || []) foco(g, f.x, f.y, f.r || 420, f.color || 'rgba(255,170,90,A)', (f.fuerza ?? 1) * (0.9 + 0.1 * Math.sin((e.t || 0) * 11 + f.x))); g.restore(); }; };
+    const envolver = n => { const fn = L[n].bind(L); L[n] = (g, e = {}) => { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); fn(g, e); if (n === 'frente') { const nb = e.niebla ?? receta.niebla ?? 0; if (nb > 0) nieblaFrente(g, L.piso, e, nb); } if (n === 'luz') for (const f of e.focos || []) foco(g, f.x, f.y, f.r || 420, f.color || 'rgba(255,170,90,A)', (f.fuerza ?? 1) * (0.9 + 0.1 * Math.sin((e.t || 0) * 11 + f.x))); g.restore(); }; };
     ['dibujar', 'frente', 'luz'].forEach(envolver);
     return L;
   };

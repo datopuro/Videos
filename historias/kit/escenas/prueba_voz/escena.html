@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body>
+<script>__CARICATURA__</script>
+<script>__MOD:utileria__</script>
+<script>__MOD:fondos__</script>
+<script>__MOD:actuar__</script>
+<script>__MOD:evidencia__</script>
+<script>__MOD:voz__</script>
+<script>__MOD:efectos__</script>
+<script>
+const D = __DATA__; C.datos(D); const g = C.lienzo();
+const W = C.W, HH = C.H, cl = C.clamp, lerp = C.lerp, sv = C.suave;
+const PISO = 1250;
+
+const H = C.historia({
+  personajes: {
+    lucia: {
+      cuerpo: { complexion: 'delgada' },
+      piel: '#e8c4a4',
+      pelo: { estilo: 'coleta', color: '#4c3222' },
+      ropa: {
+        arriba: { tipo: 'chamarra', color: '#d4743b' },
+        abajo: { tipo: 'pantalon', color: '#3b4f5e' },
+        pies: { color: '#4e3626' }
+      }
+    }
+  },
+  objetos: {
+    casa: { tipo: 'casa_campo', color: '#d8cfb8', techo: '#7b4b3a', puerta: '#6c4428' },
+    mesa: { tipo: 'mesa', color: '#8f5e3a', ancho: 420, alto: 150 },
+    taza: { tipo: 'taza', color: '#f3eee2', te: '#3d2212' },
+    mapa: { tipo: 'mapa_sendero' },
+    mochila: { tipo: 'mochila', color: '#4d6f56' },
+    puente: { tipo: 'puente_roto' },
+    arbol1: { tipo: 'arbol', color: '#3f7646' },
+    arbol2: { tipo: 'arbol', color: '#34633c' },
+    roca1: { tipo: 'roca', color: '#787b7d' },
+    roca2: { tipo: 'roca', color: '#6b6f72' }
+  }
+});
+
+const P = id => H.per(id), O = id => H.obj(id), T = (f, o) => C.cuando(f, o);
+const per = (id, o) => P(id).dibujar(g, o);
+const act = (id, t, k, o = {}) => C.actuar(t, k, { per: P(id), dir: 1, ...o });
+
+const L = {
+  valle: C.lugar('campo', { hora: 'nublado', piso: PISO, camino: '#b7986e', pasto: '#5e9650', niebla: 0.85 }),
+  rio: C.lugar('rio_valle', { hora: 'nublado', piso: PISO, niebla: 0.55 }),
+  ladera: C.lugar('ladera', { hora: 'nublado', piso: PISO, verde: '#3e7346', tierra: '#8e6f4a' }),
+  interior: C.lugar('interior', { hora: 'dia', piso: PISO, pared: '#e0d3bc', tapiz: 'madera', ventanaX: 780 }),
+  bosque: C.lugar('bosque', { hora: 'nublado', piso: PISO, clase: 'pino', frente: true }),
+  mesaArriba: C.lugar('mesa_arriba', { hora: 'nublado', madera: '#7e5334' }),
+  barranco: C.lugar('carretera', { hora: 'nublado', piso: 1220, barranco: false, tierra: '#9f835e', monte: '#4b7349' })
+};
+
+const fondo = (Lg, t, x = 0, o = {}) => Lg.dibujar(g, { t, x, ...o });
+const cerrar = (Lg, t, x = 0, o = {}) => { Lg.frente(g, { t, x, ...o }); Lg.luz(g, { t, x, ...o }); };
+
+const SHOTS = [];
+const S = (fr, fn) => SHOTS.push({ fr, fn });
+
+// Toma 1 (0.00 - 5.24 s): Plano de lugar — Lucía sale caminando, mira el valle y entra niebla translúcida en L.frente
+S('La mañana empezó tranquila.', (t, u) => {
+  const tNiebla = T('El valle estaba cubierto');
+  const uCam = cl(t / Math.max(0.1, tNiebla));
+  const kMira = sv((t - tNiebla) / 0.45);
+  const px = u * 180;
+  fondo(L.valle, t, px);
+  O('arbol1').dibujar(g, { t, x: 930 - px * 0.55, y: PISO - 10, escala: 0.72 });
+  O('casa').dibujar(g, { t, x: 250 - px * 0.65, y: PISO + 15, escala: 0.52, luz: 0.65, abierta: 0.35 });
+  O('arbol2').dibujar(g, { t, x: 35 - px * 0.75, y: PISO + 25, escala: 0.65 });
+  O('roca1').dibujar(g, { t, x: 870 - px * 0.8, y: PISO + 70, escala: 0.75 });
+  const xLucia = lerp(420, 650, sv(uCam)) - px * 0.25;
+  const giroMira = 0.22 + Math.sin((t - tNiebla) * 1.6) * 0.42;
+  const giro = lerp(0.55, giroMira, kMira);
+  const resp = Math.sin(t * 2.4);
+  const pose = t < tNiebla
+    ? C.caminar(t, { dir: 1, ritmo: 1.55, amp: 24 })
+    : { tor: Math.sin(t * 1.1) * 4.5, cab: Math.sin((t - tNiebla) * 1.6) * 8, hombros: resp * 3.5, bi: [16 + resp * 4, 24], bd: [18 + resp * 4, 26], pi: [0, 0], pd: [0, 0] };
+  per('lucia', {
+    t, x: xLucia, y: PISO + 35, escala: 1.72 + u * 0.06, giro, cara: 'tranquila',
+    mira: [Math.sin(t * 1.3) * 0.8, -0.12], pose
+  });
+  const niebla = lerp(0.35, 1.0, sv((t - tNiebla) / 0.85));
+  cerrar(L.valle, t, px, { niebla });
+  C.etiqueta(g, t, T('La mañana empezó tranquila.') + 0.25, 'EL VALLE · AL AMANECER', { x: 60, y: 180, fondo: '#3b6450' });
+});
+
+// Toma 2 (5.24 - 9.79 s): Plano general — sendero alto con el río visible corriendo allá abajo en el valle
+S('ruido era el del río,', (t, u) => {
+  const px = 80 + u * 360;
+  fondo(L.rio, t, px);
+  O('arbol1').dibujar(g, { t, x: 1020 - px * 0.55, y: PISO - 45, escala: 0.72 });
+  O('roca2').dibujar(g, { t, x: 1120 - px * 0.85, y: PISO + 95, escala: 0.85 });
+  O('roca1').dibujar(g, { t, x: 380 - px * 0.85, y: PISO + 105, escala: 0.62 });
+  per('lucia', {
+    t, x: lerp(280, 620, u), y: PISO + 65, escala: 2.05, giro: 0.48, cara: 'tranquila',
+    mira: [0.5, 0.25], pose: C.caminar(t, { dir: 1, ritmo: 1.4, amp: 24 })
+  });
+  cerrar(L.rio, t, px, { niebla: 0.55 });
+});
+
+// Toma 3 (9.79 - 13.69 s): Plano medio — Lucía toma la taza con la mano y luego sostiene el mapa abierto de frente
+S('Lucía tomó su café,', (t, u) => {
+  fondo(L.interior, t, u * 40);
+  const tCafe = T('tomó'), tMapa = T('abrió el mapa'), tSon = T('sonrió.');
+  const kSip = sv((t - tCafe) / 0.35) * (1 - sv((t - (tMapa - 0.15)) / 0.32));
+  const kMapa = sv((t - tMapa) / 0.5);
+  const kSonrisa = sv((t - tSon) / 0.35);
+  const cara = C.mezclarCara2('tranquila', 'feliz', kSonrisa);
+  const xPer = 490, yPer = PISO + 425, esc = 2.65 + u * 0.05;
+  const mesaY = PISO + 175, mesaTop = mesaY - 150 * 1.85;
+  const ab = 0.32 + 0.68 * kMapa;
+  const mapEsc = 1.05, mapW = 380 * (0.36 + 0.64 * ab) * mapEsc;
+  const xMap = xPer + 8, yMap = lerp(mesaTop + 6, yPer - 132 * esc, kMapa);
+  const sipHand = [lerp(86, 52, kSip), lerp(-192, -242, kSip)];
+  const mapHandI = [(xMap - mapW * 0.48 - xPer) / esc, (yMap - 130 * mapEsc - yPer) / esc];
+  const mapHandD = [(xMap + mapW * 0.48 - xPer) / esc, (yMap - 130 * mapEsc - yPer) / esc];
+  const manoD = [lerp(sipHand[0], mapHandD[0], kMapa), lerp(sipHand[1], mapHandD[1], kMapa)];
+  const manoI = kMapa > 0.05 ? [lerp(-78, mapHandI[0], kMapa), lerp(-155, mapHandI[1], kMapa)] : undefined;
+  const cupEsc = 0.66;
+  const xCup = lerp(740, xPer + sipHand[0] * esc + 72 * cupEsc, kSip);
+  const yCup = lerp(mesaTop + 4, yPer + sipHand[1] * esc + 48 * cupEsc, kSip);
+  O('mesa').dibujar(g, { t, x: 560, y: mesaY, escala: 1.85 });
+  O('mochila').dibujar(g, { t, x: 945, y: PISO + 165, escala: 1.45 });
+  per('lucia', {
+    t, x: xPer, y: yPer, escala: esc, giro: lerp(0.32, 0.04, kMapa), cara,
+    mira: [lerp(0.35, 0, kMapa), lerp(0.1, 0.18, kMapa)],
+    pose: { tor: Math.sin(t * 1.4) * 2, cab: -4 * kSip + Math.sin(t * 2.5) * 3 * kSonrisa, hombros: Math.sin(t * 2) * 2 },
+    manoD, ...(manoI ? { manoI } : {})
+  });
+  O('taza').dibujar(g, { t, x: xCup, y: yCup, escala: cupEsc, espejo: true });
+  if (kMapa > 0.02) {
+    O('mapa').dibujar(g, { t, x: xMap, y: yMap, escala: mapEsc, abierto: ab, marca: 0 });
+  }
+  cerrar(L.interior, t, u * 40);
+  C.etiqueta(g, t, T('Lucía tomó su café,') + 0.15, 'LUCÍA', { x: 60, y: 180, fondo: '#4c6a58' });
+});
+
+// Toma 4 (13.69 - 18.89 s): Plano general en el bosque — camina confiada y se frena en seco
+S('Tres horas de camino,', (t, u) => {
+  const tAlto = T('Pero algo no cuadraba.');
+  const uCam = cl((t - T('Tres horas de camino,')) / Math.max(0.1, tAlto - T('Tres horas de camino,')));
+  const px = 200 + uCam * 440 + cl((t - tAlto) / 2.2) * 35;
+  fondo(L.bosque, t, px);
+  O('roca1').dibujar(g, { t, x: 1320 - px * 0.7, y: PISO + 55, escala: 0.85 });
+  const freno = sv((t - tAlto) / 0.28);
+  const cara = C.mezclarCara2('feliz', 'sorpresa', freno);
+  const caminando = t < tAlto;
+  const pose = caminando
+    ? C.caminar(t, { dir: 1, ritmo: 1.7, amp: 28 })
+    : act('lucia', t, [[0, 'parado'], [tAlto + 0.4, 'triste']], {
+        id: 't4', gestos: [[tAlto + 0.15, 'negar']]
+      }).pose;
+  per('lucia', {
+    t, x: lerp(280, 540, sv(uCam)), y: PISO + 40, escala: 2.2 + freno * 0.14, giro: lerp(0.5, 0.2, freno),
+    cara, pose
+  });
+  C.niebla(g, t, { y: 1080, alto: 360, k: 0.55, n: 6, semilla: 12 });
+  cerrar(L.bosque, t, px);
+  if (t < tAlto) C.etiqueta(g, t, T('Tres horas de camino,') + 0.1, '3 HORAS DE CAMINO', { x: 60, y: 180, fondo: '#3b6450' });
+  C.titular(g, t, tAlto + 0.12, 'ALGO NO CUADRABA', { y: 240, tam: 84 });
+});
+
+// Toma 5 (18.89 - 21.93 s): Plano detalle cenital del mapa señalando el puente
+S('En el mapa,', (t, u) => {
+  fondo(L.mesaArriba, t, u * 30);
+  const mk = sv((t - T('cruzaba un puente.')) / 0.35);
+  O('mapa').dibujar(g, { t, x: W / 2, y: 1175, escala: 2.42 + u * 0.14, abierto: 1, marca: mk });
+  cerrar(L.mesaArriba, t, u * 30);
+  C.etiqueta(g, t, T('En el mapa,') + 0.1, 'EN EL MAPA: UN PUENTE', { x: 60, y: 180, fondo: '#c8262b' });
+});
+
+// Toma 6 (21.93 - 24.63 s): Plano general — revelación del puente desaparecido sin franja negra abajo
+S('Y ese puente ya no estaba.', (t, u) => {
+  const px = 80 + u * 60;
+  fondo(L.barranco, t, px);
+  O('arbol2').dibujar(g, { t, x: 960 - px * 0.3, y: 1175, escala: 0.75 });
+  O('puente').dibujar(g, { t, x: 550, y: 1350, escala: 1.12 + u * 0.05, roto: 1 });
+  per('lucia', {
+    t, x: 182, y: 1214, escala: 1.85, giro: 0.48, cara: 'asombro',
+    ...act('lucia', t, [[0, 'parado'], [T('ya no estaba.'), 'senalar']], { id: 't6', gestos: [[T('Y ese puente ya no estaba.'), 'negar']] })
+  });
+  C.niebla(g, t, { y: 1220, alto: 320, k: 0.55, n: 6, semilla: 21 });
+  cerrar(L.barranco, t, px);
+  C.etiqueta(g, t, T('ya no estaba.'), 'EL PUENTE DESAPARECIÓ', { x: 60, y: 180, fondo: '#c8262b' });
+});
+
+// Toma 7 (24.63 - 28.90 s): Primer plano dramático — incertidumbre final
+S('¿Quién se lo había llevado?', (t, u) => {
+  fondo(L.ladera, t, 460 + u * 80);
+  C.niebla(g, t, { y: 980, alto: 540, k: 0.85, n: 8, semilla: 31 });
+  const k2 = sv((t - T('¿Y cuándo?')) / 0.3);
+  const cara = C.mezclarCara2('angustia', 'sorpresa', k2 * 0.65);
+  per('lucia', {
+    t, x: 540, y: PISO + 680, escala: 3.55 + u * 0.14, giro: lerp(0.22, -0.05, u), cara,
+    ...act('lucia', t, [[0, 'parado'], [T('¿Y cuándo?'), 'triste']], {
+      id: 't7',
+      gestos: [[T('¿Quién se lo había llevado?'), 'negar']]
+    })
+  });
+  cerrar(L.ladera, t, 460 + u * 80);
+  C.vineta(g, 0.35);
+  C.titular(g, t, T('¿Quién se lo había llevado?') + 0.12, '¿QUIÉN SE LO LLEVÓ?', { y: 235, tam: 84 });
+  C.etiqueta(g, t, T('¿Y cuándo?'), '¿Y CUÁNDO?', { x: 60, y: 345, fondo: '#c8262b' });
+});
+
+SHOTS.forEach((s, i) => { s.t = i === 0 ? 0 : C.cuando(s.fr) - 0.12; });
+SHOTS.sort((a, b) => a.t - b.t);
+SHOTS.forEach((s, i) => { s.fin = SHOTS[i + 1] ? SHOTS[i + 1].t : D.total; });
+
+window.renderAt = t => {
+  g.limpiar();
+  let s = SHOTS[0];
+  for (let i = SHOTS.length - 1; i >= 0; i--) { if (t >= SHOTS[i].t) { s = SHOTS[i]; break; } }
+  const u = cl((t - s.t) / Math.max(0.001, s.fin - s.t));
+  s.fn(t, u);
+  C.rotuloReconstruccion(g, { texto: 'RECONSTRUCCIÓN ANIMADA', y: 1800 });
+  C.subtitulos(g, t, { resalta: '#ffd54a' });
+};
+window.listo = true;
+</script></body></html>
