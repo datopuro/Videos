@@ -1369,7 +1369,7 @@
       atras(g, e) {
         if (!e.enMano) contacto(g, 0, 50, 0.2);
         forma(g, gg => { gg.beginPath(); gg.moveTo(-17, -4); gg.lineTo(-17, -66); gg.quadraticCurveTo(-17, -82, -8, -90); gg.lineTo(-8, -98); gg.lineTo(8, -98); gg.lineTo(8, -90); gg.quadraticCurveTo(17, -82, 17, -66); gg.lineTo(17, -4); gg.closePath(); }, col, { sombra: 6, brillo: 4, lw: 3.5, dentro: gg => { gg.fillStyle = 'rgba(60,120,180,0.35)'; gg.fillRect(-17, -46, 34, 46); raya(gg, [[-17, -46], [17, -46]], 'rgba(255,255,255,0.7)', 2); } });
-        forma(g, rr(-10, -110, 20, 14, 3), '#2f6aa8', { sombra: 0, brillo: 0, lw: 3 });
+        forma(g, rr(-10, -110, 20, 14, 3), o.tapa || '#2f6aa8', { sombra: 0, brillo: 0, lw: 3 });
       },
       frente() {}
     };
