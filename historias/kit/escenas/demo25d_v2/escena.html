@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Demo 2D Fluido — Esa Es Otra Historia</title></head><body>
+<script>__CARICATURA__</script>
+<script>__MOD:voz__</script>
+<script>
+(() => {
+  const D = __DATA__;
+  C.datos(D);
+  C.probarVoz();
+  const g = C.lienzo();
+  const W = C.W, H = C.H;
+  const cl = C.clamp, lerp = C.lerp, sv = C.suave;
+  const R = Math.PI / 180;
+  const resalta = (window.FORMATO || {}).resalta ? '#ffd54a' : null;
+
+  /* =========================================================================
+     1. CARGA, CHROMA KEY + DESPILL Y CORTE DE HOJA DE SPRITES 2x2
+     ========================================================================= */
+  const SOURCES = (D.datos && D.datos.assets) || {
+    escenario_jardin: 'assets/escenario_jardin.jpg',
+    escenario_corredor: 'assets/escenario_corredor.jpg',
+    frente_arco: 'assets/frente_arco.jpg',
+    frente_puerta: 'assets/frente_puerta.jpg',
+    sprite_lia: 'assets/sprite_lia.jpg'
+  };
+
+  const cargarImg = src => new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = () => rej(new Error('No se pudo cargar asset: ' + src.slice(0, 60)));
+    im.src = src;
+  });
+
+  const smoothstep = (e0, e1, x) => {
+    const t = cl((x - e0) / (e1 - e0));
+    return t * t * (3 - 2 * t);
+  };
+
+  const recortarRegion = (img, sx, sy, sw, sh, opts = {}) => {
+    const cv = document.createElement('canvas');
+    cv.width = sw; cv.height = sh;
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+    const id = ctx.getImageData(0, 0, sw, sh);
+    const d = id.data;
+    const low = opts.low ?? 18, high = opts.high ?? 54;
+    let minX = sw, maxX = 0, minY = sh, maxY = 0;
+
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], gr = d[i + 1], b = d[i + 2];
+      const maxRB = Math.max(r, b);
+      const excess = gr - maxRB;
+      let a = 255;
+      if (gr > 62 && excess > low && gr > maxRB * 1.12) {
+        a = Math.round(255 * (1 - smoothstep(low, high, excess)));
+      }
+      if (a === 0) { d[i + 3] = 0; continue; }
+      if (gr > maxRB) {
+        const keep = a < 245 ? 0.0 : 0.2;
+        d[i + 1] = Math.round(maxRB + (gr - maxRB) * keep);
+        if (a < 230) {
+          const dark = 0.65 + 0.35 * (a / 230);
+          d[i] = Math.round(d[i] * dark);
+          d[i + 1] = Math.round(d[i + 1] * dark);
+          d[i + 2] = Math.round(d[i + 2] * dark);
+        }
+      }
+      d[i + 3] = a;
+      if (a > 160) {
+        const p = i >> 2, px = p % sw, py = (p - px) / sw;
+        if (px < minX) minX = px; if (px > maxX) maxX = px;
+        if (py < minY) minY = py; if (py > maxY) maxY = py;
+      }
+    }
+    ctx.putImageData(id, 0, 0);
+
+    /* Muestrea color exacto de piel en mejilla/puente nasal para parpadeo y expresiones limpias */
+    const sampleRGB = (px, py) => {
+      const idx = (cl(Math.round(py), 0, sh - 1) * sw + cl(Math.round(px), 0, sw - 1)) * 4;
+      return `rgb(${d[idx]},${d[idx + 1]},${d[idx + 2]})`;
+    };
+
+    return {
+      cv, w: sw, h: sh, sampleRGB,
+      bbox: {
+        minX, maxX, minY, maxY,
+        cx: (minX + maxX) * 0.5,
+        feetY: maxY,
+        bw: Math.max(1, maxX - minX),
+        bh: Math.max(1, maxY - minY)
+      }
+    };
+  };
+
+  /* Grano sutil de papel gouache */
+  const crearGrano = () => {
+    const cv = document.createElement('canvas');
+    cv.width = 256; cv.height = 256;
+    const ctx = cv.getContext('2d');
+    const id = ctx.createImageData(256, 256);
+    const rng = C.rng(5519);
+    for (let i = 0; i < id.data.length; i += 4) {
+      const v = Math.floor(rng() * 255);
+      id.data[i] = v; id.data[i + 1] = v; id.data[i + 2] = v; id.data[i + 3] = 24;
+    }
+    ctx.putImageData(id, 0, 0);
+    return cv;
+  };
+
+  /* =========================================================================
+     2. MOTOR 2D FLUIDO (SPRITE ANIMATION + EXPRESIONES + DEFORMACIÓN DE VIENTO)
+     ========================================================================= */
+  const A = {};
+  const LIA = []; // [Q0_stride, Q1_passing, Q2_stride, Q3_passing]
+  let granoCv = null;
+  let charBuf = null, charCtx = null;
+
+  /* Coordenadas medidas con precisión en cuadrantes 512x512 de sprite_lia.jpg */
+  const CARA_ANCHOR = [
+    { dy: 0, piel: [274, 114], ojoI: [263, 104, 19, 14], ojoD: [291, 105, 13, 13], cejaI: [253, 93, 273, 91], cejaD: [287, 92, 299, 92], boca: [278, 127] },
+    { dy: -11, piel: [274, 103], ojoI: [263, 93, 19, 14], ojoD: [291, 93, 13, 13], cejaI: [253, 81, 273, 80], cejaD: [287, 81, 299, 81], boca: [278, 115] }
+  ];
+
+  /* Parpadeo natural irregular (4 cuadros de duración) */
+  const factorParpadeo = (t, extra = []) => {
+    let b = 0;
+    const eventos = [0.85, 2.95, 5.15, 6.45, 9.65, 11.4, 13.45, 14.35, ...extra];
+    for (const te of eventos) {
+      const d = Math.abs(t - te);
+      if (d < 0.11) b = Math.max(b, 1 - d / 0.11);
+    }
+    return sv(b);
+  };
+
+  /* Anima cejas, parpadeo y boca directamente sobre el sprite en el mismo estilo 2D limpio */
+  const animarRostro = (ctx, frameIdx, t, cara, blink, miradaY = 0) => {
+    const isPass = frameIdx % 2 === 1;
+    const F = CARA_ANCHOR[isPass ? 1 : 0];
+    const piel = LIA[frameIdx].piel || '#f5cba8';
+    const tinta = '#1e191e';
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    /* 1. Expresión de cejas + boca para alerta / asustada */
+    if (cara === 'alerta' || cara === 'asustada') {
+      /* Cubre suavemente las cejas originales con el tono exacto de piel */
+      ctx.fillStyle = piel;
+      ctx.beginPath();
+      ctx.roundRect(F.cejaI[0] - 4, F.cejaI[1] - 5, 28, 11, 4);
+      ctx.roundRect(F.cejaD[0] - 3, F.cejaD[1] - 5, 17, 11, 4);
+      ctx.fill();
+
+      ctx.strokeStyle = tinta;
+      ctx.lineWidth = 3.2;
+      if (cara === 'alerta') {
+        /* Cejas inclinadas hacia adentro en sospecha/alerta */
+        ctx.beginPath();
+        ctx.moveTo(F.cejaI[0] - 1, F.cejaI[1] - 1);
+        ctx.quadraticCurveTo(F.cejaI[0] + 10, F.cejaI[1] + 1, F.cejaI[2] + 1, F.cejaI[3] + 4.5);
+        ctx.moveTo(F.cejaD[0] - 1, F.cejaD[1] + 4);
+        ctx.quadraticCurveTo(F.cejaD[0] + 6, F.cejaD[1] + 1, F.cejaD[2] + 1, F.cejaD[3] - 1);
+        ctx.stroke();
+
+        /* Boca seria y tensa (cubre sonrisa original) */
+        ctx.fillStyle = piel;
+        ctx.beginPath();
+        ctx.ellipse(F.boca[0], F.boca[1] + 1, 12, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#8b463d';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(F.boca[0] - 6, F.boca[1] + 1);
+        ctx.quadraticCurveTo(F.boca[0], F.boca[1] - 0.5, F.boca[0] + 6.5, F.boca[1] + 1.5);
+        ctx.stroke();
+      } else {
+        /* ASUSTADA: cejas arqueadas hacia arriba en alarma */
+        ctx.beginPath();
+        ctx.moveTo(F.cejaI[0] - 1, F.cejaI[1] + 2);
+        ctx.quadraticCurveTo(F.cejaI[0] + 10, F.cejaI[1] - 4, F.cejaI[2] + 1, F.cejaI[3] - 4.5);
+        ctx.moveTo(F.cejaD[0] - 1, F.cejaD[1] - 4);
+        ctx.quadraticCurveTo(F.cejaD[0] + 5, F.cejaD[1] - 3, F.cejaD[2] + 1, F.cejaD[3] + 1.5);
+        ctx.stroke();
+
+        /* Brillo sutil extra en los ojos abiertos por sobresalto */
+        if (blink < 0.35) {
+          ctx.fillStyle = 'rgba(255,255,255,0.82)';
+          ctx.beginPath();
+          ctx.arc(F.ojoI[0] - 2.5, F.ojoI[1] - 2.2 + miradaY, 2.0, 0, Math.PI * 2);
+          ctx.arc(F.ojoD[0] - 1.5, F.ojoD[1] - 2.0 + miradaY, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        /* Boca abierta en jadeo de susto estilizado (2D limpio) */
+        const temblorBoca = Math.sin(t * 24) * 0.6;
+        ctx.fillStyle = piel;
+        ctx.beginPath();
+        ctx.ellipse(F.boca[0], F.boca[1] + 1, 13, 7.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#742d32';
+        ctx.strokeStyle = '#3a1a1d';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.ellipse(F.boca[0] + 0.5, F.boca[1] + 1.5, 5.2, 5.8 + temblorBoca, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        /* Dientito/brillo superior muy sutil para legibilidad en primer plano */
+        ctx.fillStyle = '#fff5ee';
+        ctx.beginPath();
+        ctx.ellipse(F.boca[0] + 0.5, F.boca[1] - 2.0, 3.0, 1.3, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    /* 2. Párpado superior dinámico (parpadeo fluido + entrecerrado sutil en alerta) */
+    const cierre = Math.max(blink, cara === 'alerta' ? 0.16 : 0);
+    if (cierre > 0.02) {
+      for (const [ox, oy, ow, oh] of [F.ojoI, F.ojoD]) {
+        const lidH = (oh + 2) * cierre;
+        ctx.fillStyle = piel;
+        ctx.beginPath();
+        ctx.rect(ox - ow * 0.62, oy - oh * 0.58, ow * 1.24, lidH);
+        ctx.fill();
+        if (cierre > 0.28) {
+          ctx.strokeStyle = tinta;
+          ctx.lineWidth = 2.6;
+          const yLash = oy - oh * 0.52 + lidH;
+          ctx.beginPath();
+          ctx.moveTo(ox - ow * 0.5, yLash - (cierre > 0.7 ? 1.5 : 0));
+          ctx.quadraticCurveTo(ox, yLash + (cierre > 0.7 ? 3.2 : 1.0), ox + ow * 0.5, yLash);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  };
+
+  const aplicarCamara = (ctx, cam, prof) => {
+    const z = 1 + ((cam.zoom ?? 1) - 1) * prof;
+    const tb = cam.temblor || 0;
+    const sx = tb ? (Math.sin((cam.t || 0) * 43) * 0.6 + Math.sin((cam.t || 0) * 97) * 0.4) * tb * 14 : 0;
+    const sy = tb ? (Math.cos((cam.t || 0) * 37) * 0.6 + Math.cos((cam.t || 0) * 83) * 0.4) * tb * 11 : 0;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.translate(W / 2 + sx, H / 2 + sy);
+    ctx.scale(z, z);
+    ctx.rotate((cam.rot || 0) * R);
+    ctx.translate(-W / 2 - (cam.x || 0) * prof, -H / 2 - (cam.y || 0) * prof);
+  };
+
+  const dibujarFondo = (img, cam, opts = {}) => {
+    const prof = opts.prof ?? 0.85, blur = opts.blur ?? 0, overscan = opts.overscan ?? 1.14;
+    g.save();
+    aplicarCamara(g, cam, prof);
+    if (blur > 0.2) g.filter = `blur(${blur.toFixed(1)}px)`;
+    const dw = W * overscan, dh = H * overscan;
+    g.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    g.restore();
+  };
+
+  const dibujarLuces = (t, cam, focos) => {
+    if (!focos || !focos.length) return;
+    g.save();
+    aplicarCamara(g, cam, 0.85);
+    g.globalCompositeOperation = 'screen';
+    for (const f of focos) {
+      const pulse = 1 + Math.sin(t * (f.vel || 3.2) + (f.fase || 0)) * (f.amp || 0.08);
+      const r = f.r * pulse;
+      const gr = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+      gr.addColorStop(0, `rgba(${f.rgb},${(f.alpha * pulse).toFixed(3)})`);
+      gr.addColorStop(0.45, `rgba(${f.rgb},${(f.alpha * 0.35 * pulse).toFixed(3)})`);
+      gr.addColorStop(1, `rgba(${f.rgb},0)`);
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(f.x, f.y, r, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+  };
+
+  /* Sombra misteriosa cruzando el umbral iluminado al fondo del corredor */
+  const dibujarSombraPuerta = (t, t0, dur, cam) => {
+    const u = (t - t0) / dur;
+    if (u < 0 || u > 1) return;
+    const k = sv(u);
+    g.save();
+    aplicarCamara(g, cam, 0.85);
+    /* Recorta exactamente al vano luminoso de la puerta del fondo */
+    g.beginPath();
+    g.rect(455, 765, 175, 420);
+    g.clip();
+    const sx = lerp(420, 660, k);
+    const alpha = Math.sin(u * Math.PI) * 0.84;
+    g.fillStyle = `rgba(8, 13, 24, ${alpha.toFixed(3)})`;
+    /* Silueta alargada con ligera inclinación estilo animación francesa */
+    g.beginPath();
+    g.ellipse(sx, 865, 26, 36, 0.08, 0, Math.PI * 2);
+    g.moveTo(sx - 44, 1190);
+    g.quadraticCurveTo(sx - 38, 930, sx - 20, 895);
+    g.lineTo(sx + 24, 895);
+    g.quadraticCurveTo(sx + 48, 955, sx + 56, 1190);
+    g.closePath();
+    g.fill();
+    g.restore();
+  };
+
+  /* Dibuja a Lía con animación fluida: ciclo de caminata, parpadeo, expresión,
+     squash & stretch, viento en cabello/abrigo por bandas horizontales y luz integrada */
+  const dibujarLia = (t, cam, p) => {
+    const walk = p.caminar || 0; // velocidad de paso (0 = quieta)
+    let frameIdx = p.frame ?? 1; // 1 = pose erguida/paso cerrado por defecto
+    let walkBob = 0, walkSq = 0, walkLean = 0;
+
+    if (walk > 0) {
+      const fase = (t * walk + (p.fase || 0)) * Math.PI * 2;
+      const paso = Math.floor(((t * walk * 2) + (p.fase || 0)) % 4);
+      /* Alterna Stride (0/2) y Passing (1/3) para caminar fluido estilo "a dos/tres" */
+      frameIdx = paso;
+      walkBob = -Math.abs(Math.sin(fase)) * 18;
+      walkSq = Math.cos(fase * 2) * 0.026; // squash al pisar, stretch al subir
+      walkLean = 3.2 + Math.sin(fase) * 1.4;
+    }
+
+    const asset = LIA[frameIdx];
+    if (!asset) return;
+    const { cv, bbox } = asset;
+
+    /* Normaliza altura por la altura base de Q1 para que no encoja al abrir las piernas */
+    const refH = LIA[1].bbox.bh;
+    const escala = p.altura / refH;
+    const sw = cv.width * escala;
+    const sh = cv.height * escala;
+    const anchorX = bbox.cx * escala;
+    const anchorY = bbox.feetY * escala;
+
+    /* Prepara buffer de personaje con rostro animado + integración de luz */
+    if (!charBuf || charBuf.width !== cv.width || charBuf.height !== cv.height) {
+      charBuf = document.createElement('canvas');
+      charBuf.width = cv.width; charBuf.height = cv.height;
+      charCtx = charBuf.getContext('2d');
+    }
+    charCtx.setTransform(1, 0, 0, 1, 0, 0);
+    charCtx.globalCompositeOperation = 'source-over';
+    charCtx.globalAlpha = 1;
+    charCtx.clearRect(0, 0, charBuf.width, charBuf.height);
+    charCtx.drawImage(cv, 0, 0);
+
+    const blink = p.blink ?? factorParpadeo(t);
+    animarRostro(charCtx, frameIdx, t, p.cara || 'tranquila', blink, p.miradaY || 0);
+
+    /* Tinte nocturno francés (azul petróleo suave) */
+    charCtx.globalCompositeOperation = 'source-atop';
+    charCtx.fillStyle = p.tinte || 'rgba(15, 34, 54, 0.25)';
+    charCtx.fillRect(0, 0, charBuf.width, charBuf.height);
+
+    /* Luz cálida de contorno (rim light) más fina para conservar el negro profundo del cabello */
+    if (p.rim) {
+      const rx0 = p.rim.lado === 'der' ? bbox.maxX : bbox.minX;
+      const rx1 = p.rim.lado === 'der' ? bbox.minX : bbox.maxX;
+      const gr = charCtx.createLinearGradient(rx0, bbox.minY, rx1, bbox.maxY * 0.85);
+      gr.addColorStop(0, `rgba(255, 198, 108, ${((p.rim.fuerza ?? 0.34) * 0.82).toFixed(3)})`);
+      gr.addColorStop(0.24, `rgba(245, 168, 72, ${((p.rim.fuerza ?? 0.34) * 0.22).toFixed(3)})`);
+      gr.addColorStop(0.55, 'rgba(12, 26, 44, 0)');
+      gr.addColorStop(1, 'rgba(10, 22, 40, 0.24)');
+      charCtx.globalCompositeOperation = 'source-atop';
+      charCtx.fillStyle = gr;
+      charCtx.fillRect(0, 0, charBuf.width, charBuf.height);
+    }
+
+    g.save();
+    aplicarCamara(g, cam, p.prof ?? 1.0);
+
+    /* Sombra suave en el suelo bajo los pies (se estrecha al levantar el pie al caminar) */
+    if (p.sombra !== false) {
+      const shW = (walk > 0 ? 115 : 92) * (p.altura / 780) * (1 + walkBob * 0.004);
+      const shH = shW * 0.24;
+      g.save();
+      g.translate(p.x, p.y - 4);
+      g.scale(1, shH / shW);
+      const gs = g.createRadialGradient(0, 0, shW * 0.1, 0, 0, shW);
+      gs.addColorStop(0, `rgba(6, 12, 22, ${p.sombraAlpha ?? 0.58})`);
+      gs.addColorStop(0.6, `rgba(8, 16, 28, ${(p.sombraAlpha ?? 0.58) * 0.42})`);
+      gs.addColorStop(1, 'rgba(8, 16, 28, 0)');
+      g.fillStyle = gs;
+      g.beginPath(); g.arc(0, 0, shW, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+
+    /* Transformación de cuerpo con squash & stretch, respiración, inclinación y viento */
+    const resp = Math.sin(t * 2.5) * 0.009;
+    const sqX = (p.sx ?? 1) * (1 - walkSq * 0.7 - resp * 0.4);
+    const sqY = (p.sy ?? 1) * (1 + walkSq + resp);
+    const rotDeg = (p.rot || 0) + walkLean + Math.sin(t * 1.4) * (walk > 0 ? 0.4 : 0.9);
+    const windAmp = p.viento ?? 5.5;
+
+    g.translate(p.x, p.y + walkBob);
+    if (p.espejo) g.scale(-1, 1);
+    g.rotate(rotDeg * R);
+    g.scale(sqX, sqY);
+    if (p.blur > 0.2) g.filter = `blur(${p.blur.toFixed(1)}px)`;
+
+    /* Dibujo por bandas horizontales finas con suavizado alto para viento fluido en pelo/abrigo */
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    const bandas = 44;
+    const stepSrc = cv.height / bandas;
+    const stepDst = sh / bandas;
+    for (let i = 0; i < bandas; i++) {
+      const yNorm = 1 - (i + 0.5) / bandas; // 0 en los pies, 1 en la cabeza
+      /* Onda orgánica más notoria en el borde del abrigo (yNorm ~ 0.35-0.6) y puntas del cabello (~0.75-0.9) */
+      const coatZone = Math.exp(-Math.pow((yNorm - 0.46) / 0.16, 2));
+      const hairZone = Math.exp(-Math.pow((yNorm - 0.80) / 0.12, 2));
+      const wave =
+        Math.sin(t * 4.4 - yNorm * 4.2) * windAmp * (coatZone * 0.85 + hairZone * 0.55) +
+        Math.sin(t * 1.9) * (p.inercia || 0) * Math.pow(yNorm, 1.5);
+      const sy0 = i * stepSrc;
+      const dy0 = i * stepDst - anchorY;
+      g.drawImage(charBuf, 0, sy0, cv.width, stepSrc + 0.8, -anchorX + wave, dy0, sw, stepDst + 0.8);
+    }
+    g.restore();
+  };
+
+  const dibujarFrente = (key, cam, opts = {}) => {
+    const asset = A[key];
+    if (!asset) return;
+    const prof = opts.prof ?? 1.5, blur = opts.blur ?? 2.5, esc = opts.escala ?? 1.15;
+    g.save();
+    aplicarCamara(g, cam, prof);
+    if (blur > 0.2) g.filter = `blur(${blur.toFixed(1)}px)`;
+    const dw = W * esc, dh = H * esc;
+    g.globalAlpha = opts.alpha ?? 0.96;
+    g.drawImage(asset.cv, (W - dw) / 2 + (opts.dx || 0), (H - dh) / 2 + (opts.dy || 0), dw, dh);
+    g.restore();
+  };
+
+  /* Hojas otoñales arrastradas por el viento (en jardín) y motas de polvo dorado (en corredor) */
+  const HOJAS = (() => {
+    const rng = C.rng(7741);
+    return Array.from({ length: 14 }, () => ({
+      x: rng() * W, y: rng() * H,
+      vx: 75 + rng() * 90, vy: 28 + rng() * 48,
+      tam: 9 + rng() * 11, fase: rng() * 6.28,
+      col: rng() > 0.45 ? '#c85a32' : '#d98a38'
+    }));
+  })();
+  const POLVO = (() => {
+    const rng = C.rng(3391);
+    return Array.from({ length: 44 }, () => ({
+      x: rng() * W, y: rng() * H,
+      r: 1.8 + rng() * 3.8, vx: (rng() - 0.5) * 20, vy: -8 - rng() * 14,
+      fase: rng() * 6.28, a: 0.22 + rng() * 0.55
+    }));
+  })();
+
+  const dibujarAmbiente = (t, cam, tipo) => {
+    g.save();
+    if (tipo === 'jardin') {
+      for (const h of HOJAS) {
+        const px = ((h.x + h.vx * t) % (W + 140)) - 70;
+        const py = ((h.y + h.vy * t + Math.sin(t * 2.8 + h.fase) * 32) % (H + 140)) - 70;
+        const rot = t * 2.2 + h.fase;
+        const flip = Math.cos(t * 3.4 + h.fase);
+        g.save();
+        g.translate(px, py);
+        g.rotate(rot);
+        g.scale(1, 0.35 + Math.abs(flip) * 0.65);
+        g.globalAlpha = 0.72;
+        g.fillStyle = h.col;
+        g.beginPath();
+        g.ellipse(0, 0, h.tam, h.tam * 0.52, 0, 0, Math.PI * 2);
+        g.fill();
+        g.restore();
+      }
+    }
+    g.globalCompositeOperation = 'screen';
+    const col = tipo === 'corredor' ? '255,214,136' : '210,232,250';
+    for (const p of POLVO) {
+      const px = ((p.x + p.vx * t - (cam.x || 0) * 0.35) % (W + 80) + (W + 80)) % (W + 80) - 40;
+      const py = ((p.y + p.vy * t - (cam.y || 0) * 0.35) % (H + 80) + (H + 80)) % (H + 80) - 40;
+      const tw = 0.55 + 0.45 * Math.sin(t * 2.5 + p.fase);
+      const gr = g.createRadialGradient(px, py, 0, px, py, p.r * 2.6);
+      gr.addColorStop(0, `rgba(${col},${(p.a * tw * (tipo === 'corredor' ? 0.75 : 0.38)).toFixed(3)})`);
+      gr.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(px, py, p.r * 2.6, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+  };
+
+  const acabadoCine = (t, opts = {}) => {
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    const grad = g.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, `rgba(8, 16, 28, ${opts.top ?? 0.2})`);
+    grad.addColorStop(0.35, 'rgba(8, 16, 28, 0)');
+    grad.addColorStop(0.72, 'rgba(8, 16, 28, 0.04)');
+    grad.addColorStop(1, `rgba(6, 12, 22, ${opts.bot ?? 0.44})`);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W, H);
+
+    g.save();
+    g.translate(W / 2, H / 2);
+    g.scale(1, H / W);
+    const vg = g.createRadialGradient(0, 0, W * 0.3, 0, 0, W * 0.88);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(0.68, 'rgba(6,12,22,0.1)');
+    vg.addColorStop(1, `rgba(5,10,18,${opts.vineta ?? 0.56})`);
+    g.fillStyle = vg;
+    g.fillRect(-W, -W, W * 2, W * 2);
+    g.restore();
+
+    if (granoCv) {
+      const f = Math.floor(t * C.FPS);
+      const ox = -((f * 37) % 128), oy = -((f * 53) % 128);
+      g.globalCompositeOperation = 'overlay';
+      g.globalAlpha = 0.2;
+      g.translate(ox, oy);
+      g.fillStyle = g.createPattern(granoCv, 'repeat');
+      g.fillRect(-ox, -oy, W + 256, H + 256);
+    }
+    g.restore();
+  };
+
+  const rotulo = (t, t0, txt) => {
+    const a = cl((t - t0) / 0.35) * cl((t0 + 2.2 - t) / 0.35);
+    if (a <= 0.01) return;
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = a * 0.92;
+    g.font = `800 28px ${C.FUENTE}`;
+    const tw = g.measureText(txt).width;
+    const bx = 54, by = 110, bw = tw + 48, bh = 52;
+    g.fillStyle = 'rgba(12, 20, 32, 0.72)';
+    g.beginPath(); g.roundRect(bx, by, bw, bh, 8); g.fill();
+    g.fillStyle = '#f5b041';
+    g.fillRect(bx, by + 8, 5, bh - 16);
+    g.fillStyle = '#f8f3ea';
+    g.textBaseline = 'middle';
+    g.fillText(txt, bx + 26, by + bh / 2 + 1);
+    g.restore();
+  };
+
+  /* =========================================================================
+     3. LAS 6 TOMAS CON MOVIMIENTO FLUIDO DE PERSONAJE + CÁMARA
+     ========================================================================= */
+  const T = {
+    t1: 0.0,
+    t2: C.cuando('La casa llevaba') - 0.1,
+    t3: C.cuando('pero arriba') - 0.05,
+    t4: C.cuando('Al abrir') - 0.1,
+    t5: C.cuando('Y al fondo') - 0.05,
+    t6: C.cuando('Nadie volvió') - 0.05
+  };
+
+  const FOCOS_JARDIN = [
+    { x: 265, y: 740, r: 300, rgb: '250,188,88', alpha: 0.36, vel: 2.8, amp: 0.08 },
+    { x: 635, y: 810, r: 220, rgb: '255,210,118', alpha: 0.28, vel: 2.1, amp: 0.06 }
+  ];
+  const FOCOS_CORREDOR = [
+    { x: 220, y: 805, r: 260, rgb: '252,186,82', alpha: 0.36, vel: 3.1, amp: 0.08 },
+    { x: 540, y: 980, r: 440, rgb: '255,204,110', alpha: 0.30, vel: 1.9, amp: 0.07 }
+  ];
+
+  const SHOTS = [
+    /* TOMA 1 (0.0 – 2.7 s) · JARDÍN · Tracking PushIn · Lía CAMINA por el sendero empedrado */
+    {
+      ini: T.t1, fin: T.t2,
+      fn: (t, u) => {
+        const k = sv(u);
+        const cam = { t, x: lerp(-45, 30, k), y: lerp(35, -18, k), zoom: lerp(1.04, 1.18, k), rot: lerp(-0.3, 0.2, k) };
+        dibujarFondo(A.escenario_jardin, cam, { prof: 0.82, blur: lerp(0.4, 1.1, k), overscan: 1.16 });
+        dibujarLuces(t, cam, FOCOS_JARDIN);
+        /* Lía camina de verdad avanzando por la curva del camino (x: 240 → 535, y: 1710 → 1565) */
+        dibujarLia(t, cam, {
+          x: lerp(245, 535, u), y: lerp(1715, 1565, u),
+          altura: lerp(840, 745, u),
+          caminar: 1.55, cara: 'tranquila', viento: 7.5,
+          tinte: 'rgba(14, 32, 52, 0.23)',
+          rim: { lado: 'izq', fuerza: 0.42 }
+        });
+        dibujarAmbiente(t, cam, 'jardin');
+        dibujarFrente('frente_arco', cam, { prof: 1.55, blur: 2.4, escala: 1.16, dx: lerp(-10, -75, k), dy: 10 });
+        acabadoCine(t);
+        rotulo(t, 0.15, '23:00 · JARDÍN DELANTERO');
+      }
+    },
+
+    /* TOMA 2 (2.7 – 5.4 s) · JARDÍN · OTS lateral · Lía frena con inercia, parpadea y pasa a ALERTA */
+    {
+      ini: T.t2, fin: T.t3,
+      fn: (t, u) => {
+        const k = sv(u);
+        const cam = { t, x: lerp(-75, -18, k), y: lerp(-115, -145, k), zoom: lerp(1.40, 1.56, k), rot: lerp(0.5, -0.3, k) };
+        dibujarFondo(A.escenario_jardin, cam, { prof: 0.78, blur: 2.5, overscan: 1.24 });
+        dibujarLuces(t, cam, FOCOS_JARDIN);
+        /* Primer 30% da un último paso y frena suavemente con rebote de inercia */
+        const camina = u < 0.28 ? 1.4 : 0;
+        const posX = u < 0.28 ? lerp(360, 430, sv(u / 0.28)) : 430;
+        const settle = u >= 0.28 ? Math.sin((u - 0.28) * 14) * Math.exp(-(u - 0.28) * 5) * 4.5 : 0;
+        const cara = u > 0.34 ? 'alerta' : 'tranquila';
+        dibujarLia(t, cam, {
+          x: posX, y: 1580, altura: 870,
+          caminar: camina, frame: 1, cara,
+          rot: settle + (u > 0.34 ? 2.4 * sv((u - 0.34) / 0.25) : 0),
+          viento: 6.5, inercia: 6,
+          tinte: 'rgba(14, 30, 50, 0.24)',
+          rim: { lado: 'izq', fuerza: 0.44 }
+        });
+        dibujarAmbiente(t, cam, 'jardin');
+        dibujarFrente('frente_arco', cam, { prof: 1.75, blur: 6.2, escala: 1.32, dx: lerp(-15, -75, k), dy: -30, alpha: 0.92 });
+        acabadoCine(t, { vineta: 0.62 });
+      }
+    },
+
+    /* TOMA 3 (5.4 – 8.1 s) · JARDÍN · LowAngle contrapicado · Lía mira arriba y se sobresalta (squash & stretch) */
+    {
+      ini: T.t3, fin: T.t4,
+      fn: (t, u) => {
+        const k = sv(u);
+        const sustoU = cl((u - 0.48) / 0.22);
+        const retroceso = u > 0.48 ? Math.sin(sustoU * Math.PI) : 0;
+        const cam = { t, x: lerp(15, 55, k), y: lerp(95, -135, k), zoom: lerp(1.16, 1.34, k), rot: lerp(-1.8, -0.5, k), temblor: retroceso * 0.35 };
+        dibujarFondo(A.escenario_jardin, cam, { prof: 0.84, blur: lerp(0.8, 1.8, k), overscan: 1.24 });
+        dibujarLuces(t, cam, [
+          FOCOS_JARDIN[0],
+          { x: 635, y: 810, r: 340, rgb: '255,216,128', alpha: lerp(0.32, 0.58, k), vel: 3.6, amp: 0.12 }
+        ]);
+        /* Sobresalto físico fluido: retrocede un paso con squash -> stretch -> asentamiento */
+        const dx = lerp(0, -52, sv(cl((u - 0.48) / 0.32)));
+        const sx = 1 - retroceso * 0.06, sy = 1 + retroceso * 0.07;
+        const rot = lerp(1.5, -5.8, sv(cl((u - 0.48) / 0.28))) + Math.sin(t * 9) * (u > 0.55 ? 0.6 : 0);
+        dibujarLia(t, cam, {
+          x: 560 + dx, y: 1685, altura: 845,
+          frame: u > 0.48 && u < 0.72 ? 0 : 1,
+          cara: u > 0.46 ? 'asustada' : 'alerta',
+          sx, sy, rot, viento: 9.0,
+          tinte: 'rgba(13, 28, 48, 0.25)',
+          rim: { lado: 'der', fuerza: 0.42 }
+        });
+        dibujarAmbiente(t, cam, 'jardin');
+        dibujarFrente('frente_arco', cam, { prof: 1.56, blur: 4.2, escala: 1.24, dx: lerp(-45, -110, k), dy: 70 });
+        acabadoCine(t, { vineta: 0.64, top: 0.14 });
+      }
+    },
+
+    /* TOMA 4 (8.1 – 10.8 s) · CORREDOR · POV entrando por la puerta + Lía entra caminando al corredor */
+    {
+      ini: T.t4, fin: T.t5,
+      fn: (t, u) => {
+        const k = sv(u);
+        const cam = {
+          t,
+          x: lerp(-28, 16, k) + Math.cos(t * 2.2) * 5,
+          y: lerp(18, -16, k) + Math.sin(t * 4.4) * 7,
+          zoom: lerp(1.06, 1.30, k),
+          rot: Math.sin(t * 2.2) * 0.65
+        };
+        dibujarFondo(A.escenario_corredor, cam, { prof: 0.85, blur: lerp(1.0, 0.3, k), overscan: 1.18 });
+        dibujarLuces(t, cam, FOCOS_CORREDOR);
+        /* A partir de u=0.22 Lía entra caminando cautelosamente desde la izquierda hacia el rayo de luz */
+        if (u > 0.18) {
+          const wU = cl((u - 0.18) / 0.82);
+          dibujarLia(t, cam, {
+            x: lerp(190, 480, sv(wU)), y: lerp(1710, 1610, sv(wU)),
+            altura: lerp(860, 790, sv(wU)),
+            caminar: 1.35, cara: 'alerta', viento: 5.0,
+            tinte: 'rgba(14, 30, 48, 0.28)',
+            rim: { lado: 'izq', fuerza: 0.46 }
+          });
+        }
+        dibujarAmbiente(t, cam, 'corredor');
+        dibujarFrente('frente_puerta', cam, { prof: 1.80, blur: lerp(2.2, 5.8, k), escala: lerp(1.08, 1.36, k), dx: lerp(12, -135, k), dy: -8 });
+        acabadoCine(t, { vineta: 0.68, bot: 0.48 });
+        rotulo(t, T.t4 + 0.15, 'INTERIOR · CORREDOR');
+      }
+    },
+
+    /* TOMA 5 (10.8 – 13.0 s) · CORREDOR · PushIn dramático + SOMBRA CRUZA LA PUERTA + Lía retrocede */
+    {
+      ini: T.t5, fin: T.t6,
+      fn: (t, u) => {
+        const k = sv(u);
+        const susto = cl((u - 0.42) / 0.25);
+        const shockWave = u > 0.42 ? Math.sin(susto * Math.PI) : 0;
+        const cam = { t, x: lerp(10, -14, k), y: lerp(12, -68, k), zoom: lerp(1.18, 1.44, k), rot: lerp(0.2, -0.8, k), temblor: shockWave * 0.4 + 0.05 };
+        dibujarFondo(A.escenario_corredor, cam, { prof: 0.82, blur: lerp(1.4, 2.8, k), overscan: 1.22 });
+        /* ¡SOMBRA MISTERIOSA CRUZA EL UMBRAL ILUMINADO! */
+        dibujarSombraPuerta(t, T.t5 + 0.55, 0.85, cam);
+        dibujarLuces(t, cam, [
+          FOCOS_CORREDOR[0],
+          { x: 540, y: 980, r: 460, rgb: '255,198,104', alpha: 0.34, vel: 4.5, amp: 0.12 }
+        ]);
+        /* Lía avanza un paso en alerta y al ver la sombra retrocede bruscamente asustada */
+        const camina = u < 0.34 ? 1.35 : 0;
+        const posX = u < 0.34 ? lerp(435, 515, sv(u / 0.34)) : lerp(515, 455, sv(cl((u - 0.42) / 0.35)));
+        dibujarLia(t, cam, {
+          x: posX, y: 1625, altura: 840,
+          caminar: camina, frame: u > 0.42 && u < 0.65 ? 0 : 1,
+          cara: u > 0.40 ? 'asustada' : 'alerta',
+          sx: 1 - shockWave * 0.07, sy: 1 + shockWave * 0.08,
+          rot: lerp(2.0, -6.5, sv(cl((u - 0.42) / 0.3))),
+          viento: 8.5,
+          tinte: 'rgba(14, 28, 46, 0.25)',
+          rim: { lado: 'der', fuerza: 0.48 }
+        });
+        dibujarAmbiente(t, cam, 'corredor');
+        dibujarFrente('frente_puerta', cam, { prof: 1.54, blur: 4.8, escala: 1.18, dx: lerp(-35, -90, k), dy: 0 });
+        acabadoCine(t, { vineta: 0.64 });
+      }
+    },
+
+    /* TOMA 6 (13.0 – 15.0 s) · CORREDOR · Primer Plano Expresivo (estilo Imagen 3) · Rostro libre arriba del subtítulo */
+    {
+      ini: T.t6, fin: 15.2,
+      fn: (t, u) => {
+        const k = sv(u);
+        const cam = { t, x: lerp(-10, 14, k), y: lerp(-120, -155, k), zoom: lerp(1.78, 1.98, k), rot: lerp(1.2, 2.2, k), temblor: 0.11 };
+        dibujarFondo(A.escenario_corredor, cam, { prof: 0.72, blur: 5.0, overscan: 1.34 });
+        dibujarLuces(t, cam, [
+          { x: 260, y: 760, r: 340, rgb: '255,190,85', alpha: 0.42, vel: 5.2, amp: 0.14 },
+          FOCOS_CORREDOR[1]
+        ]);
+        /* Rostro en tercio superior-medio, bien despejado por encima del subtítulo */
+        dibujarLia(t, cam, {
+          x: 535, y: 1475, altura: 920,
+          frame: 1, cara: 'asustada',
+          rot: -1.8 + Math.sin(t * 7.5) * 0.65,
+          viento: 3.2, sombra: false,
+          tinte: 'rgba(12, 24, 42, 0.18)',
+          rim: { lado: 'izq', fuerza: 0.36 }
+        });
+        dibujarAmbiente(t, cam, 'corredor');
+        dibujarFrente('frente_puerta', cam, { prof: 1.75, blur: 8.5, escala: 1.30, dx: lerp(-35, -80, k), dy: -40, alpha: 0.92 });
+        acabadoCine(t, { vineta: 0.7, top: 0.28, bot: 0.5 });
+      }
+    }
+  ];
+
+  const fundidoLugar = t => {
+    const d = Math.abs(t - T.t4);
+    if (d < 0.16) {
+      g.save();
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.fillStyle = `rgba(5, 10, 18, ${((1 - d / 0.16) * 0.85).toFixed(3)})`;
+      g.fillRect(0, 0, W, H);
+      g.restore();
+    }
+  };
+
+  window.renderAt = t => {
+    g.limpiar();
+    let s = SHOTS[0];
+    for (let i = 0; i < SHOTS.length; i++) if (t >= SHOTS[i].ini) s = SHOTS[i];
+    const u = cl((t - s.ini) / Math.max(0.25, s.fin - s.ini));
+    g.save();
+    s.fn(t, u);
+    g.restore();
+    fundidoLugar(t);
+
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+    C.subtitulos(g, t, { resalta });
+  };
+
+  /* Inicialización: carga fondos, recorta frentes y divide sprite_lia 2x2 */
+  Promise.all(Object.entries(SOURCES).map(async ([k, src]) => [k, await cargarImg(src)]))
+    .then(entries => {
+      for (const [k, img] of entries) {
+        if (k === 'frente_arco' || k === 'frente_puerta') {
+          A[k] = recortarRegion(img, 0, 0, img.naturalWidth, img.naturalHeight);
+        } else if (k === 'sprite_lia') {
+          const hw = img.naturalWidth >> 1, hh = img.naturalHeight >> 1;
+          const coords = [[0, 0], [hw, 0], [0, hh], [hw, hh]];
+          coords.forEach(([sx, sy], idx) => {
+            const r = recortarRegion(img, sx, sy, hw, hh);
+            const anchor = CARA_ANCHOR[idx % 2];
+            r.piel = r.sampleRGB(anchor.piel[0], anchor.piel[1]);
+            LIA.push(r);
+          });
+        } else {
+          A[k] = img;
+        }
+      }
+      granoCv = crearGrano();
+      window.listo = true;
+    })
+    .catch(err => console.error(err));
+})();
+</script></body></html>

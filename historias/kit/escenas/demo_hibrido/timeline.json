@@ -1,0 +1,102 @@
+{
+  "sr": 44100,
+  "total": 15.0,
+  "bloques": {
+    "01": {
+      "ini": 0.1,
+      "fin": 14.9,
+      "segmentos": [
+        { "texto": "Eran las once cuando Lía cruzó el jardín.", "ini": 0.1, "fin": 2.55 },
+        { "texto": "La casa llevaba tres años vacía...", "ini": 2.8, "fin": 5.25 },
+        { "texto": "pero arriba, una luz seguía encendida.", "ini": 5.45, "fin": 7.95 },
+        { "texto": "Al abrir, el corredor olía a humedad.", "ini": 8.2, "fin": 10.65 },
+        { "texto": "Y al fondo... algo cruzó el umbral.", "ini": 10.85, "fin": 12.85 },
+        { "texto": "Nadie volvió a entrar esa noche.", "ini": 13.05, "fin": 14.9 }
+      ],
+      "subs": [
+        {
+          "texto": "Eran las once cuando Lía cruzó el jardín.",
+          "ini": 0.1,
+          "fin": 2.55,
+          "palabras": [
+            { "w": "Eran", "ini": 0.1, "fin": 0.4 },
+            { "w": "las", "ini": 0.4, "fin": 0.62 },
+            { "w": "once", "ini": 0.62, "fin": 0.98 },
+            { "w": "cuando", "ini": 0.98, "fin": 1.36 },
+            { "w": "Lía", "ini": 1.36, "fin": 1.66 },
+            { "w": "cruzó", "ini": 1.66, "fin": 2.02 },
+            { "w": "el", "ini": 2.02, "fin": 2.18 },
+            { "w": "jardín.", "ini": 2.18, "fin": 2.55 }
+          ]
+        },
+        {
+          "texto": "La casa llevaba tres años vacía...",
+          "ini": 2.8,
+          "fin": 5.25,
+          "palabras": [
+            { "w": "La", "ini": 2.8, "fin": 3.0 },
+            { "w": "casa", "ini": 3.0, "fin": 3.38 },
+            { "w": "llevaba", "ini": 3.38, "fin": 3.85 },
+            { "w": "tres", "ini": 3.85, "fin": 4.2 },
+            { "w": "años", "ini": 4.2, "fin": 4.62 },
+            { "w": "vacía...", "ini": 4.62, "fin": 5.25 }
+          ]
+        },
+        {
+          "texto": "pero arriba, una luz seguía encendida.",
+          "ini": 5.45,
+          "fin": 7.95,
+          "palabras": [
+            { "w": "pero", "ini": 5.45, "fin": 5.8 },
+            { "w": "arriba,", "ini": 5.8, "fin": 6.28 },
+            { "w": "una", "ini": 6.28, "fin": 6.56 },
+            { "w": "luz", "ini": 6.56, "fin": 6.95 },
+            { "w": "seguía", "ini": 6.95, "fin": 7.4 },
+            { "w": "encendida.", "ini": 7.4, "fin": 7.95 }
+          ]
+        },
+        {
+          "texto": "Al abrir, el corredor olía a humedad.",
+          "ini": 8.2,
+          "fin": 10.65,
+          "palabras": [
+            { "w": "Al", "ini": 8.2, "fin": 8.44 },
+            { "w": "abrir,", "ini": 8.44, "fin": 8.88 },
+            { "w": "el", "ini": 8.88, "fin": 9.08 },
+            { "w": "corredor", "ini": 9.08, "fin": 9.6 },
+            { "w": "olía", "ini": 9.6, "fin": 9.95 },
+            { "w": "a", "ini": 9.95, "fin": 10.1 },
+            { "w": "humedad.", "ini": 10.1, "fin": 10.65 }
+          ]
+        },
+        {
+          "texto": "Y al fondo... algo cruzó el umbral.",
+          "ini": 10.85,
+          "fin": 12.85,
+          "palabras": [
+            { "w": "Y", "ini": 10.85, "fin": 11.02 },
+            { "w": "al", "ini": 11.02, "fin": 11.2 },
+            { "w": "fondo...", "ini": 11.2, "fin": 11.72 },
+            { "w": "algo", "ini": 11.72, "fin": 12.04 },
+            { "w": "cruzó", "ini": 12.04, "fin": 12.38 },
+            { "w": "el", "ini": 12.38, "fin": 12.52 },
+            { "w": "umbral.", "ini": 12.52, "fin": 12.85 }
+          ]
+        },
+        {
+          "texto": "Nadie volvió a entrar esa noche.",
+          "ini": 13.05,
+          "fin": 14.9,
+          "palabras": [
+            { "w": "Nadie", "ini": 13.05, "fin": 13.42 },
+            { "w": "volvió", "ini": 13.42, "fin": 13.78 },
+            { "w": "a", "ini": 13.78, "fin": 13.92 },
+            { "w": "entrar", "ini": 13.92, "fin": 14.28 },
+            { "w": "esa", "ini": 14.28, "fin": 14.55 },
+            { "w": "noche.", "ini": 14.55, "fin": 14.9 }
+          ]
+        }
+      ]
+    }
+  }
+}

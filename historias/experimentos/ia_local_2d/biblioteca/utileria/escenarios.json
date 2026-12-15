@@ -1,0 +1,12 @@
+{
+  "escenarios": {
+    "callejon_nocturno": "twilight cobblestone alley, warm glowing vintage streetlamp, deep indigo night sky, brick walls, dramatic warm and cool lighting, atmospheric 2d background",
+    "jardin_luna": "moonlit courtyard garden, wrought iron gate, overhanging dark blue trees, glowing warm lantern, mysterious twilight atmosphere, 2d graphic novel background",
+    "interior_penumbra": "dim vintage hallway interior, tall window with moonlight beams, warm wall sconce light, wooden door, 2d graphic novel background"
+  },
+  "utileria": {
+    "carta_sellada": "glowing sealed envelope with red wax seal, golden warm highlight",
+    "farol_antiguo": "vintage wrought iron streetlamp with warm amber glow",
+    "llave_dorada": "ornate antique golden key"
+  }
+}

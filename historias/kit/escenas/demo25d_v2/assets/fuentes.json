@@ -1,0 +1,35 @@
+{
+  "nota": "Assets generados con IA (Nano Banana) para demo25d_v2 en estilo animación 2D francesa / editorial asiática con animación fluida por sprites y deformación en Canvas 2D.",
+  "total_generaciones_nano_banana_v2": 4,
+  "assets_reutilizados_de_v1": ["frente_puerta.jpg"],
+  "fecha": "2026-12-14",
+  "assets": {
+    "escenario_jardin.jpg": {
+      "origen": "IA generativa (Nano Banana)",
+      "tipo": "escenario_completo_2d_frances",
+      "prompt": "Vertical 9:16 stylized French 2D animated moonlit European garden and open cobblestone courtyard path lit by a warm golden vintage street lantern on the left, leading to a shadowed storybook house with a single warmly lit arched window beneath a midnight teal-indigo sky, soft clouds, pale crescent moon, and cypress silhouettes."
+    },
+    "escenario_corredor.jpg": {
+      "origen": "IA generativa (Nano Banana)",
+      "tipo": "escenario_completo_2d_frances",
+      "prompt": "Vertical 9:16 stylized French 2D animated moody midnight teal-blue arched European corridor at night with warm amber wall lamp on left, open wooden floorboards, and partially open dark doorway at center spilling dramatic golden-orange light beam with dust motes."
+    },
+    "frente_arco.jpg": {
+      "origen": "IA generativa (Nano Banana)",
+      "tipo": "primer_plano_paralaje",
+      "chroma_verde": true,
+      "prompt": "Vertical 9:16 stylized French 2D animated dark indigo-charcoal stone archway and sweeping bare dark branch with sparse warm terracotta-gold autumn leaves framing left and top edges on flat solid #00FF00 chroma key green."
+    },
+    "sprite_lia.jpg": {
+      "origen": "IA generativa (Nano Banana)",
+      "tipo": "hoja_sprites_2x2_caminata",
+      "chroma_verde": true,
+      "prompt": "Square 1:1 2D animation sprite sheet arranged in clean 2x2 grid (4 full-body poses) on flat solid #00FF00 chroma key green background. Stylized charming 2D animated heroine Lía (French 2D + sleek Asian-editorial style, jet-black bob with bangs, flared vermilion-terracotta coat with cream collar and gold clasp, dark navy trousers, dark burgundy boots) walking right."
+    },
+    "frente_puerta.jpg": {
+      "origen": "Reutilizado de demo25d/assets/frente_puerta.jpg (IA generativa Nano Banana)",
+      "tipo": "primer_plano_paralaje",
+      "chroma_verde": true
+    }
+  }
+}

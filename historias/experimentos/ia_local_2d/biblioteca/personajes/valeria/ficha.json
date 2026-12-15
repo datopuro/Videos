@@ -1,0 +1,9 @@
+{
+  "id": "valeria",
+  "nombre": "Valeria",
+  "modelo_base": "stablediffusionapi/flat-2d-animerge",
+  "referencia_img": "c:/videos/ia_local/biblioteca/personajes/valeria/referencia.png",
+  "ip_adapter_scale": 0.58,
+  "prompt_identidad": "1girl, solo, flat 2d anime illustration, clean lineart, young latina woman, long straight black hair tucked behind ears, both eyes clearly visible, symmetrical dark amber eyes, small gold hoop earrings, crimson red cropped jacket, cream blouse, pleated dark skirt",
+  "negative_base": "3d, cgi, realistic, photo, blurry, covered eye, hair over eye, asymmetric eyes, deformed face, deformed hands, extra fingers, bad anatomy, watermark, text, ugly, duplicate, multiple girls"
+}

@@ -1,0 +1,59 @@
+{
+  "nota": "Todos los assets de esta escena fueron generados con IA mediante Nano Banana (image-generator) para el demo 2.5D de Esa Es Otra Historia.",
+  "total_generaciones_nano_banana": 7,
+  "fecha": "2026-12-14",
+  "estilo_referencia": "ESTILO_25D.md",
+  "assets": {
+    "escenario_jardin.jpg": {
+      "origen": "IA generativa (Nano Banana)",
+      "tipo": "escenario_completo",
+      "chroma_verde": false,
+      "resolucion": "756x1344",
+      "prompt": "Vertical 9:16 (portrait orientation) full illustrated background environment, NO characters, NO people, NO text, NO watermark. Scene: Atmospheric front garden of an old European two-story suburban house at twilight/night, suspenseful mystery mood. A stone garden path leads from the bottom center foreground up toward the shadowed house porch. One upstairs window and a vintage iron garden lantern cast warm amber-gold light pools (#f0a444, #ffd480) that contrast dramatically against deep midnight steel-blue shadows (#0e1826, #1b2d44), misty cypress trees, overgrown stone low wall, and moody clouded twilight sky. Leave open breathing room on the stone path in the lower-center area where a standing character will be composited later. Style: Stylized 2D European graphic novel illustration, French 2D animated film aesthetic blended with Mid-Century painterly gouache art, clean refined dark warm-charcoal ink linework, expressive painterly cel shading with bold dramatic shadows, subtle organic paper grain texture, moody cinematic suspense atmosphere."
+    },
+    "escenario_interior.jpg": {
+      "origen": "IA generativa (Nano Banana)",
+      "tipo": "escenario_completo",
+      "chroma_verde": false,
+      "resolucion": "756x1344",
+      "prompt": "Vertical 9:16 (portrait orientation) full illustrated background environment, NO characters, NO people, NO text, NO watermark. Scene: Dramatic dimly lit interior hallway of an old classic European house at night, suspenseful mystery mood. Dark vintage wallpapered walls with framed muted paintings, warm worn wooden floorboards leading in one-point perspective toward a slightly ajar dark wooden door at the end of the corridor. A dramatic shaft of warm amber-golden light (#f0a444, #ffd480) spills out from the half-open doorway and a wall sconce onto the floorboards, contrasting against deep midnight slate-blue shadows (#0e1826, #1b2d44) and soft dust motes in the air. Leave open clear floor space in the lower-center hallway where a standing character will be composited later. Style: Stylized 2D European graphic novel illustration, French 2D animated film aesthetic blended with Mid-Century painterly gouache art, clean refined dark warm-charcoal ink linework, expressive painterly cel shading with bold dramatic shadows, subtle organic paper grain texture."
+    },
+    "frente_reja.jpg": {
+      "origen": "IA generativa (Nano Banana)",
+      "tipo": "primer_plano_paralaje",
+      "chroma_verde": true,
+      "resolucion": "756x1344",
+      "prompt": "Vertical 9:16 foreground parallax overlay prop isolated on a COMPLETELY FLAT, SOLID, UNIFORM CHROMA KEY BRIGHT GREEN BACKGROUND (#00FF00, no gradients, no vignette, no lighting cast on the green background). Subject: An ornate dark wrought-iron garden gate pillar and curved iron fence bars framing ONLY the left edge and top-left corner of the frame, with a dark gnarled bare autumn tree branch and a few dark russet-amber dry autumn leaves extending slightly across the top edge. ZERO green color anywhere on the fence, iron, branch, or leaves. Center and right 70% empty solid #00FF00 green. Style: Stylized 2D European graphic novel illustration, French 2D animated film aesthetic blended with Mid-Century painterly gouache art."
+    },
+    "frente_puerta.jpg": {
+      "origen": "IA generativa (Nano Banana)",
+      "tipo": "primer_plano_paralaje",
+      "chroma_verde": true,
+      "resolucion": "756x1344",
+      "prompt": "Vertical 9:16 foreground parallax overlay prop isolated on a COMPLETELY FLAT, SOLID, UNIFORM CHROMA KEY BRIGHT GREEN BACKGROUND (#00FF00, no gradients, no vignette, no shadows cast on the green background). Subject: The dark heavy wooden door frame and a partially ajar paneled dark mahogany wooden door with a warm antique brass doorknob framing ONLY the left side and top edge (about 25-30%), creating an over-the-shoulder / doorway peeking frame. ZERO green color anywhere on the wood, frame, or brass hardware. Central and right 70% empty solid #00FF00 green. Style: Stylized 2D European graphic novel illustration, French 2D animated film aesthetic blended with Mid-Century painterly gouache art."
+    },
+    "prota_tranquila.jpg": {
+      "origen": "IA generativa (Nano Banana)",
+      "tipo": "personaje_pose_base",
+      "chroma_verde": true,
+      "resolucion": "756x1344",
+      "prompt": "Vertical 9:16 FULL-BODY character illustration (head to feet completely visible, NOT cropped) isolated on COMPLETELY FLAT, SOLID, UNIFORM CHROMA KEY BRIGHT GREEN BACKGROUND (#00FF00, NO drop shadow, NO green spill). Character (Valeria): Charming, appealing stylized young woman (~22) in refined European/Asian-editorial 2D graphic novel animation style, dark espresso-brown shoulder-length softly wavy hair with parted bangs, expressive dark hazel eyes, warm ochre-mustard mid-thigh open trench coat (#d89a38), cream knit turtleneck (#f0e6d2), tailored dark navy trousers (#232b3b), dark brown leather ankle boots (#462d20), ZERO green on character. Pose 1 TRANQUILA: relaxed three-quarter stance facing slightly right, calm gentle curious expression, right hand resting near coat pocket. Style: Stylized 2D European graphic novel illustration, French 2D animated film aesthetic blended with Mid-Century painterly gouache art."
+    },
+    "prota_alerta.jpg": {
+      "origen": "IA generativa (Nano Banana)",
+      "tipo": "personaje_pose_variante",
+      "referencia": "prota_tranquila.jpg",
+      "chroma_verde": true,
+      "resolucion": "756x1344",
+      "prompt": "Edit/generate vertical 9:16 full-body Pose 2 ALERTA using prota_tranquila.jpg as strict character, outfit, scale, and style reference on flat solid #00FF00 chroma key green background (no shadows). Exact same face, hair, trench coat, cream turtleneck, navy trousers, and brown ankle boots. Alert watchful stance leaning slightly forward, right hand gripping coat lapel cautiously, left arm ready to react, head turned in sharper three-quarter view looking intently right with furrowed brows, narrowed focused eyes, and tense closed lips."
+    },
+    "prota_asustada.jpg": {
+      "origen": "IA generativa (Nano Banana)",
+      "tipo": "personaje_pose_variante",
+      "referencia": "prota_tranquila.jpg",
+      "chroma_verde": true,
+      "resolucion": "756x1344",
+      "prompt": "Edit/generate vertical 9:16 full-body Pose 3 ASUSTADA using prota_tranquila.jpg as strict character, outfit, scale, and style reference on flat solid #00FF00 chroma key green background (no shadows). Exact same face, hair, trench coat, cream turtleneck, navy trousers, and brown ankle boots. Startled defensive staggered stance recoiling slightly backward, shoulders raised, both hands raised defensively near chest/shoulder height, wide frightened eyes, pinched raised eyebrows, mouth slightly open in a quiet gasp of shock."
+    }
+  }
+}

@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Demo 2.5D — Esa Es Otra Historia</title></head><body>
+<script>__CARICATURA__</script>
+<script>__MOD:voz__</script>
+<script>
+(() => {
+  const D = __DATA__;
+  C.datos(D);
+  C.probarVoz();
+  const g = C.lienzo();
+  const W = C.W, H = C.H;
+  const cl = C.clamp, lerp = C.lerp, sv = C.suave;
+  const R = Math.PI / 180;
+  const resalta = (window.FORMATO || {}).resalta ? '#ffd54a' : null;
+
+  /* =========================================================================
+     1. CARGA Y RECORTE CHROMA VERDE + DESPILL (POR CÓDIGO, UNA SOLA VEZ)
+     ========================================================================= */
+  const SOURCES = (D.datos && D.datos.assets) || {
+    escenario_jardin: 'assets/escenario_jardin.jpg',
+    escenario_interior: 'assets/escenario_interior.jpg',
+    frente_reja: 'assets/frente_reja.jpg',
+    frente_puerta: 'assets/frente_puerta.jpg',
+    prota_tranquila: 'assets/prota_tranquila.jpg',
+    prota_alerta: 'assets/prota_alerta.jpg',
+    prota_asustada: 'assets/prota_asustada.jpg'
+  };
+
+  const cargarImg = src => new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => res(im);
+    im.onerror = () => rej(new Error('No se pudo cargar asset: ' + src.slice(0, 60)));
+    im.src = src;
+  });
+
+  const smoothstep = (e0, e1, x) => {
+    const t = cl((x - e0) / (e1 - e0));
+    return t * t * (3 - 2 * t);
+  };
+
+  /* Recorta fondo verde #00FF00 con borde suavizado, supresión de derrame (despill)
+     y cálculo exacto de caja delimitadora para anclar pies y escala entre poses. */
+  const recortarChroma = (img, opts = {}) => {
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0);
+    const id = ctx.getImageData(0, 0, w, h);
+    const d = id.data;
+
+    const low = opts.low ?? 18;
+    const high = opts.high ?? 54;
+    let minX = w, maxX = 0, minY = h, maxY = 0;
+
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], gr = d[i + 1], b = d[i + 2];
+      const maxRB = Math.max(r, b);
+      const excess = gr - maxRB;
+
+      let a = 255;
+      if (gr > 62 && excess > low && gr > maxRB * 1.12) {
+        const k = smoothstep(low, high, excess);
+        a = Math.round(255 * (1 - k));
+      }
+
+      if (a === 0) {
+        d[i + 3] = 0;
+        continue;
+      }
+
+      /* Supresión de derrame verde (despill) para matar cualquier halo JPEG en los contornos */
+      if (gr > maxRB) {
+        const keep = a < 245 ? 0.0 : 0.22;
+        d[i + 1] = Math.round(maxRB + (gr - maxRB) * keep);
+        if (a < 230) {
+          /* Oscurece ligeramente el borde semitransparente hacia tinta carbón para evitar reborde claro */
+          const dark = 0.65 + 0.35 * (a / 230);
+          d[i] = Math.round(d[i] * dark);
+          d[i + 1] = Math.round(d[i + 1] * dark);
+          d[i + 2] = Math.round(d[i + 2] * dark);
+        }
+      }
+      d[i + 3] = a;
+
+      if (a > 160) {
+        const p = i >> 2;
+        const px = p % w, py = (p - px) / w;
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+      }
+    }
+    ctx.putImageData(id, 0, 0);
+
+    return {
+      cv, w, h,
+      bbox: {
+        minX, maxX, minY, maxY,
+        cx: (minX + maxX) * 0.5,
+        feetY: maxY,
+        bw: Math.max(1, maxX - minX),
+        bh: Math.max(1, maxY - minY)
+      }
+    };
+  };
+
+  /* Grano orgánico de película en caché (patrón repetible) */
+  const crearGrano = () => {
+    const cv = document.createElement('canvas');
+    cv.width = 256; cv.height = 256;
+    const ctx = cv.getContext('2d');
+    const id = ctx.createImageData(256, 256);
+    const rng = C.rng(4207);
+    for (let i = 0; i < id.data.length; i += 4) {
+      const v = Math.floor(rng() * 255);
+      id.data[i] = v; id.data[i + 1] = v; id.data[i + 2] = v; id.data[i + 3] = 28;
+    }
+    ctx.putImageData(id, 0, 0);
+    return cv;
+  };
+
+  /* =========================================================================
+     2. MOTOR DE COMPOSICIÓN 2.5D (CÁMARA, PARALAJE, LUZ, SOMBRA, PARTÍCULAS)
+     ========================================================================= */
+  const A = {};
+  let granoCv = null;
+  let charBuf = null, charCtx = null;
+
+  const aplicarCamara = (ctx, cam, prof) => {
+    const z = 1 + ((cam.zoom ?? 1) - 1) * prof;
+    const tb = cam.temblor || 0;
+    const sx = tb ? (Math.sin((cam.t || 0) * 43) * 0.6 + Math.sin((cam.t || 0) * 97) * 0.4) * tb * 14 : 0;
+    const sy = tb ? (Math.cos((cam.t || 0) * 37) * 0.6 + Math.cos((cam.t || 0) * 83) * 0.4) * tb * 11 : 0;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.translate(W / 2 + sx, H / 2 + sy);
+    ctx.scale(z, z);
+    ctx.rotate((cam.rot || 0) * R);
+    ctx.translate(-W / 2 - (cam.x || 0) * prof, -H / 2 - (cam.y || 0) * prof);
+  };
+
+  /* Dibuja el escenario completo cubriendo todo el lienzo con margen extra para paneo/zoom */
+  const dibujarFondo = (img, cam, opts = {}) => {
+    const prof = opts.prof ?? 0.85;
+    const blur = opts.blur ?? 0;
+    const overscan = opts.overscan ?? 1.12;
+    g.save();
+    aplicarCamara(g, cam, prof);
+    if (blur > 0.2) g.filter = `blur(${blur.toFixed(1)}px)`;
+    const dw = W * overscan, dh = H * overscan;
+    g.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    g.restore();
+  };
+
+  /* Destello suave de luces prácticas del escenario (farol, ventana, aplique de pasillo) */
+  const dibujarLucesPracticas = (t, cam, focos) => {
+    if (!focos || !focos.length) return;
+    g.save();
+    aplicarCamara(g, cam, 0.85);
+    g.globalCompositeOperation = 'screen';
+    for (const f of focos) {
+      const pulse = 1 + Math.sin(t * (f.vel || 3.2) + (f.fase || 0)) * (f.amp || 0.08);
+      const r = f.r * pulse;
+      const gr = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+      gr.addColorStop(0, `rgba(${f.rgb},${(f.alpha * pulse).toFixed(3)})`);
+      gr.addColorStop(0.45, `rgba(${f.rgb},${(f.alpha * 0.38 * pulse).toFixed(3)})`);
+      gr.addColorStop(1, `rgba(${f.rgb},0)`);
+      g.fillStyle = gr;
+      g.beginPath();
+      g.arc(f.x, f.y, r, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+  };
+
+  /* Sombra suave multicapa bajo los pies + protagonista integrada con tinte ambiental y rim light */
+  const dibujarProtagonista = (poseKey, t, cam, p) => {
+    const asset = A[poseKey];
+    if (!asset) return;
+    const { cv, bbox } = asset;
+    const prof = p.prof ?? 1.0;
+
+    /* Movimiento orgánico sutil: respiración desde los pies + micro balanceo */
+    const resp = Math.sin(t * 2.35) * 0.0065;
+    const bal = Math.sin(t * 1.15) * (p.sway ?? 0.55);
+    const nervio = poseKey === 'prota_asustada' ? Math.sin(t * 17) * 0.22 : 0;
+    const rotDeg = bal + nervio;
+
+    const escalaBase = p.altura / bbox.bh;
+    const sw = cv.width * escalaBase;
+    const sh = cv.height * escalaBase;
+    const anchorX = bbox.cx * escalaBase;
+    const anchorY = bbox.feetY * escalaBase;
+
+    g.save();
+    aplicarCamara(g, cam, prof);
+
+    /* 1. Sombra de contacto elíptica suave bajo los pies */
+    const shadowW = bbox.bw * escalaBase * (p.sombraAncho ?? 0.44);
+    const shadowH = shadowW * 0.22;
+    const sy = p.y - 6;
+    g.save();
+    g.translate(p.x + (p.sombraDx || 0), sy);
+    g.scale(1, shadowH / shadowW);
+    const gs1 = g.createRadialGradient(0, 0, shadowW * 0.1, 0, 0, shadowW);
+    gs1.addColorStop(0, `rgba(6,10,18,${p.sombraAlpha ?? 0.62})`);
+    gs1.addColorStop(0.55, `rgba(8,13,22,${(p.sombraAlpha ?? 0.62) * 0.48})`);
+    gs1.addColorStop(1, 'rgba(8,13,22,0)');
+    g.fillStyle = gs1;
+    g.beginPath(); g.arc(0, 0, shadowW, 0, Math.PI * 2); g.fill();
+    g.restore();
+
+    /* 2. Buffer fuera de pantalla para integrar luz nocturna + rim light cálido SOLO dentro de la silueta */
+    if (!charBuf || charBuf.width !== cv.width || charBuf.height !== cv.height) {
+      charBuf = document.createElement('canvas');
+      charBuf.width = cv.width; charBuf.height = cv.height;
+      charCtx = charBuf.getContext('2d');
+    }
+    charCtx.setTransform(1, 0, 0, 1, 0, 0);
+    charCtx.globalCompositeOperation = 'source-over';
+    charCtx.globalAlpha = 1;
+    charCtx.clearRect(0, 0, charBuf.width, charBuf.height);
+    charCtx.drawImage(cv, 0, 0);
+
+    /* Integración tonal nocturna (sombra azul petróleo suave) */
+    charCtx.globalCompositeOperation = 'source-atop';
+    charCtx.fillStyle = p.tinte || 'rgba(18, 34, 58, 0.27)';
+    charCtx.fillRect(0, 0, charBuf.width, charBuf.height);
+
+    /* Luz de contorno / clave cálida direccional acorde al escenario */
+    if (p.rim) {
+      const rx0 = p.rim.lado === 'der' ? bbox.maxX : bbox.minX;
+      const rx1 = p.rim.lado === 'der' ? bbox.minX : bbox.maxX;
+      const gr = charCtx.createLinearGradient(rx0, bbox.minY, rx1, bbox.maxY * 0.85);
+      gr.addColorStop(0, `rgba(255, 194, 108, ${p.rim.fuerza ?? 0.34})`);
+      gr.addColorStop(0.36, `rgba(240, 164, 68, ${(p.rim.fuerza ?? 0.34) * 0.25})`);
+      gr.addColorStop(1, 'rgba(14, 24, 42, 0.22)');
+      charCtx.globalCompositeOperation = 'source-atop';
+      charCtx.fillStyle = gr;
+      charCtx.fillRect(0, 0, charBuf.width, charBuf.height);
+    }
+
+    /* 3. Dibujar la protagonista anclada exactamente a sus pies */
+    g.translate(p.x, p.y);
+    if (p.espejo) g.scale(-1, 1);
+    g.rotate(rotDeg * R);
+    g.scale(1 - resp * 0.35, 1 + resp);
+    if (p.blur > 0.2) g.filter = `blur(${p.blur.toFixed(1)}px)`;
+    g.drawImage(charBuf, -anchorX, -anchorY, sw, sh);
+    g.restore();
+  };
+
+  /* Elemento de primer plano recortado en paralaje rápido + desenfoque selectivo */
+  const dibujarFrente = (key, cam, opts = {}) => {
+    const asset = A[key];
+    if (!asset) return;
+    const prof = opts.prof ?? 1.48;
+    const blur = opts.blur ?? 2.5;
+    const esc = opts.escala ?? 1.16;
+    const dx = opts.dx ?? 0;
+    const dy = opts.dy ?? 0;
+
+    g.save();
+    aplicarCamara(g, cam, prof);
+    if (blur > 0.2) g.filter = `blur(${blur.toFixed(1)}px)`;
+    const dw = W * esc, dh = H * esc;
+    g.globalAlpha = opts.alpha ?? 0.96;
+    g.drawImage(asset.cv, (W - dw) / 2 + dx, (H - dh) / 2 + dy, dw, dh);
+    g.restore();
+  };
+
+  /* Partículas atmosféricas flotantes (polvo dorado en interior / bruma nocturna en jardín) */
+  const PARTICULAS = (() => {
+    const rng = C.rng(9182);
+    return Array.from({ length: 42 }, () => ({
+      x: rng() * W, y: rng() * H,
+      r: 1.5 + rng() * 3.8,
+      vx: (rng() - 0.5) * 18,
+      vy: -6 - rng() * 14,
+      fase: rng() * Math.PI * 2,
+      a: 0.2 + rng() * 0.55,
+      prof: 0.9 + rng() * 0.6
+    }));
+  })();
+
+  const dibujarParticulas = (t, cam, estilo) => {
+    g.save();
+    g.globalCompositeOperation = 'screen';
+    const col = estilo === 'interior' ? '255,214,142' : '195,218,245';
+    const mult = estilo === 'interior' ? 0.72 : 0.45;
+    for (const p of PARTICULAS) {
+      const px = ((p.x + p.vx * t - (cam.x || 0) * p.prof * 0.35) % (W + 80) + (W + 80)) % (W + 80) - 40;
+      const py = ((p.y + p.vy * t - (cam.y || 0) * p.prof * 0.35) % (H + 80) + (H + 80)) % (H + 80) - 40;
+      const twinkle = 0.55 + 0.45 * Math.sin(t * 2.4 + p.fase);
+      const gr = g.createRadialGradient(px, py, 0, px, py, p.r * 2.8);
+      gr.addColorStop(0, `rgba(${col},${(p.a * twinkle * mult).toFixed(3)})`);
+      gr.addColorStop(1, `rgba(${col},0)`);
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(px, py, p.r * 2.8, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+  };
+
+  /* Acabado cinematográfico: contraste cálido/frío, viñeteado vertical suave y grano orgánico */
+  const acabadoCine = (t, opts = {}) => {
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+
+    /* Degradado atmosférico superior/inferior para encuadre de suspenso */
+    const grad = g.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, `rgba(8, 14, 26, ${opts.topOscuro ?? 0.26})`);
+    grad.addColorStop(0.35, 'rgba(8, 14, 26, 0)');
+    grad.addColorStop(0.7, 'rgba(8, 14, 26, 0.04)');
+    grad.addColorStop(1, `rgba(6, 9, 16, ${opts.botOscuro ?? 0.46})`);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, W, H);
+
+    /* Viñeta elíptica suave (sin círculo duro en vertical) */
+    g.save();
+    g.translate(W / 2, H / 2);
+    g.scale(1, H / W);
+    const vr = W * 0.86;
+    const vg = g.createRadialGradient(0, 0, W * 0.28, 0, 0, vr);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(0.65, 'rgba(5,9,16,0.12)');
+    vg.addColorStop(1, `rgba(4,7,14,${opts.vineta ?? 0.62})`);
+    g.fillStyle = vg;
+    g.fillRect(-W, -W, W * 2, W * 2);
+    g.restore();
+
+    /* Grano fino de película */
+    if (granoCv) {
+      const f = Math.floor(t * C.FPS);
+      const ox = -((f * 37) % 128), oy = -((f * 53) % 128);
+      g.globalCompositeOperation = 'overlay';
+      g.globalAlpha = 0.26;
+      const pat = g.createPattern(granoCv, 'repeat');
+      g.translate(ox, oy);
+      g.fillStyle = pat;
+      g.fillRect(-ox, -oy, W + 256, H + 256);
+    }
+    g.restore();
+  };
+
+  /* Etiqueta discreta de locación/plano en la esquina superior (estilo novela gráfica) */
+  const rotuloDiscreto = (t, t0, texto) => {
+    const a = cl((t - t0) / 0.35) * cl((t0 + 2.3 - t) / 0.35);
+    if (a <= 0.01) return;
+    g.save();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = a * 0.92;
+    g.font = `800 28px ${C.FUENTE}`;
+    const tw = g.measureText(texto).width;
+    const padX = 22, bx = 54, by = 110, bw = tw + padX * 2, bh = 52;
+    g.fillStyle = 'rgba(12, 16, 26, 0.72)';
+    g.beginPath(); g.roundRect(bx, by, bw, bh, 8); g.fill();
+    g.fillStyle = '#f0a444';
+    g.fillRect(bx, by + 8, 5, bh - 16);
+    g.fillStyle = '#f4efe6';
+    g.textBaseline = 'middle';
+    g.fillText(texto, bx + padX + 4, by + bh / 2 + 1);
+    g.restore();
+  };
+
+  /* =========================================================================
+     3. PLANIFICACIÓN DE LAS 6 TOMAS (15 s · CORTES CADA 2.0–2.7 s)
+        Tiempos enlazados con C.cuando() igual que el motor de historias/kit
+     ========================================================================= */
+  const T = {
+    t1: 0.0,
+    t2: C.cuando('La casa llevaba') - 0.1,
+    t3: C.cuando('pero arriba') - 0.05,
+    t4: C.cuando('Al abrir') - 0.1,
+    t5: C.cuando('Y al fondo') - 0.05,
+    t6: C.cuando('Nadie volvió') - 0.05
+  };
+
+  const FOCOS_JARDIN = [
+    { x: 240, y: 840, r: 290, rgb: '248,176,78', alpha: 0.34, vel: 2.6, amp: 0.07 },
+    { x: 750, y: 650, r: 240, rgb: '255,204,112', alpha: 0.26, vel: 1.9, amp: 0.05 }
+  ];
+  const FOCOS_INTERIOR = [
+    { x: 405, y: 760, r: 240, rgb: '250,178,76', alpha: 0.32, vel: 3.1, amp: 0.07 },
+    { x: 565, y: 980, r: 420, rgb: '255,198,108', alpha: 0.28, vel: 1.7, amp: 0.06 }
+  ];
+
+  const SHOTS = [
+    /* TOMA 1 (0.0 – 2.7 s) · JARDÍN · PushIn · Valeria tranquila llegando al sendero */
+    {
+      ini: T.t1, fin: T.t2,
+      fn: (t, u) => {
+        const k = sv(u);
+        const cam = { t, x: lerp(-18, 22, k), y: lerp(25, -30, k), zoom: lerp(1.03, 1.19, k), rot: lerp(-0.3, 0.25, k) };
+        dibujarFondo(A.escenario_jardin, cam, { prof: 0.82, blur: lerp(0.5, 1.4, k), overscan: 1.14 });
+        dibujarLucesPracticas(t, cam, FOCOS_JARDIN);
+        dibujarProtagonista('prota_tranquila', t, cam, {
+          x: 525, y: 1585, altura: 820,
+          tinte: 'rgba(16, 30, 52, 0.26)',
+          rim: { lado: 'izq', fuerza: 0.36 }
+        });
+        dibujarParticulas(t, cam, 'jardin');
+        dibujarFrente('frente_reja', cam, { prof: 1.52, blur: 2.2, escala: 1.15, dx: lerp(-10, -58, k), dy: 20 });
+        acabadoCine(t, { vineta: 0.58 });
+        rotuloDiscreto(t, 0.15, '23:00 · JARDÍN DELANTERO');
+      }
+    },
+
+    /* TOMA 2 (2.7 – 5.4 s) · JARDÍN · OTS (encuadre lateral sobre el hombro hacia la casa) · Alerta */
+    {
+      ini: T.t2, fin: T.t3,
+      fn: (t, u) => {
+        const k = sv(u);
+        const cam = { t, x: lerp(-95, -40, k), y: lerp(-135, -165, k), zoom: lerp(1.42, 1.56, k), rot: lerp(0.6, -0.2, k) };
+        dibujarFondo(A.escenario_jardin, cam, { prof: 0.78, blur: 2.6, overscan: 1.24 });
+        dibujarLucesPracticas(t, cam, FOCOS_JARDIN);
+        dibujarProtagonista('prota_alerta', t, cam, {
+          x: 390, y: 1560, altura: 920,
+          tinte: 'rgba(15, 28, 50, 0.25)',
+          rim: { lado: 'izq', fuerza: 0.42 },
+          sway: 0.45
+        });
+        dibujarParticulas(t, cam, 'jardin');
+        /* Reja en primer plano muy cerca de la cámara con fuerte bokeh para profundidad OTS */
+        dibujarFrente('frente_reja', cam, { prof: 1.72, blur: 6.0, escala: 1.32, dx: lerp(-15, -65, k), dy: -40, alpha: 0.92 });
+        acabadoCine(t, { vineta: 0.64 });
+      }
+    },
+
+    /* TOMA 3 (5.4 – 8.1 s) · JARDÍN · LowAngle (contrapicado mirando la ventana iluminada) */
+    {
+      ini: T.t3, fin: T.t4,
+      fn: (t, u) => {
+        const k = sv(u);
+        const cam = { t, x: lerp(40, 72, k), y: lerp(110, -135, k), zoom: lerp(1.16, 1.32, k), rot: lerp(-1.8, -0.7, k), temblor: u > 0.62 ? 0.08 : 0 };
+        dibujarFondo(A.escenario_jardin, cam, { prof: 0.84, blur: lerp(0.8, 1.8, k), overscan: 1.24 });
+        dibujarLucesPracticas(t, cam, [
+          FOCOS_JARDIN[0],
+          { x: 750, y: 650, r: 340, rgb: '255,208,118', alpha: lerp(0.32, 0.52, k), vel: 3.4, amp: 0.1 }
+        ]);
+        /* Cambio de expresión en el clímax de la toma cuando ve la luz arriba */
+        const pose = u > 0.65 ? 'prota_asustada' : 'prota_alerta';
+        dibujarProtagonista(pose, t, cam, {
+          x: 615, y: 1690, altura: 900,
+          tinte: 'rgba(14, 26, 48, 0.28)',
+          rim: { lado: 'der', fuerza: 0.38 }
+        });
+        dibujarParticulas(t, cam, 'jardin');
+        dibujarFrente('frente_reja', cam, { prof: 1.55, blur: 4.0, escala: 1.24, dx: lerp(-55, -110, k), dy: 80 });
+        acabadoCine(t, { vineta: 0.68, topOscuro: 0.16 });
+      }
+    },
+
+    /* TOMA 4 (8.1 – 10.8 s) · INTERIOR · POV (subjetivo atravesando la puerta hacia el pasillo) */
+    {
+      ini: T.t4, fin: T.t5,
+      fn: (t, u) => {
+        const k = sv(u);
+        /* Respiración y pasos sutiles en cámara subjetiva (handheld POV) */
+        const pasoY = Math.sin(t * 4.2) * 8;
+        const pasoX = Math.cos(t * 2.1) * 6;
+        const pasoRot = Math.sin(t * 2.1) * 0.75;
+        const cam = { t, x: lerp(-25, 18, k) + pasoX, y: lerp(15, -20, k) + pasoY, zoom: lerp(1.06, 1.32, k), rot: pasoRot };
+        dibujarFondo(A.escenario_interior, cam, { prof: 0.85, blur: lerp(1.2, 0.3, k), overscan: 1.18 });
+        dibujarLucesPracticas(t, cam, FOCOS_INTERIOR);
+        dibujarParticulas(t, cam, 'interior');
+        /* El marco de puerta entreabierta pasa junto a la lente en paralaje rápido */
+        dibujarFrente('frente_puerta', cam, { prof: 1.78, blur: lerp(2.0, 5.5, k), escala: lerp(1.08, 1.34, k), dx: lerp(10, -120, k), dy: -10 });
+        acabadoCine(t, { vineta: 0.72, botOscuro: 0.5 });
+        rotuloDiscreto(t, T.t4 + 0.15, 'INTERIOR · PASILLO');
+      }
+    },
+
+    /* TOMA 5 (10.8 – 13.0 s) · INTERIOR · PushIn dramático sobre Valeria asustada */
+    {
+      ini: T.t5, fin: T.t6,
+      fn: (t, u) => {
+        const k = sv(u);
+        const cam = { t, x: lerp(12, -10, k), y: lerp(10, -85, k), zoom: lerp(1.16, 1.44, k), rot: lerp(0.2, -0.5, k), temblor: 0.06 };
+        dibujarFondo(A.escenario_interior, cam, { prof: 0.82, blur: lerp(1.8, 3.2, k), overscan: 1.22 });
+        dibujarLucesPracticas(t, cam, [
+          FOCOS_INTERIOR[0],
+          { x: 565, y: 980, r: 460, rgb: '255,196,104', alpha: 0.34, vel: 4.5, amp: 0.12 }
+        ]);
+        dibujarProtagonista('prota_asustada', t, cam, {
+          x: 560, y: 1620, altura: 880,
+          tinte: 'rgba(18, 26, 44, 0.26)',
+          rim: { lado: 'izq', fuerza: 0.44 },
+          sombraAlpha: 0.68
+        });
+        dibujarParticulas(t, cam, 'interior');
+        dibujarFrente('frente_puerta', cam, { prof: 1.52, blur: 4.5, escala: 1.18, dx: lerp(-35, -85, k), dy: 0 });
+        acabadoCine(t, { vineta: 0.66 });
+      }
+    },
+
+    /* TOMA 6 (13.0 – 15.0 s) · INTERIOR · LowAngle cerrado (clímax claustrofóbico final) */
+    {
+      ini: T.t6, fin: 15.2,
+      fn: (t, u) => {
+        const k = sv(u);
+        const cam = { t, x: lerp(-30, -5, k), y: lerp(-155, -210, k), zoom: lerp(1.58, 1.78, k), rot: lerp(1.8, 2.5, k), temblor: 0.13 };
+        dibujarFondo(A.escenario_interior, cam, { prof: 0.76, blur: 4.2, overscan: 1.30 });
+        dibujarLucesPracticas(t, cam, FOCOS_INTERIOR);
+        dibujarProtagonista('prota_asustada', t, cam, {
+          x: 575, y: 1560, altura: 940,
+          tinte: 'rgba(14, 22, 38, 0.24)',
+          rim: { lado: 'izq', fuerza: 0.5 },
+          sombraAlpha: 0.62
+        });
+        dibujarParticulas(t, cam, 'interior');
+        dibujarFrente('frente_puerta', cam, { prof: 1.75, blur: 7.5, escala: 1.28, dx: lerp(-20, -65, k), dy: -30, alpha: 0.94 });
+        acabadoCine(t, { vineta: 0.74, topOscuro: 0.34, botOscuro: 0.54 });
+      }
+    }
+  ];
+
+  /* Fundido sutil a negro solo al cambiar de escenario (Jardín → Interior en T.t4) */
+  const fundidoCambioLugar = t => {
+    const d = Math.abs(t - T.t4);
+    if (d < 0.16) {
+      const a = 1 - d / 0.16;
+      g.save();
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.fillStyle = `rgba(5, 8, 14, ${(a * 0.85).toFixed(3)})`;
+      g.fillRect(0, 0, W, H);
+      g.restore();
+    }
+  };
+
+  /* =========================================================================
+     4. FUNCIÓN DE CUADRO POR TIEMPO t (COMPATIBLE CON render.py)
+     ========================================================================= */
+  window.renderAt = t => {
+    g.limpiar();
+    let s = SHOTS[0];
+    for (let i = 0; i < SHOTS.length; i++) if (t >= SHOTS[i].ini) s = SHOTS[i];
+    const u = cl((t - s.ini) / Math.max(0.25, s.fin - s.ini));
+    g.save();
+    s.fn(t, u);
+    g.restore();
+    fundidoCambioLugar(t);
+
+    /* Subtítulos del kit encima de todo, sin teñir */
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+    C.subtitulos(g, t, { resalta });
+  };
+
+  /* Inicialización asíncrona: carga imágenes, aplica chroma-key y activa window.listo */
+  const CHROMA_KEYS = new Set(['frente_reja', 'frente_puerta', 'prota_tranquila', 'prota_alerta', 'prota_asustada']);
+  Promise.all(
+    Object.entries(SOURCES).map(async ([k, src]) => {
+      const img = await cargarImg(src);
+      A[k] = CHROMA_KEYS.has(k) ? recortarChroma(img) : img;
+    })
+  ).then(() => {
+    granoCv = crearGrano();
+    window.listo = true;
+  }).catch(err => {
+    console.error(err);
+  });
+})();
+</script></body></html>

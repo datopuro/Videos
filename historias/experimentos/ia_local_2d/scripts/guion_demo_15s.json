@@ -1,0 +1,72 @@
+{
+  "titulo": "La Carta en el Callejón",
+  "personaje": "valeria",
+  "resolucion": [448, 704],
+  "num_frames_por_toma": 16,
+  "steps": 18,
+  "guidance_scale": 7.0,
+  "ip_adapter_scale": 0.52,
+  "controlnet_scale": 0.95,
+  "tomas": [
+    {
+      "id": "toma1_callejon",
+      "pose": "caminar_frente",
+      "escenario": "callejon_nocturno",
+      "utileria": "farol_antiguo",
+      "accion": "medium full shot, walking forward calmly, wind blowing black hair",
+      "seed": 101,
+      "fps_salida": 7.0,
+      "subtitulo": "A medianoche, Valeria cruzó el callejón que todos evitaban."
+    },
+    {
+      "id": "toma2_alerta",
+      "pose": "giro_alerta",
+      "escenario": "callejon_nocturno",
+      "utileria": "farol_antiguo",
+      "accion": "medium close-up, turning head alertly, surprised eyes, warm rim light",
+      "seed": 202,
+      "fps_salida": 7.0,
+      "subtitulo": "Un sonido metálico resonó justo detrás del farol."
+    },
+    {
+      "id": "toma3_sigilo",
+      "pose": "caminar_sigilo",
+      "escenario": "jardin_luna",
+      "utileria": "",
+      "accion": "medium full shot, sneaking forward cautiously, dramatic moonlight shadows",
+      "seed": 303,
+      "fps_salida": 7.5,
+      "subtitulo": "Se acercó despacio hacia la reja del jardín abandonado..."
+    },
+    {
+      "id": "toma4_carta",
+      "pose": "alcance_carta",
+      "escenario": "jardin_luna",
+      "utileria": "carta_sellada",
+      "accion": "medium shot, reaching hand out toward glowing sealed red-wax letter",
+      "seed": 404,
+      "fps_salida": 7.0,
+      "subtitulo": "...donde una carta sellada brillaba bajo la luna."
+    },
+    {
+      "id": "toma5_asombro",
+      "pose": "primer_plano_asombro",
+      "escenario": "callejon_nocturno",
+      "utileria": "",
+      "accion": "close-up portrait, wide shocked amber eyes, hand near collar, dramatic warm light",
+      "seed": 505,
+      "fps_salida": 6.5,
+      "subtitulo": "Al abrirla, reconoció de inmediato esa caligrafía."
+    },
+    {
+      "id": "toma6_final",
+      "pose": "giro_alerta",
+      "escenario": "interior_penumbra",
+      "utileria": "llave_dorada",
+      "accion": "medium close-up, determined expression, moonlight beam, cinematic finale",
+      "seed": 606,
+      "fps_salida": 7.0,
+      "subtitulo": "Pero esa... ya es otra historia."
+    }
+  ]
+}
