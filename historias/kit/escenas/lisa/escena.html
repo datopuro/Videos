@@ -104,8 +104,9 @@ const flecha = (t, t0, x, y, dir) => { const k = pop(t, t0); if (k <= 0) return;
 // Revólver en la mano del personaje: mano en coordenadas del personaje, se dibuja ahí.
 const conRevolver = (id, o, mano = [-70, -180], rot = 70, kG = 0.55) => {
   per(id, { ...o, [mano[0] > 0 ? 'manoD' : 'manoI']: mano });
-  const s = o.escala, ob = O('revolver'), p = C.enMano(ob, 0, [o.x + mano[0] * s, o.y + mano[1] * s], rot);
-  g.save(); g.translate(p.x, p.y); g.rotate(p.rot * Math.PI / 180); ob.dibujar(g, { t: o.t, x: 0, y: 0, escala: s * kG, enMano: true, espejo: rot > 90 }); g.restore();
+  const s = o.escala, sc = s * kG, hx = o.x + mano[0] * s, hy = o.y + mano[1] * s, izq = rot > 90;
+  g.save(); g.translate(hx, hy); if (izq) g.scale(-1, 1); g.rotate(((izq ? 180 - rot : rot)) * Math.PI / 180);
+  O('revolver').dibujar(g, { t: o.t, x: 44 * sc, y: -24 * sc, escala: sc, enMano: true }); g.restore();
 };
 // Lisa vendada en primer plano dentro del coche (ventana trasera llena el cuadro).
 let F = {};
@@ -157,7 +158,7 @@ const enBici = (t, bx, by, bs, ritmo, cara, o = {}) => {
 };
 const camina = (t, dir = 1, ritmo = 1.6) => C.caminar(t, { dir, ritmo });
 
-let MANO_SIEN = [-80, -300];
+let MANO_SIEN = [-112, -296];
 const SHOTS = [];
 const S = (fr, fn) => SHOTS.push({ fr, fn });
 
