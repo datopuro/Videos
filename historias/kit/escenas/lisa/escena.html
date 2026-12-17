@@ -49,12 +49,20 @@ const H = C.historia({
     ventanaC: { tipo: 'ventana', cortina: '#c9b98a' },
     casa: { tipo: 'casa_campo', color: '#e8dcc2' },
     lampara: { tipo: 'lampara' },
-    puerta: { tipo: 'puerta', color: '#6a4a32' }
+    puerta: { tipo: 'puerta', color: '#6a4a32' },
+    ventanaD: { tipo: 'ventana', cortina: '#5a2630' },
+    puertaB: { tipo: 'puerta', color: '#d8d4c8' },
+    lamparaD: { tipo: 'lampara', color: '#c9a36a' },
+    archivero: { tipo: 'archivero', color: '#7a8290' },
+    calendario: { tipo: 'calendario', mes: 'NOVIEMBRE' },
+    planta: { tipo: 'planta' },
+    sillonA: { tipo: 'sillon', plazas: 2, color: '#8a6a4a' },
+    relojS: { tipo: 'reloj_pared', color: '#3a3a3a' }
   }
 });
 { const pp = H.per('lisa'), od = pp.dibujar.bind(pp);
   pp.dibujar = (gg, o) => { const t = o.t || 0, v = o.viento || [0, 0];
-    const base = [C.resorte(tt => C.ruido(tt * 0.9, 11) * 22, t, { f: 1.4, z: 0.35 }) + v[0] + C.ruido(t * 3, 13) * Math.abs(v[0]) * 0.25, C.ruido(t * 0.7, 12) * 6 + v[1]];
+    const base = [C.resorte(tt => C.ruido(tt * 0.6, 11) * 8, t, { f: 1.0, z: 0.5 }) + v[0] + C.ruido(t * 1.5, 13) * Math.abs(v[0]) * 0.12, C.ruido(t * 0.5, 12) * 3 + v[1]];
     return od(gg, { pelo: base, ...o }); }; }
 const P = id => H.per(id), O = id => H.obj(id), T = (f, o) => C.cuando(f, o);
 const per = (id, o) => P(id).dibujar(g, o);
@@ -76,17 +84,28 @@ const L = {
   sala: C.lugar('interior', { hora: 'nublado', piso: PISO, pared: '#d0d0cc', suelo: 'loseta', friso: false }),
   jardin: C.lugar('jardin', { hora: 'tarde' })
 };
-const fondo = (Lg, t, x = 0, o = {}) => Lg.dibujar(g, { t, x, ...o });
+const DECO = new Map();
+const fondo = (Lg, t, x = 0, o = {}) => { Lg.dibujar(g, { t, x, ...o }); const d = DECO.get(Lg); if (d) d(t, x); };
+DECO.set(L.depto, (t, x) => { const k = -x * 0.15;
+  O('ventanaD').dibujar(g, { t, x: 820 + k, y: PISO - 330, escala: 1.0 });
+  O('puerta').dibujar(g, { t, x: 140 + k, y: PISO + 6, escala: 1.25 });
+  O('lamparaD').dibujar(g, { t, x: 980 + k, y: PISO + 14, escala: 1.2, luz: 0.8 }); });
+DECO.set(L.bano, (t, x) => { O('puertaB').dibujar(g, { t, x: 960, y: PISO + 6, escala: 1.25 }); g.save(); g.strokeStyle = 'rgba(40,70,70,0.18)'; g.lineWidth = 3; for (let yy = 120; yy < PISO; yy += 90) { g.beginPath(); g.moveTo(0, yy); g.lineTo(W, yy); g.stroke(); } for (let xx = 0; xx < W; xx += 90) { g.beginPath(); g.moveTo(xx, 0); g.lineTo(xx, PISO); g.stroke(); } g.restore(); });
+DECO.set(L.ofi, (t, x) => { O('archivero').dibujar(g, { t, x: 100, y: PISO + 8, escala: 1.15 }); O('calendario').dibujar(g, { t, x: 420, y: PISO - 520, escala: 1.0 }); });
+DECO.set(L.ofiD, (t, x) => { O('archivero').dibujar(g, { t, x: 990, y: PISO + 8, escala: 1.15 }); O('calendario').dibujar(g, { t, x: 560, y: PISO - 560, escala: 1.0 }); });
+DECO.set(L.casa, (t, x) => { O('sillonA').dibujar(g, { t, x: 820, y: PISO - 20, escala: 0.95 }); O('planta').dibujar(g, { t, x: 90, y: PISO + 10, escala: 1.2 }); });
+DECO.set(L.sala, (t, x) => { O('relojS').dibujar(g, { t, x: 900, y: 430, escala: 1.3, hora: 10 }); });
+DECO.set(L.aula, (t, x) => { O('planta').dibujar(g, { t, x: 1000, y: PISO + 10, escala: 1.2 }); });
 const cerrar = (Lg, t, x = 0, o = {}) => { Lg.frente(g, { t, x }); Lg.luz(g, { t, x, ...o }); };
 const pop = (t, t0, d = 0.4) => C.rebote(cl((t - t0) / d));
 const recon = () => C.rotuloReconstruccion(g, { y: 1800 });
 const flecha = (t, t0, x, y, dir) => { const k = pop(t, t0); if (k <= 0) return; K.ico(g, 'arrow-big-up-f', x, y, 220 * k, { color: '#ffd23f', rot: dir * Math.PI / 2 }); };
 
 // Revólver en la mano del personaje: mano en coordenadas del personaje, se dibuja ahí.
-const conRevolver = (id, o, mano = [-70, -180], rot = 70) => {
+const conRevolver = (id, o, mano = [-70, -180], rot = 70, kG = 0.55) => {
   per(id, { ...o, [mano[0] > 0 ? 'manoD' : 'manoI']: mano });
   const s = o.escala, ob = O('revolver'), p = C.enMano(ob, 0, [o.x + mano[0] * s, o.y + mano[1] * s], rot);
-  g.save(); g.translate(p.x, p.y); g.rotate(p.rot * Math.PI / 180); ob.dibujar(g, { t: o.t, x: 0, y: 0, escala: s * 0.55, enMano: true, espejo: rot > 90 }); g.restore();
+  g.save(); g.translate(p.x, p.y); g.rotate(p.rot * Math.PI / 180); ob.dibujar(g, { t: o.t, x: 0, y: 0, escala: s * kG, enMano: true, espejo: rot > 90 }); g.restore();
 };
 // Lisa vendada en primer plano dentro del coche (ventana trasera llena el cuadro).
 let F = {};
@@ -126,11 +145,19 @@ const PRUEBAS = () => [
 ];
 const enBici = (t, bx, by, bs, ritmo, cara, o = {}) => {
   O('bici').dibujar(g, { t, x: bx, y: by, escala: bs, gira: t * ritmo });
-  const cs = bs, cx = bx - 34 * bs, cy = by - 175 * bs + 100 * cs, a = t * ritmo;
-  per('lisa', { t, x: cx, y: cy, escala: cs, giro: 0.7, cara, pose: { sentado: true, pi: [25 + Math.sin(a) * 35, 0, 1.05], pd: [25 - Math.sin(a) * 35, 0, 1.05] }, manoI: [((66 + 34) * bs) / cs, (-190 * bs - (cy - by)) / cs], manoD: [((60 + 34) * bs) / cs, (-186 * bs - (cy - by)) / cs], sombra: false, viento: [-70, -10], ...o });
+  const cs = bs * 1.35, cx = bx - 30 * bs, cy = by - 170 * bs + 100 * cs, a = t * ritmo, R = Math.PI / 180, wk = 1 - 0.3 * 0.7, sep = 18 * 0.85 * wk;
+  const loc = (ux, uy) => [((bx + ux * bs) - cx) / cs, ((by + uy * bs) - cy) / cs];
+  const pierna = (lado, fase) => {
+    const cad = [lado * sep, -100], m = loc(-14 + Math.cos(a + fase) * 24, -64 + Math.sin(a + fase) * 24);
+    const [rod, tob] = C.ik2(cad, m, 50, 48, (j1, j2) => (j1[0] >= j2[0] ? j1 : j2));
+    const a0 = Math.atan2((rod[0] - cad[0]) * lado, rod[1] - cad[1]) / R, a1 = Math.atan2((tob[0] - rod[0]) * lado, tob[1] - rod[1]) / R - a0;
+    return [a0, a1];
+  };
+  per('lisa', { t, x: cx, y: cy, escala: cs, giro: 0.7, cara, pose: { tor: 12, pi: pierna(-1, Math.PI), pd: pierna(1, 0) }, manoI: loc(64, -188), manoD: loc(58, -184), sombra: false, viento: [-26, -4], ...o });
 };
 const camina = (t, dir = 1, ritmo = 1.6) => C.caminar(t, { dir, ritmo });
 
+let MANO_SIEN = [-80, -300];
 const SHOTS = [];
 const S = (fr, fn) => SHOTS.push({ fr, fn });
 
@@ -138,7 +165,7 @@ const S = (fr, fn) => SHOTS.push({ fr, fn });
 S('Esta chica de diecisiete años', (t, u) => {
   const dx = 200 + t * 150;
   fondo(L.calleN, t, dx);
-  enBici(t, 470, PISO + 330, 2.2, 6, 'tranquila');
+  enBici(t, 470, PISO + 120, 1.6, 6, 'neutral');
   cerrar(L.calleN, t, dx, { focos: [{ x: 300, y: 700, r: 600, fuerza: 0.8 }] });
   g.save(); g.globalAlpha = 0.85 * sv(cl((t - 1.4) / 1.2)); const s = 2.0; per('hombre', { t, x: 960, y: PISO + 60, escala: s, giro: -0.6, cara: 'enojo', vivo: false, espalda: false }); g.restore();
   C.titular(g, t, T('Esta chica de diecisiete años') + 0.5, '17 AÑOS', { y: 240, tam: 130 });
@@ -148,7 +175,7 @@ S('Esta chica de diecisiete años', (t, u) => {
 S('Era de madrugada', (t, u) => {
   const t0 = T('Era de madrugada');
   fotoFondo(t, t0, 'tampa_calle', 'TAMPA · FOTO DE REFERENCIA (C. M. HIGHSMITH, LOC)', { noche: true, foco: [0.3, 0.6] });
-  enBici(t, 300 + (t - t0) * 90, PISO + 200, 1.7, 8, 'tranquila');
+  enBici(t, 300 + (t - t0) * 90, PISO + 200, 1.7, 8, 'neutral');
   C.etiqueta(g, t, T('Era de madrugada') + 0.2, 'TAMPA, FLORIDA · 3 NOV 1984', { x: 50, y: 170, tam: 44 });
   C.etiqueta(g, t, T('en una tienda de donas.'), 'VOLVÍA DEL TRABAJO', { x: 50, y: 280, tam: 44, fondo: '#efe6cf', color: '#2b2420' });
   recon();
@@ -158,7 +185,7 @@ S('De la oscuridad salió un hombre,', (t, u) => {
   fondo(L.calleN, t, 1400);
   const cae = sv(cl((t - tc) / 0.35));
   g.save(); g.translate(330, PISO + 60); g.rotate(-cae * 1.3); O('bici').dibujar(g, { t, x: 0, y: 0, escala: 1.6, gira: (1 - cae) * t * 8 }); g.restore();
-  per('lisa', { t, x: 390, y: PISO + 50, escala: 2.0, giro: 0.45, viento: [C.resorte(tt => tt > tc ? 60 : 0, t, { f: 2, z: 0.25 }), -20 * sv(cl((t - tc) / 0.3))], cara: t < tc ? 'sorpresa' : 'terror', ...act('lisa', t, [[0, 'parado'], [t0 + 0.4, 'susto'], [tc + 0.2, 'encogido']], { gestos: [[tc, 'sobresalto']] }) });
+  per('lisa', { t, x: 390, y: PISO + 50, escala: 2.0, giro: 0.45, viento: [C.resorte(tt => tt > tc ? 25 : 0, t, { f: 1.6, z: 0.4 }), -8 * sv(cl((t - tc) / 0.3))], cara: t < tc ? 'sorpresa' : 'terror', ...act('lisa', t, [[0, 'parado'], [t0 + 0.4, 'susto'], [tc + 0.2, 'encogido']], { gestos: [[tc, 'sobresalto']] }) });
   const ent = sv(cl((t - t0) / 0.9));
   per('hombre', { t, x: lerp(1250, 760, ent), y: PISO + 50, escala: 2.1, giro: -0.5, cara: 'enojo', pose: ent < 1 ? camina(t, -1, 2.2) : undefined });
   g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(15,15,40,${0.6 * (1 - ent)})`; g.fillRect(600, 0, W, HH); g.restore();
@@ -167,8 +194,8 @@ S('De la oscuridad salió un hombre,', (t, u) => {
 });
 S('le puso una pistola en la sien', (t, u) => {
   fondo(L.calleN, t, 1460);
-  per('lisa', { t, x: 400, y: PISO + 420, escala: 2.8, giro: 0.35, cara: 'terror', ...act('lisa', t, [[0, 'brazosArriba']], { gestos: [[T('le puso una pistola') + 0.2, 'temblar']] }) });
-  conRevolver('hombre', { t, x: 820, y: PISO + 420, escala: 2.8, giro: -0.45, cara: 'enojo' }, [-105, -175], 170);
+  per('lisa', { t, x: 400, y: PISO + 420, escala: 2.8, giro: 0.35, cara: 'terror', ...act('lisa', t, [[0, 'encogido']], { gestos: [[T('le puso una pistola') + 0.2, 'temblar']] }) });
+  conRevolver('hombre', { t, x: 900, y: PISO + 420, escala: 2.8, giro: -0.45, cara: 'enojo' }, MANO_SIEN, 180, 0.4);
   cerrar(L.calleN, t, 1460, { focos: [{ x: 300, y: 600, r: 600, fuerza: 0.7 }] });
   recon();
 });
@@ -215,7 +242,7 @@ S('Al relajar la cara,', (t, u) => {
   fondo(L.calleN, t, 900 + t * 200);
   g.save(); g.fillStyle = 'rgba(8,10,22,0.6)'; g.fillRect(0, 0, W, HH); g.restore();
   const fl = sv(cl((t - T('la venda quedaba floja.')) / 0.6));
-  per('lisa', { t, x: 540, y: PISO + 720, escala: 4.2, cara: 'tranquila', venda: { floja: fl }, mira: [0.3, 0.6] });
+  per('lisa', { t, x: 540, y: PISO + 720, escala: 4.2, cara: 'triste', venda: { floja: fl }, mira: [0.3, 0.6] });
   cerrar(L.calleN, t, 900 + t * 200);
   C.etiqueta(g, t, T('la venda quedaba floja.') + 0.4, 'UNA RENDIJA', { x: 60, y: 180, tam: 60 });
 });
@@ -243,7 +270,7 @@ S('Contó los escalones', (t, u) => {
   const at = kk => [bx + (kk + 0.5) * paso, by - (Math.min(19, Math.floor(kk)) + 1) * sube];
   const [hx, hy] = at(Math.min(18.9, k + 2.2)), [lx, ly] = at(k);
   per('hombre', { t, x: hx, y: hy, escala: 1.2, giro: 0.6, cara: 'enojo', pose: camina(t, 1, 1.8), sombra: false });
-  per('lisa', { t, x: lx, y: ly, escala: 1.2, giro: 0.6, cara: 'miedo', venda: { floja: 0.5 }, pose: camina(t, 1, 1.8), sombra: false, viento: [-25, 0] });
+  per('lisa', { t, x: lx, y: ly, escala: 1.2, giro: 0.6, cara: 'miedo', venda: { floja: 0.5 }, pose: camina(t, 1, 1.8), sombra: false, viento: [-10, 0] });
   cerrar(L.calleN, t, 3000, { focos: [{ x: 800, y: 500, r: 700, fuerza: 0.8 }] });
   g.save(); const num = Math.max(1, Math.min(19, n + 1)); C.titular(g, t, t0 + 0.2 + (num - 1) * 0.0001, String(num), { y: 260, tam: 220 }); g.restore();
   recon();
@@ -259,7 +286,7 @@ S('Un giro rápido a la izquierda,', (t, u) => {
 S('Memorizó la alfombra verde', (t, u) => {
   fondo(L.depto, t, 0);
   O('alfombra').dibujar(g, { t, x: 540, y: PISO + 330, escala: 1.4 });
-  per('lisa', { t, x: 540, y: PISO + 220, escala: 2.0, cara: 'tranquila', venda: { floja: 0.6 }, mira: [0, 1], ...act('lisa', t, [[0, 'parado']]) });
+  per('lisa', { t, x: 540, y: PISO + 220, escala: 2.0, cara: 'miedo', venda: { floja: 0.6 }, mira: [0, 1], ...act('lisa', t, [[0, 'parado']]) });
   cerrar(L.depto, t, 0, { focos: [{ x: 540, y: 400, r: 800, fuerza: 0.8 }] });
   C.etiqueta(g, t, T('Memorizó la alfombra verde') + 0.3, 'ALFOMBRA VERDE', { x: 60, y: 180, tam: 54, fondo: '#4f7a3e' });
   C.etiqueta(g, t, T('con manchas amarillas y rojas.'), 'MANCHAS AMARILLAS Y ROJAS', { x: 60, y: 290, tam: 44, fondo: '#efe6cf', color: '#2b2420' });
@@ -346,7 +373,7 @@ S('Pero su jugada más', (t, u) => {
 });
 S('Según ella, le habló con calma,', (t, u) => {
   fondo(L.depto, t, 200);
-  O('silla').dibujar(g, { t, x: 330, y: PISO + 60, escala: 1.9, dentro: [(gg, a) => P('lisa').dibujar(gg, { t, x: a.x, y: a.y, escala: a.escala, cara: 'tranquila', giro: 0.4, venda: { floja: 0.5 }, pose: sentado, mira: [0.6, 0] })] });
+  O('silla').dibujar(g, { t, x: 330, y: PISO + 60, escala: 1.9, dentro: [(gg, a) => P('lisa').dibujar(gg, { t, x: a.x, y: a.y, escala: a.escala, cara: 'triste', giro: 0.4, venda: { floja: 0.5 }, pose: sentado, mira: [0.6, 0] })] });
   per('hombre', { t, x: 780, y: PISO + 60, escala: 2.0, giro: -0.45, cara: 'enojo', ...act('hombre', t, [[0, 'parado']], { dir: -1 }) });
   cerrar(L.depto, t, 200, { focos: [{ x: 540, y: 400, r: 800, fuerza: 0.7 }] });
   C.etiqueta(g, t, T('como se le habla') + 0.2, 'COMO A UN NIÑO DE 4 AÑOS', { x: 60, y: 180, tam: 48 });
@@ -359,7 +386,7 @@ S('Le preguntó por qué le hacía eso.', (t, u) => {
 });
 S('Le dijo que podía cuidarlo,', (t, u) => {
   fondo(L.depto, t, 200);
-  O('silla').dibujar(g, { t, x: 540, y: PISO + 300, escala: 2.6, dentro: [(gg, a) => P('lisa').dibujar(gg, { t, x: a.x, y: a.y, escala: a.escala, cara: 'tranquila', giro: 0.25, venda: { floja: 0.5 }, pose: sentado, mira: [0.5, 0] })] });
+  O('silla').dibujar(g, { t, x: 540, y: PISO + 300, escala: 2.6, dentro: [(gg, a) => P('lisa').dibujar(gg, { t, x: a.x, y: a.y, escala: a.escala, cara: 'triste', giro: 0.25, venda: { floja: 0.5 }, pose: sentado, mira: [0.5, 0] })] });
   cerrar(L.depto, t, 200, { focos: [{ x: 540, y: 400, r: 800, fuerza: 0.7 }] });
   C.etiqueta(g, t, T('y que nadie tenía que enterarse.'), 'NADIE TIENE QUE SABERLO', { x: 60, y: 180, tam: 46 });
 });
@@ -371,7 +398,7 @@ S('Y funcionó.', (t, u) => {
 });
 S('Ella misma cuenta', (t, u) => {
   fondo(L.depto, t, 900);
-  per('lisa', { t, x: 540, y: PISO + 640, escala: 3.4 + u * 0.12, cara: 'tranquila', venda: { floja: 0.5 }, mira: [-0.3, -0.2], ...act('lisa', t, [[0, 'pensar']]) });
+  per('lisa', { t, x: 540, y: PISO + 640, escala: 3.4 + u * 0.12, cara: 'triste', venda: { floja: 0.5 }, mira: [-0.3, -0.2], ...act('lisa', t, [[0, 'triste']]) });
   cerrar(L.depto, t, 900, { focos: [{ x: 540, y: 400, r: 800, fuerza: 0.7 }] });
   C.etiqueta(g, t, T('cree que él sintió') + 0.2, '¿COMPASIÓN?', { x: 60, y: 180, tam: 60 });
 });
@@ -421,7 +448,7 @@ S('Lisa esperó.', (t, u) => {
 S('Después se quitó la venda', (t, u) => {
   const tq = T('Después se quitó la venda') + 0.6;
   fondo(L.campoN, t, 400);
-  per('lisa', { t, x: 540, y: PISO + 300, escala: 2.6, giro: 0.1, cara: t > tq ? 'sorpresa' : 'miedo', venda: t < tq ? { floja: 0.4 } : null, viento: [C.resorte(tt => tt > tq ? 0 : 0, t) + 45 * Math.sin(cl((t - tq + 0.3) / 0.9) * Math.PI) , 0], ...act('lisa', t, [[0, 'parado'], [tq - 0.5, 'brazosArriba'], [tq + 0.2, 'buscar']]) });
+  per('lisa', { t, x: 540, y: PISO + 300, escala: 2.6, giro: 0.1, cara: t > tq ? 'sorpresa' : 'miedo', venda: t < tq ? { floja: 0.4 } : null, viento: [18 * Math.sin(cl((t - tq + 0.3) / 0.9) * Math.PI), 0], ...act('lisa', t, [[0, 'parado'], [tq - 0.5, 'brazosArriba'], [tq + 0.2, 'buscar']]) });
   cerrar(L.campoN, t, 400);
   C.etiqueta(g, t, T('y fue a ver la placa del carro.'), 'LA PLACA…', { x: 60, y: 180, tam: 56 });
 });
@@ -453,14 +480,14 @@ S('En la comisaría,', (t, u) => {
   const t0 = T('pensó que mentía:');
   fondo(L.ofi, t, 0);
   O('escritorio').dibujar(g, { t, x: 720, y: PISO + 60, escala: 1.5, dentro: [(gg, a) => P('detective').dibujar(gg, { t, x: a.x, y: a.y, escala: a.escala, cara: t > t0 ? 'enojo' : 'neutral', giro: -0.35, pose: sentado, mira: [-0.6, 0] })] });
-  per('lisa', { t, x: 250, y: PISO + 60, escala: 2.0, giro: 0.45, cara: 'tranquila', ...act('lisa', t, [[0, 'senas']]) });
+  per('lisa', { t, x: 250, y: PISO + 60, escala: 2.0, giro: 0.45, cara: 'neutral', ...act('lisa', t, [[0, 'parado']]) });
   cerrar(L.ofi, t, 0);
   C.etiqueta(g, t, T('En la comisaría,') + 0.1, 'COMISARÍA · TAMPA', { x: 60, y: 170, tam: 46 });
   C.sello(g, t, t0 + 0.3, '¿MIENTE?', { x: 700, y: 520 });
 });
 S('Lisa lo contaba todo', (t, u) => {
   fondo(L.ofi, t, 300);
-  per('lisa', { t, x: 540, y: PISO + 640, escala: 3.4 + u * 0.12, cara: 'tranquila', mira: [0.4, 0] });
+  per('lisa', { t, x: 540, y: PISO + 640, escala: 3.4 + u * 0.12, cara: 'neutral', mira: [0.4, 0] });
   cerrar(L.ofi, t, 300);
   C.etiqueta(g, t, T('demasiado tranquila,'), 'DEMASIADO TRANQUILA', { x: 60, y: 180, tam: 56 });
 });
@@ -474,7 +501,7 @@ S('Según ella, terminó diciendo:', (t, u) => {
 S('Al día siguiente la escuchó', (t, u) => {
   fondo(L.ofiD, t, 0);
   O('escritorio').dibujar(g, { t, x: 720, y: PISO + 60, escala: 1.5, dentro: [(gg, a) => P('sargento').dibujar(gg, { t, x: a.x, y: a.y, escala: a.escala, cara: 'neutral', giro: -0.35, pose: sentado, mira: [-0.6, 0] })] });
-  per('lisa', { t, x: 260, y: PISO + 60, escala: 2.0, giro: 0.45, cara: 'tranquila', ...act('lisa', t, [[0, 'senas']]) });
+  per('lisa', { t, x: 260, y: PISO + 60, escala: 2.0, giro: 0.45, cara: 'neutral', ...act('lisa', t, [[0, 'parado']]) });
   cerrar(L.ofiD, t, 0);
   C.etiqueta(g, t, T('Al día siguiente') + 0.1, 'AL DÍA SIGUIENTE', { x: 60, y: 170, tam: 44, fondo: '#efe6cf', color: '#2b2420' });
   C.etiqueta(g, t, T('el sargento Larry Pinkerton,'), 'SGTO. LARRY PINKERTON', { x: 60, y: 280, tam: 50 });
@@ -608,7 +635,7 @@ S('Ahora necesita que alguien le crea.', (t, u) => {
   const t0 = T('Ahora necesita que alguien le crea.');
   fondo(L.ofi, t, 0);
   O('escritorio').dibujar(g, { t, x: 720, y: PISO + 60, escala: 1.5, dentro: [(gg, a) => P('detective').dibujar(gg, { t, x: a.x, y: a.y, escala: a.escala, cara: 'enojo', giro: -0.35, pose: sentado, mira: [-0.6, 0] })] });
-  per('lisa', { t, x: 250, y: PISO + 60, escala: 2.0, giro: 0.45, cara: 'tranquila', ...act('lisa', t, [[0, 'senas']]) });
+  per('lisa', { t, x: 250, y: PISO + 60, escala: 2.0, giro: 0.45, cara: 'neutral', ...act('lisa', t, [[0, 'parado']]) });
   cerrar(L.ofi, t, 0);
   C.sello(g, t, t0 + 0.5, '¿MIENTE?', { x: 700, y: 520 });
 });
